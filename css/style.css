@@ -1505,8 +1505,9 @@ main.fit .card.result .res-art{margin:0}
 .sq .pc.b .art.pc-art{filter:drop-shadow(0 0 1px rgba(255,255,255,.75)) drop-shadow(0 1px 1px rgba(0,0,0,.4))}
 .promo .pc{position:static;display:inline-flex;width:14cqw;height:14cqw}.promo .pc .art.pc-art{width:100%;height:100%}
 /* 체스판: 대리석 */
-.chessboard .sq.light{background:#eceae6 url(../img/mb-w.webp?v=1) center/cover}
-.chessboard .sq.dark{background:linear-gradient(rgba(120,160,140,.42),rgba(120,160,140,.42)),url(../img/mb-b.webp?v=1) center/cover,#3b5549}
+.chessboard .sq.light{background:#eceae6 url(../img/mb-w2.webp?v=1) var(--mx,0) var(--my,0)/800% 800%;image-rendering:pixelated}
+.chessboard .sq.dark{background:#465c52 url(../img/mb-b2.webp?v=1) var(--mx,0) var(--my,0)/800% 800%;image-rendering:pixelated}
+.sq .pc.t-p{inset:auto 18% 6% 18%;height:64%}
 .chessboard .sq.light:nth-child(odd){background-position:left top}.chessboard .sq.dark:nth-child(even){background-position:right bottom}
 .chessboard .sq.last.light,.chessboard .sq.last.dark{box-shadow:inset 0 0 0 100vmax rgba(242,200,60,.38)}
 .chessboard .sq.light i{color:#5d6b66}.chessboard .sq.dark i{color:#d8e2dc}
@@ -1521,11 +1522,11 @@ html.work .chessboard .sq.light{background:#fff}html.work .chessboard .sq.dark{b
 .yut-board .pc .pc-n{fill:#1d2a3a;stroke:#fff;stroke-width:.6}
 .yut-board .pc .pc-nt{fill:#fff;font-size:3.6px;font-weight:800;text-anchor:middle}
 .yut-board .pc.can .pc-base{opacity:.9;stroke:#ffd84d;stroke-width:1.2}
-.jg-pc.has-art{position:relative;flex-direction:column;overflow:visible;background:radial-gradient(circle at 40% 35%,#f3e2bf,#d9bf8e)}
-.jg-pc.has-art .art.jg-art{width:96%;height:96%;flex:none}
-.jg-pc.has-art .jg-hz{position:absolute;right:-8%;bottom:-8%;min-width:46%;height:46%;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#fbf3df;border:1.5px solid currentColor;font-size:.42em;line-height:1}
-.jg-pc.has-art.h .jg-hz,.jg-pc.has-art.c .jg-hz{font-weight:900}
-.jg-pc.has-art.s1,.jg-board .jg-pc.has-art{transform:none}
+html:not(.work) .jg-board .jg-pc{position:relative;isolation:isolate;border:0;border-radius:0;clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%);background:linear-gradient(160deg,#9a6a3a,#6e4520);box-shadow:none}
+html:not(.work) .jg-board .jg-pc::before{content:"";position:absolute;inset:8%;z-index:-1;clip-path:polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%);background:radial-gradient(circle at 36% 30%,#fbf1dc 0,#efdcb4 50%,#dcbd86 100%)}
+html:not(.work) .jg-pt.sel .jg-pc{background:var(--accent)}
+html:not(.work) .jg-pt.cap .jg-pc{background:#1f7a4d}
+html:not(.work) .jg-pt.check .jg-pc{background:var(--neg)}
 /* 스컬킹: 양피지 고문서 */
 .card.sk-parch{background:radial-gradient(ellipse 78% 72% at 50% 50%,rgba(255,251,240,.9) 58%,rgba(255,250,236,.55) 82%,rgba(255,250,236,0) 100%),#ecd9b0 url(../img/parchment.webp?v=1) center/100% 100% no-repeat;color:#22160a;border-color:#a88454;box-shadow:0 4px 14px rgba(70,45,15,.25)}
 /* 제목만 고문서 느낌의 명조, 숫자·입력은 읽기 쉬운 기본 글꼴 */

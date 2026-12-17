@@ -1,5 +1,5 @@
 // 저장소: Firebase 설정이 있으면 Firestore, 없으면 localStorage
-import { firebaseConfig } from './firebase-config.js?v=202612171232';
+import { firebaseConfig } from './firebase-config.js?v=202612171617';
 
 const FB = 'https://www.gstatic.com/firebasejs/10.12.2';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -24,6 +24,21 @@ function keepRejected(id, patch, baseRev, serverRev) {
     localStorage.setItem(CONFLICT_KEY, JSON.stringify(list.slice(0, 20)));
   } catch (e) { console.error('keepRejected', e); }
 }
+// Firestore는 배열 안의 배열(예: 윷놀이 pieces[[...]])을 못 저장함 → 안쪽 배열을 { __a:[...] } 로 감싸서 저장하고 읽을 때 풀어 줌
+const fsPack = (v, inArr = false) => {
+  if (Array.isArray(v)) { const a = v.map((x) => fsPack(x, true)); return inArr ? { __a: a } : a; }
+  if (v && typeof v === 'object') { const o = {}; for (const k in v) if (v[k] !== undefined) o[k] = fsPack(v[k]); return o; }
+  return v;
+};
+const fsUnpack = (v) => {
+  if (Array.isArray(v)) return v.map(fsUnpack);
+  if (v && typeof v === 'object') {
+    if (Array.isArray(v.__a) && Object.keys(v).length === 1) return v.__a.map(fsUnpack);
+    const o = {}; for (const k in v) o[k] = fsUnpack(v[k]); return o;
+  }
+  return v;
+};
+
 const revOf = (x) => (x && Number.isInteger(x.rev) ? x.rev : 0);
 
 function localStore() {
@@ -85,7 +100,7 @@ function firestoreStore() {
   // 예전 위치 (sessions/{id}/notes/{uid}): 별도 규칙이 게시돼 있어야 해서 옮김. 읽기만 시도
   const oldNref = (id) => fs.doc(db, 'sessions', id, 'notes', s.user.uid);
   // pending: 이 기기에서 바꿨지만 아직 서버에 올라가지 않은 기록 (오프라인 등) → 다른 기기에서는 아직 안 보임
-  const withFlags = (d) => ({ id: d.id, ...d.data(), shared: d.data().ownerUid !== s.user.uid, pending: !!d.metadata?.hasPendingWrites });
+  const withFlags = (d) => ({ id: d.id, ...fsUnpack(d.data()), shared: d.data().ownerUid !== s.user.uid, pending: !!d.metadata?.hasPendingWrites });
   const ownSessions = async () => (await fs.getDocs(fs.query(fs.collection(db, 'sessions'), fs.where('ownerUid', '==', s.user.uid)))).docs;
 
   // 실시간 동기화: 로그인 후 내 기록·공유받은 기록·참가자를 한 번 받아 두고, 바뀐 것만 계속 받아 옴.
@@ -206,7 +221,7 @@ function firestoreStore() {
     },
     async createSession(x) {
       const data = { ...x, ownerUid: s.user.uid, ownerName: s.user.displayName || '', viewerEmails: viewerEmailsOf(x.players), rev: 0, updatedBy: deviceId };
-      const r = await fs.addDoc(fs.collection(db, 'sessions'), data);
+      const r = await fs.addDoc(fs.collection(db, 'sessions'), fsPack(data));
       return { id: r.id, ...data, shared: false };
     },
     async getSession(id) {
@@ -220,7 +235,7 @@ function firestoreStore() {
     //  → 오프라인 대기 중이던 쓰기도, 그사이 다른 기기가 고쳤으면 서버에 닿는 순간 거절됨
     async updateSession(id, patch, baseRev) {
       try {
-        await fs.updateDoc(sref(id), { ...patch, rev: baseRev + 1, updatedBy: deviceId });
+        await fs.updateDoc(sref(id), fsPack({ ...patch, rev: baseRev + 1, updatedBy: deviceId }));
       } catch (e) {
         if (e.code !== 'permission-denied' && e.code !== 'failed-precondition') throw e;
         // 거절 이유가 rev 차이인지 서버에서 확인
@@ -238,14 +253,14 @@ function firestoreStore() {
     // 개인 노트: users/{내 uid}/notes/{게임 id} — 본인만 읽고 쓸 수 있음
     async getNote(sid) {
       const d = await fs.getDoc(nref(sid));
-      if (d.exists()) return d.data();
-      try { const o = await fs.getDoc(oldNref(sid)); return o.exists() ? o.data() : null; } catch { return null; }
+      if (d.exists()) return fsUnpack(d.data());
+      try { const o = await fs.getDoc(oldNref(sid)); return o.exists() ? fsUnpack(o.data()) : null; } catch { return null; }
     },
     // 게임 문서 실시간 구독 (온라인 체스). 끊는 함수를 돌려줌
     watchSession(id, cb) {
       return fs.onSnapshot(sref(id), (d) => { if (d.exists()) cb(withFlags(d)); }, (e) => console.error('watch', e));
     },
-    async setNote(sid, note) { await fs.setDoc(nref(sid), note); },
+    async setNote(sid, note) { await fs.setDoc(nref(sid), fsPack(note)); },
     syncState,
     // 동기화 상태가 바뀔 때마다 cb 호출. 끊는 함수를 돌려줌
     onSync(cb) { syncCbs.add(cb); cb(syncState()); return () => syncCbs.delete(cb); },
