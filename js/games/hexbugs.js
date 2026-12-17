@@ -3,7 +3,8 @@
 //  놓기: (처음 두 수 빼고) 내 조각에만 닿고 상대 조각에는 닿지 않는 빈칸. 모든 조각은 늘 한 덩어리여야 함
 //  이동: 여왕벌 1칸, 딱정벌레 1칸(위로 올라탈 수 있음), 메뚜기 한 줄로 뛰어넘기, 거미 정확히 3칸, 개미 몇 칸이든. 좁은 틈은 미끄러져 지나갈 수 없음
 // session.data = { cells:{ 'q,r':['0Q', ...] (아래→위) }, hand:[{Q,B,G,S,A}×2], turns:[0,0], turn, winner:null|0|1|'draw', moves, last:{ from, to } }
-import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612170326';
+import { art, artSvg } from '../art.js?v=202612170517';
+import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612170517';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export const BUGS = {
@@ -303,7 +304,7 @@ export default {
         parts.push(`<g class="hx-pc ${mine ? 'mine' : ''} ${isSel ? 'sel' : ''} ${last ? 'last' : ''}" data-k="${k}">
           ${h > 1 ? `<polygon points="${hexPts(x + 3, y + 3)}" fill="${COL[Number(d.cells[k][h - 2][0])].fill}" stroke="${COL[Number(d.cells[k][h - 2][0])].stroke}" stroke-width="2"/>` : ''}
           <polygon points="${hexPts(x, y)}" fill="${c.fill}" stroke="${isSel ? '#e0a516' : c.stroke}" stroke-width="${isSel ? 4 : 2}"/>
-          <text x="${x}" y="${y + 8}" class="hx-ic">${BUGS[t[1]].icon}</text>
+          ${artSvg(`hx-${t[1]}`, x, y + 1, SZ * 1.15)}
           ${t[1] === 'Q' ? `<circle cx="${x}" cy="${y - SZ * 0.62}" r="3.5" fill="${o === 0 ? '#d9402b' : '#e0a516'}"/>` : ''}
           ${h > 1 ? `<text x="${x + SZ * 0.55}" y="${y - SZ * 0.35}" class="hx-h" fill="${c.ink}">${h}</text>` : ''}
         </g>`);
@@ -320,7 +321,7 @@ export default {
       return `<div class="hx-hand ${active ? 'active' : ''}">${ORDER.map((b) => {
         const n = d.hand[s][b];
         const can = active && n > 0 && (!mustQueen || b === 'Q') && !(d.turns[s] === 0 && b === 'Q');
-        return `<button class="hx-hb ${sel && sel.bug === b && active ? 'sel' : ''} p${s}" data-bug="${b}" ${can ? '' : 'disabled'} title="${BUGS[b].name}: ${BUGS[b].move}"><span>${BUGS[b].icon}</span><small>${BUGS[b].name} ${n}</small></button>`;
+        return `<button class="hx-hb ${sel && sel.bug === b && active ? 'sel' : ''} p${s}" data-bug="${b}" ${can ? '' : 'disabled'} title="${BUGS[b].name}: ${BUGS[b].move}"><span>${art(`hx-${b}`, 'art-md')}</span><small>${BUGS[b].name} ${n}</small></button>`;
       }).join('')}</div>`;
     };
 

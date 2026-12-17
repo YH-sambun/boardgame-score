@@ -5,7 +5,9 @@
 //  점수(탐험지마다): 0장이면 0, 아니면 (숫자 합 − 20) × (투자 수 + 1), 8장 이상이면 +20
 // session.data = { rounds, round, deck:[카드], hands:[[카드],[카드]], cols:[[[카드]...5]...2], disc:[[카드]...5], turn, phase:'play'|'draw', lastDisc, scores:[[판별 점수]], log, done }
 //  카드 = 'c-v' (c: 탐험지 0~4, v: 0 투자 / 2~10)
-import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612170326';
+import { art, artSvg } from '../art.js?v=202612170517';
+import { curtainHtml } from './curtain.js?v=202612170517';
+import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612170517';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export const SITES = [
@@ -197,7 +199,7 @@ export default {
       }, 600 + Math.random() * 300);
     };
 
-    const card = (k, extra = '', attrs = '') => `<span class="ex-card ${extra}" style="--sc:${SITES[cOf(k)].col}" ${attrs}><b>${vOf(k) === 0 ? '🤝' : vOf(k)}</b><i>${SITES[cOf(k)].icon}</i></span>`;
+    const card = (k, extra = '', attrs = '') => `<span class="ex-card ${extra}" style="--sc:${SITES[cOf(k)].col}" ${attrs}><b>${vOf(k) === 0 ? '🤝' : vOf(k)}</b><i>${art(`ex-${cOf(k)}`, 'ex-art')}</i></span>`;
     const colsHtml = (s, mine) => `<div class="ex-cols ${mine ? 'mine' : 'opp'}">${d.cols[s].map((col, c) => `<div class="ex-col" style="--sc:${SITES[c].col}">${col.length ? col.map((k) => `<span class="ex-mini">${label(k) === '투자' ? '🤝' : label(k)}</span>`).join('') : '<span class="ex-empty">·</span>'}<small class="ex-cs ${colScore(col) < 0 ? 'neg' : ''}">${col.length ? colScore(col) : ''}</small></div>`).join('')}</div>`;
 
     const draw = () => {
@@ -229,7 +231,7 @@ export default {
           ${colsHtml(me, true)}
           <div class="ex-side-label muted">${esc(players[me].name)}의 탐험</div>
         </div>
-        ${curtain && !showHand && !over() ? `<div class="bw-curtain"><p><b>${esc(players[s].name)}</b>님 차례예요.<br>다른 사람은 화면을 보지 마세요.</p><button class="btn primary" data-act="open">보기</button></div>` : ''}
+        ${curtain && !showHand && !over() ? `${curtainHtml(esc(players[s].name))}` : ''}
         ${showHand && !over() ? `<div class="ex-hand">${handCards.map((k, i) => {
           const playable = canPlay(d.cols[me][cOf(k)], k);
           return `<button class="ex-hbtn ${sel === k && handCards.indexOf(k) === i ? 'sel' : ''} ${playable ? '' : 'dim'}" data-k="${k}" ${h && d.phase === 'play' ? '' : 'disabled'}>${card(k)}</button>`;

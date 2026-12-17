@@ -61,55 +61,55 @@ const WG_ICON = '<svg class="gicon" viewBox="0 0 32 32" aria-hidden="true">'
   + '</svg>';
 
 export const GAME_META = [
-  { id: 'skullking', name: '스컬킹', pl: [2, 8], icon: '🏴‍☠️', modes: ['record'], color: '#3b3f4a', load: () => import('./skullking.js?v=202612170326') },
-  { id: 'rummikub', name: '루미큐브', pl: [2, 6], icon: RK_ICON, modes: ['record'], color: '#b8452f', load: () => import('./rummikub.js?v=202612170326') },
-  { id: 'yacht', name: '요트다이스', pl: [1, 8], icon: '🎲', modes: ['record', 'play'], color: '#2f6f9f', load: () => import('./yacht.js?v=202612170326') },
-  { id: 'sparrow', name: '참새작', pl: [2, 6], icon: '🐦', modes: ['record'], color: '#3d7a4a', load: () => import('./sparrow.js?v=202612170326') },
-  { id: 'celestia', name: '셀레스티아', pl: [2, 6], icon: '🎈', modes: ['record'], color: '#4a78b5', load: () => import('./celestia.js?v=202612170326') },
-  { id: 'davinci', name: '다빈치 코드', pl: [2, 4], icon: '🔢', modes: ['record'], color: '#2b2b2b', load: () => import('./davinci.js?v=202612170326') },
-  { id: 'clue', name: '클루', pl: [2, 6], icon: '🔍', modes: ['record'], color: '#7a4b8c', load: () => import('./clue.js?v=202612170326') },
-  { id: 'chess', name: '체스', pl: [1, 2], icon: '♟️', modes: ['play', 'record'], color: '#6b4f2a', tieIsNoWin: true, load: () => import('./chess.js?v=202612170326') },
-  { id: 'chessquiz', name: '체스 퀴즈', pl: [1, 4], icon: '🧩', mark: '퀴', modes: ['play'], color: '#8a6d3b', load: () => import('./chessquiz.js?v=202612170326') },
-  { id: 'omok', name: '오목', pl: [1, 2], icon: '⚫', modes: ['play'], color: '#a0743c', tieIsNoWin: true, load: () => import('./omok.js?v=202612170326') },
-  { id: 'yut', name: '윷놀이', pl: [1, 4], icon: YUT_ICON, modes: ['play'], color: '#9c3d2b', load: () => import('./yut.js?v=202612170326') },
-  { id: 'janggi', name: '장기', pl: [1, 2], icon: JG_ICON, modes: ['play'], color: '#1f5fa8', tieIsNoWin: true, load: () => import('./janggi.js?v=202612170326') },
-  { id: 'sudoku', name: '스도쿠', pl: [1, 1], icon: SD_ICON, modes: ['play'], color: '#1d2a3a', load: () => import('./sudoku.js?v=202612170326') },
-  { id: 'carpark', name: '러시아 워', pl: [1, 1], icon: CP_ICON, modes: ['play'], color: '#c62f28', load: () => import('./carpark.js?v=202612170326') },
-  { id: 'seotda', name: '섯다', pl: [1, 6], icon: ST_ICON, modes: ['play'], color: '#b8322a', load: () => import('./seotda.js?v=202612170326') },
-  { id: 'indianpoker', name: '인디언 포커', pl: [1, 6], icon: '🪶', modes: ['play'], color: '#8a5a2b', load: () => import('./indianpoker.js?v=202612170326') },
-  { id: 'sevenpoker', name: '세븐 포커', pl: [1, 7], icon: '🃏', modes: ['play'], color: '#2f6b4f', load: () => import('./sevenpoker.js?v=202612170326') },
-  { id: 'holdem', name: '텍사스 홀덤', pl: [1, 8], icon: '♠️', mark: '홀', modes: ['play'], color: '#1f4a37', load: () => import('./holdem.js?v=202612170326') },
-  { id: 'hapgyeol', name: '결! 합!', pl: [1, 6], icon: '🔺', modes: ['play'], color: '#2453b8', load: () => import('./hapgyeol.js?v=202612170326') },
-  { id: 'blackwhite', name: '흑과 백', pl: [1, 2], icon: '🌓', modes: ['play'], color: '#222831', tieIsNoWin: true, load: () => import('./blackwhite.js?v=202612170326') },
-  { id: 'samok4', name: '4인 삼목', pl: [2, 4], mark: '삼', modes: ['play'], color: '#2f8a4c', tieIsNoWin: true, load: () => import('./samok4.js?v=202612170326') },
-  { id: 'morris', name: '나인 멘스 모리스', pl: [2, 2], mark: '모', modes: ['play'], color: '#6b4f2a', tieIsNoWin: true, load: () => import('./morris.js?v=202612170326') },
-  { id: 'janggi12', name: '십이장기', pl: [2, 2], mark: '십', modes: ['play'], color: '#2f6b4f', tieIsNoWin: true, load: () => import('./janggi12.js?v=202612170326') },
-  { id: 'montage', name: '몽타주', pl: [1, 6], icon: '🖼️', modes: ['play'], color: '#b8452f', load: () => import('./montage.js?v=202612170326') },
-  { id: 'scale', name: '저울 추리', pl: [1, 1], icon: '⚖️', modes: ['play'], color: '#8a6d3b', load: () => import('./scale.js?v=202612170326') },
-  { id: 'magic', name: '마방진', pl: [1, 1], mark: '마', modes: ['play'], color: '#7a4b8c', load: () => import('./magic.js?v=202612170326') },
-  { id: 'equation', name: '수식 100', pl: [1, 6], icon: '➗', modes: ['play'], color: '#1f5fa8', load: () => import('./equation.js?v=202612170326') },
+  { id: 'skullking', name: '스컬킹', pl: [2, 8], icon: '🏴‍☠️', modes: ['record'], color: '#3b3f4a', load: () => import('./skullking.js?v=202612170517') },
+  { id: 'rummikub', name: '루미큐브', pl: [2, 6], icon: RK_ICON, modes: ['record'], color: '#b8452f', load: () => import('./rummikub.js?v=202612170517') },
+  { id: 'yacht', name: '요트다이스', pl: [1, 8], icon: '🎲', modes: ['record', 'play'], color: '#2f6f9f', load: () => import('./yacht.js?v=202612170517') },
+  { id: 'sparrow', name: '참새작', pl: [2, 6], icon: '🐦', modes: ['record'], color: '#3d7a4a', load: () => import('./sparrow.js?v=202612170517') },
+  { id: 'celestia', name: '셀레스티아', pl: [2, 6], icon: '🎈', modes: ['record'], color: '#4a78b5', load: () => import('./celestia.js?v=202612170517') },
+  { id: 'davinci', name: '다빈치 코드', pl: [2, 4], icon: '🔢', modes: ['record'], color: '#2b2b2b', load: () => import('./davinci.js?v=202612170517') },
+  { id: 'clue', name: '클루', pl: [2, 6], icon: '🔍', modes: ['record'], color: '#7a4b8c', load: () => import('./clue.js?v=202612170517') },
+  { id: 'chess', name: '체스', pl: [1, 2], icon: '♟️', modes: ['play', 'record'], color: '#6b4f2a', tieIsNoWin: true, load: () => import('./chess.js?v=202612170517') },
+  { id: 'chessquiz', name: '체스 퀴즈', pl: [1, 4], icon: '🧩', mark: '퀴', modes: ['play'], color: '#8a6d3b', load: () => import('./chessquiz.js?v=202612170517') },
+  { id: 'omok', name: '오목', pl: [1, 2], icon: '⚫', modes: ['play'], color: '#a0743c', tieIsNoWin: true, load: () => import('./omok.js?v=202612170517') },
+  { id: 'yut', name: '윷놀이', pl: [1, 4], icon: YUT_ICON, modes: ['play'], color: '#9c3d2b', load: () => import('./yut.js?v=202612170517') },
+  { id: 'janggi', name: '장기', pl: [1, 2], icon: JG_ICON, modes: ['play'], color: '#1f5fa8', tieIsNoWin: true, load: () => import('./janggi.js?v=202612170517') },
+  { id: 'sudoku', name: '스도쿠', pl: [1, 1], icon: SD_ICON, modes: ['play'], color: '#1d2a3a', load: () => import('./sudoku.js?v=202612170517') },
+  { id: 'carpark', name: '러시아 워', pl: [1, 1], icon: CP_ICON, modes: ['play'], color: '#c62f28', load: () => import('./carpark.js?v=202612170517') },
+  { id: 'seotda', name: '섯다', pl: [1, 6], icon: ST_ICON, modes: ['play'], color: '#b8322a', load: () => import('./seotda.js?v=202612170517') },
+  { id: 'indianpoker', name: '인디언 포커', pl: [1, 6], icon: '🪶', modes: ['play'], color: '#8a5a2b', load: () => import('./indianpoker.js?v=202612170517') },
+  { id: 'sevenpoker', name: '세븐 포커', pl: [1, 7], icon: '🃏', modes: ['play'], color: '#2f6b4f', load: () => import('./sevenpoker.js?v=202612170517') },
+  { id: 'holdem', name: '텍사스 홀덤', pl: [1, 8], icon: '♠️', mark: '홀', modes: ['play'], color: '#1f4a37', load: () => import('./holdem.js?v=202612170517') },
+  { id: 'hapgyeol', name: '결! 합!', pl: [1, 6], icon: '🔺', modes: ['play'], color: '#2453b8', load: () => import('./hapgyeol.js?v=202612170517') },
+  { id: 'blackwhite', name: '흑과 백', pl: [1, 2], icon: '🌓', modes: ['play'], color: '#222831', tieIsNoWin: true, load: () => import('./blackwhite.js?v=202612170517') },
+  { id: 'samok4', name: '4인 삼목', pl: [2, 4], mark: '삼', modes: ['play'], color: '#2f8a4c', tieIsNoWin: true, load: () => import('./samok4.js?v=202612170517') },
+  { id: 'morris', name: '나인 멘스 모리스', pl: [2, 2], mark: '모', modes: ['play'], color: '#6b4f2a', tieIsNoWin: true, load: () => import('./morris.js?v=202612170517') },
+  { id: 'janggi12', name: '십이장기', pl: [2, 2], mark: '십', modes: ['play'], color: '#2f6b4f', tieIsNoWin: true, load: () => import('./janggi12.js?v=202612170517') },
+  { id: 'montage', name: '몽타주', pl: [1, 6], icon: '🖼️', modes: ['play'], color: '#b8452f', load: () => import('./montage.js?v=202612170517') },
+  { id: 'scale', name: '저울 추리', pl: [1, 1], icon: '⚖️', modes: ['play'], color: '#8a6d3b', load: () => import('./scale.js?v=202612170517') },
+  { id: 'magic', name: '마방진', pl: [1, 1], mark: '마', modes: ['play'], color: '#7a4b8c', load: () => import('./magic.js?v=202612170517') },
+  { id: 'equation', name: '수식 100', pl: [1, 6], icon: '➗', modes: ['play'], color: '#1f5fa8', load: () => import('./equation.js?v=202612170517') },
   // 두뇌 서바이벌 예능 팬메이드 게임을 참고해 규칙만 가져와 직접 만든 게임들
-  { id: 'betomok', name: '포인트 오목', pl: [1, 2], isNew: true, mark: '베', modes: ['play'], color: '#a0743c', tieIsNoWin: true, load: () => import('./betomok.js?v=202612170326') },
-  { id: 'eqguess', name: '수식 신호등', pl: [1, 2], isNew: true, icon: '🚦', modes: ['play'], color: '#2f8a4c', load: () => import('./eqguess.js?v=202612170326') },
-  { id: 'over13', name: '무거운 13', pl: [1, 8], isNew: true, mark: '13', modes: ['play'], color: '#b8452f', load: () => import('./over13.js?v=202612170326') },
-  { id: 'rectsum', name: '네모세기', pl: [1, 6], isNew: true, icon: '🔲', modes: ['play'], color: '#2453b8', load: () => import('./rectsum.js?v=202612170326') },
-  { id: 'seccode', name: '비밀코드', pl: [1, 6], isNew: true, icon: '🔐', modes: ['play'], color: '#7a4b8c', load: () => import('./seccode.js?v=202612170326') },
-  { id: 'hitstay', name: 'HIT, STAY', pl: [1, 6], isNew: true, mark: 'H', modes: ['play'], color: '#1f4a37', load: () => import('./hitstay.js?v=202612170326') },
-  { id: 'fence', name: '슬리더링크', pl: [1, 1], isNew: true, icon: FC_ICON, modes: ['play'], color: '#3d7a4a', load: () => import('./fence.js?v=202612170326') },
-  { id: 'wallgo', name: '벽바둑 2', pl: [1, 3], isNew: true, icon: WG_ICON, modes: ['play'], color: '#6b4f2a', load: () => import('./wallgo.js?v=202612170326') },
-  { id: 'cardjanggi', name: '카드 장기', pl: [1, 2], isNew: true, icon: '🐘', modes: ['play'], color: '#8a5a2b', tieIsNoWin: true, load: () => import('./cardjanggi.js?v=202612170326') },
-  { id: 'mempoker', name: '기억 포커', pl: [1, 2], isNew: true, icon: '🧠', modes: ['play'], color: '#2f6b4f', tieIsNoWin: true, load: () => import('./mempoker.js?v=202612170326') },
-  { id: 'blockwall', name: '쿼리도', pl: [1, 4], isNew: true, icon: '🧱', modes: ['play'], color: '#7a4b2a', load: () => import('./blockwall.js?v=202612170326') },
-  { id: 'cardpass',name: '오니타마', pl: [1, 2], isNew: true, icon: '🃏', modes: ['play'], color: '#5b3a7a', tieIsNoWin: true, load: () => import('./cardpass.js?v=202612170326') },
-  { id: 'numtile', name: '다빈치 코드', pl: [1, 4], isNew: true, icon: '🔢', modes: ['play'], color: '#2b3a4a', load: () => import('./numtile.js?v=202612170326') },
-  { id: 'cornerblock', name: '블로커스', pl: [1, 4], isNew: true, icon: '🟦', modes: ['play'], color: '#2f6fd6', load: () => import('./cornerblock.js?v=202612170326') },
-  { id: 'bridges', name: '다리 잇기', pl: [1, 1], isNew: true, icon: '🌉', modes: ['play'], color: '#2a6f8a', load: () => import('./bridges.js?v=202612170326') },
-  { id: 'nurikabe', name: '누리카베', pl: [1, 1], isNew: true, icon: '🏝️', modes: ['play'], color: '#24384f', load: () => import('./nurikabe.js?v=202612170326') },
-  { id: 'towerup', name: '산토리니', pl: [1, 2], isNew: true, icon: '🏛️', modes: ['play'], color: '#5c8a4a', load: () => import('./towerup.js?v=202612170326') },
-  { id: 'expedition', name: '로스트 시티', pl: [1, 2], isNew: true, icon: '🧭', modes: ['play'], color: '#b07a2a', load: () => import('./expedition.js?v=202612170326') },
-  { id: 'secretletter', name: '러브 레트', pl: [1, 4], isNew: true, icon: '💌', modes: ['play'], color: '#c2417a', load: () => import('./secretletter.js?v=202612170326') },
-  { id: 'tileshop', name: '아줄', pl: [1, 4], isNew: true, icon: '🧩', modes: ['play'], color: '#2f6fd6', load: () => import('./tileshop.js?v=202612170326') },
-  { id: 'hexbugs', name: '하이브', pl: [1, 2], isNew: true, icon: '🐝', modes: ['play'], color: '#8a6a2b', tieIsNoWin: true, load: () => import('./hexbugs.js?v=202612170326') },
+  { id: 'betomok', name: '포인트 오목', pl: [1, 2], isNew: true, mark: '베', modes: ['play'], color: '#a0743c', tieIsNoWin: true, load: () => import('./betomok.js?v=202612170517') },
+  { id: 'eqguess', name: '수식 신호등', pl: [1, 2], isNew: true, icon: '🚦', modes: ['play'], color: '#2f8a4c', load: () => import('./eqguess.js?v=202612170517') },
+  { id: 'over13', name: '무거운 13', pl: [1, 8], isNew: true, mark: '13', modes: ['play'], color: '#b8452f', load: () => import('./over13.js?v=202612170517') },
+  { id: 'rectsum', name: '네모세기', pl: [1, 6], isNew: true, icon: '🔲', modes: ['play'], color: '#2453b8', load: () => import('./rectsum.js?v=202612170517') },
+  { id: 'seccode', name: '비밀코드', pl: [1, 6], isNew: true, icon: '🔐', modes: ['play'], color: '#7a4b8c', load: () => import('./seccode.js?v=202612170517') },
+  { id: 'hitstay', name: 'HIT, STAY', pl: [1, 6], isNew: true, mark: 'H', modes: ['play'], color: '#1f4a37', load: () => import('./hitstay.js?v=202612170517') },
+  { id: 'fence', name: '슬리더링크', pl: [1, 1], isNew: true, gesture: '선을 길게 누르거나 오른쪽 클릭하면 × 표시를 할 수 있어요.', icon: FC_ICON, modes: ['play'], color: '#3d7a4a', load: () => import('./fence.js?v=202612170517') },
+  { id: 'wallgo', name: '벽바둑 2', pl: [1, 3], isNew: true, icon: WG_ICON, modes: ['play'], color: '#6b4f2a', load: () => import('./wallgo.js?v=202612170517') },
+  { id: 'cardjanggi', name: '카드 장기', pl: [1, 2], isNew: true, icon: '🐘', modes: ['play'], color: '#8a5a2b', tieIsNoWin: true, load: () => import('./cardjanggi.js?v=202612170517') },
+  { id: 'mempoker', name: '기억 포커', pl: [1, 2], isNew: true, icon: '🧠', modes: ['play'], color: '#2f6b4f', tieIsNoWin: true, load: () => import('./mempoker.js?v=202612170517') },
+  { id: 'blockwall', name: '쿼리도', pl: [1, 4], isNew: true, icon: '🧱', modes: ['play'], color: '#7a4b2a', load: () => import('./blockwall.js?v=202612170517') },
+  { id: 'cardpass',name: '오니타마', pl: [1, 2], isNew: true, icon: '🃏', modes: ['play'], color: '#5b3a7a', tieIsNoWin: true, load: () => import('./cardpass.js?v=202612170517') },
+  { id: 'numtile', name: '다빈치 코드', pl: [1, 4], isNew: true, icon: '🔢', modes: ['play'], color: '#2b3a4a', load: () => import('./numtile.js?v=202612170517') },
+  { id: 'cornerblock', name: '블로커스', pl: [1, 4], isNew: true, icon: '🟦', modes: ['play'], color: '#2f6fd6', load: () => import('./cornerblock.js?v=202612170517') },
+  { id: 'bridges', name: '다리 잇기', pl: [1, 1], isNew: true, icon: '🌉', modes: ['play'], color: '#2a6f8a', load: () => import('./bridges.js?v=202612170517') },
+  { id: 'nurikabe', name: '누리카베', pl: [1, 1], isNew: true, gesture: '칸을 길게 누르거나 오른쪽 클릭하면 섬 점(•)을 찍을 수 있어요.', icon: '🏝️', modes: ['play'], color: '#24384f', load: () => import('./nurikabe.js?v=202612170517') },
+  { id: 'towerup', name: '산토리니', pl: [1, 2], isNew: true, icon: '🏛️', modes: ['play'], color: '#5c8a4a', load: () => import('./towerup.js?v=202612170517') },
+  { id: 'expedition', name: '로스트 시티', pl: [1, 2], isNew: true, icon: '🧭', modes: ['play'], color: '#b07a2a', load: () => import('./expedition.js?v=202612170517') },
+  { id: 'secretletter', name: '러브 레트', pl: [1, 4], isNew: true, icon: '💌', modes: ['play'], color: '#c2417a', load: () => import('./secretletter.js?v=202612170517') },
+  { id: 'tileshop', name: '아줄', pl: [1, 4], isNew: true, icon: '🧩', modes: ['play'], color: '#2f6fd6', load: () => import('./tileshop.js?v=202612170517') },
+  { id: 'hexbugs', name: '하이브', pl: [1, 2], isNew: true, icon: '🐝', modes: ['play'], color: '#8a6a2b', tieIsNoWin: true, load: () => import('./hexbugs.js?v=202612170517') },
 ];
 
 const loaded = new Map();
@@ -129,9 +129,24 @@ export async function loadGame(id) {
 }
 export const loadGames = (ids) => Promise.all([...new Set(ids)].map(loadGame));
 
-// 아이콘: 그림 파일(img) > 게임 아이콘(icon) > 게임 색 바탕에 이름 첫 글자
+// 도트 SD 아이콘: img/games/icons.webp 한 장에 64px 칸으로 8개씩 줄지어 있음 (한 번만 받아서 모든 아이콘에 씀)
+//  새 게임 아이콘을 넣으려면 그림을 이 순서 끝에 덧붙이고 아래 목록에도 id 를 추가 (tools/art/README.md 참고)
+export const SPRITE = ['skullking', 'rummikub', 'yacht', 'sparrow', 'celestia', 'davinci', 'clue', 'chess', 'chessquiz', 'omok', 'yut', 'janggi',
+  'sudoku', 'carpark', 'seotda', 'indianpoker', 'sevenpoker', 'holdem', 'hapgyeol', 'blackwhite', 'samok4', 'morris', 'janggi12', 'montage',
+  'scale', 'magic', 'equation', 'betomok', 'eqguess', 'over13', 'rectsum', 'seccode', 'hitstay', 'fence', 'wallgo', 'cardjanggi', 'mempoker',
+  'blockwall', 'cardpass', 'numtile', 'cornerblock', 'bridges', 'nurikabe', 'towerup', 'expedition', 'secretletter', 'tileshop', 'hexbugs', 'app'];
+const SPRITE_COLS = 8, SPRITE_ROWS = Math.ceil(SPRITE.length / SPRITE_COLS);
+export const spriteIcon = (id, cls = '') => {
+  const i = SPRITE.indexOf(id);
+  if (i < 0) return '';
+  const x = (i % SPRITE_COLS) / (SPRITE_COLS - 1) * 100, y = Math.floor(i / SPRITE_COLS) / (SPRITE_ROWS - 1) * 100;
+  return `<span class="gmark px ${cls}" style="--px:${x.toFixed(3)}%;--py:${y.toFixed(3)}%;--pr:${SPRITE_ROWS}" aria-hidden="true"></span>`;
+};
+
+// 아이콘: 도트 아이콘(SPRITE) > 그림 파일(img) > 게임 아이콘(icon) > 게임 색 바탕에 이름 첫 글자
 export function gameIcon(g, cls = '') {
   if (!g) return '';
+  if (SPRITE.includes(g.id)) return spriteIcon(g.id, cls);
   if (g.img) return `<span class="gmark ${cls}" aria-hidden="true"><img src="img/games/${g.img}" alt=""></span>`;
   if (g.icon) return `<span class="gmark ico ${cls}" aria-hidden="true">${g.icon}</span>`;
   return `<span class="gmark ${cls}" style="--gc:${g.color || '#555'}" aria-hidden="true"><b>${g.mark || g.name[0]}</b></span>`;

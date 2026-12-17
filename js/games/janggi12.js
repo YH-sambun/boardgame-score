@@ -2,6 +2,7 @@
 //  왕을 잡거나, 내 왕이 상대 진영(상대 맨 끝 줄)에 들어가 상대 차례를 버티면 승리
 //  아래쪽(자리 0)이 먼저 둠. 위쪽 말은 뒤집어 표시해서 마주 앉아 두기 좋게 함
 // session.data = { board:[12칸, null | { s:자리, k:'K'|'R'|'B'|'P'|'Q' }], hand:{ h0:[종류], h1:[종류] }, turn, plies, winner, draw, why }
+import { art, artSvg } from '../art.js?v=202612170517';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const W = 3; const H = 4;
@@ -96,7 +97,7 @@ export default {
     };
     const endMove = () => { d.plies++; d.turn = 1 - d.turn; sel = null; startTurn(); ctx.save(); draw(); if (over()) setTimeout(() => ctx.finish({ ask: false }), 1000); };
 
-    const piece = (p) => `<span class="j12-p s${p.s}">${NAMES[p.k]}</span>`;
+    const piece = (p) => `<span class="j12-p s${p.s}">${art(`j12-${p.k}`, 'j12-art')}<em>${NAMES[p.k]}</em></span>`;
     const handHtml = (s) => `<div class="j12-hand ${!over() && d.turn === s ? 'turn' : ''}"><b>${esc(players[s].name)}</b><span class="muted">${s ? '위 · 빨강' : '아래 · 초록'}</span>
       <div class="j12-handp">${handOf(s).length ? handOf(s).map((k, n) => `<button class="j12-hb ${sel === `h:${n}` && d.turn === s ? 'sel' : ''}" data-h="${s}:${n}" ${over() || d.turn !== s ? 'disabled' : ''}>${piece({ s, k })}</button>`).join('') : '<span class="muted">잡은 말 없음</span>'}</div></div>`;
 

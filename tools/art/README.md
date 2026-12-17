@@ -1,0 +1,27 @@
+# 도트 SD 그림 만들기
+
+앱의 그림은 모두 **2등신 SD 캐릭터 · 16비트 도트** 한 가지 그림체입니다.
+구글 이미지 생성(Gemini 이미지 모델)으로 3×3 시트를 만들고, 잘라서 64px 도트로 줄인 뒤 한 장(스프라이트)으로 묶어 씁니다.
+
+| 파일 | 내용 | 쓰는 곳 |
+|---|---|---|
+| `img/games/icons.webp` | 게임 아이콘 48종 + 앱 아이콘 (64px, 8열) | `js/games/index.js` 의 `SPRITE` 순서 |
+| `img/art-play.webp` | 하이브 조각, 컴퓨터 얼굴, 결과 리액션, 카드 장기·십이장기 동물, 로스트 시티 탐험지, 포커 J·Q·K | `js/art.js` |
+| `img/art-badge.webp` | 체스 퀴즈 단계 10개, 업적 28개 | `js/art.js` (전적 화면에서만 받음) |
+| `img/cards/secretletter.webp` | 편지 심리전 카드 1~8 + 뒷면 | `js/games/secretletter.js` |
+| `icons/*.png` | 홈 화면 앱 아이콘 | `manifest.webmanifest` |
+
+## 그림체 규칙 (프롬프트에 항상 넣기)
+- cute 2-head-tall chibi SD character, huge round head, tiny body, big simple dot eyes, rosy cheeks
+- 16-bit pixel art, thick dark brown outline, limited bright palette, crisp square pixels, no anti-aliasing
+- plain flat pure white background, no text
+- **`style-ref.png`(첫 시트)를 기준 그림으로 함께 보내** 같은 그림체가 나오게 함
+
+## 새 그림 추가 순서
+1. `icons.json`/`extra.json`/`cards.json` 에 `[id, 설명]` 을 덧붙임
+2. `GEMINI_API_KEY=... python3 tools/art/sheetx.py <시트번호>` → 3×3 시트 생성 (참고 그림 자동 첨부)
+3. `python3 tools/art/cut.py 64 <목록.json> <시트들> <칸 폴더>` → 배경 지우고 64px 로 자름
+4. `python3 tools/art/sprite.py <칸 폴더> <이름 목록.json> <출력.png> 64 8` → 한 장으로 묶고 webp 로 저장
+5. `js/art.js`(또는 `index.js` 의 `SPRITE`) 목록에 같은 순서로 id 추가, CSS 의 `?v=` 숫자를 올려 새 그림을 받게 함
+
+트래픽: 64px·무손실 webp 로 전체 약 160KB, 처음 한 번만 받고 서비스 워커가 저장해 둡니다.

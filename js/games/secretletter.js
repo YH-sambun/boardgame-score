@@ -3,7 +3,8 @@
 //  판 시작에 덱 맨 위 1장은 아무도 모르게 빼 둠(2명이면 3장을 더 공개로 빼 둠)
 // session.data = { n, goal, tokens:[], round, deck:[숫자], hidden, faceUp:[], hands:[[숫자]], disc:[[숫자]], alive:[], prot:[], turn,
 //                  phase:'pick'|'target'|'guess'|'result'|'roundEnd', card, info:{ text, private }, known:[{ seat: 값 }], log:[], done }
-import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612170326';
+import { curtainHtml } from './curtain.js?v=202612170517';
+import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612170517';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export const CARDS = {
@@ -260,7 +261,8 @@ export default {
       }, 800 + Math.random() * 500);
     };
 
-    const cardHtml = (v, extra = '', attrs = '') => `<span class="sl-card v${v} ${extra}" ${attrs}><b>${v}</b><i>${CARDS[v].icon}</i><em>${CARDS[v].name}</em></span>`;
+    // 카드 그림: img/cards/secretletter.webp (64px 도트 9칸: 1~8번 카드, 마지막은 뒷면)
+    const cardHtml = (v, extra = '', attrs = '') => `<span class="sl-card v${v} ${extra}" ${attrs}><b>${v}</b><i class="sl-art" style="--ax:${((v - 1) / 8 * 100).toFixed(2)}%" aria-hidden="true"></i><em>${CARDS[v].name}</em></span>`;
 
     const draw = () => {
       const s = d.turn;
@@ -280,7 +282,7 @@ export default {
         ${d.faceUp.length ? `<p class="muted sl-faceup">공개로 빼 둔 카드: ${d.faceUp.map((v) => `<span class="sl-mini v${v}">${v}</span>`).join(' ')}</p>` : ''}
         <div class="sl-info">${d.info && (!d.info.private || viewer === s) ? `<p class="quiz-msg ok">${esc(d.info.text)}</p>` : d.info?.private ? `<p class="quiz-msg ok">${esc(d.info.pub)}</p>` : ''}</div>
         ${d.phase === 'roundEnd' ? (over() ? (session.status !== 'finished' ? '<button class="btn primary block" data-act="finish">전적에 기록</button>' : '') : '<div class="chess-actions"><button class="btn primary" data-act="nextround">다음 판</button></div>') : ''}
-        ${d.phase !== 'roundEnd' && !over() && curtain && viewer !== s && !isCpu(players[s]) ? `<div class="bw-curtain"><p><b>${nm(s)}</b>님 차례예요.<br>다른 사람은 화면을 보지 마세요.</p><button class="btn primary" data-act="open">보기</button></div>` : ''}
+        ${d.phase !== 'roundEnd' && !over() && curtain && viewer !== s && !isCpu(players[s]) ? `${curtainHtml(nm(s))}` : ''}
         ${d.phase !== 'roundEnd' && hand.length && viewer != null && d.alive[viewer] ? `<div class="sl-hand">${hand.map((v, i) => {
           const can = myTurn && d.phase === 'pick' && (!forced || v === forced);
           return `<button class="sl-hbtn" data-c="${v}" data-ci="${i}" ${can ? '' : 'disabled'}>${cardHtml(v, can ? 'can' : '')}<small>${esc(CARDS[v].text)}</small></button>`;

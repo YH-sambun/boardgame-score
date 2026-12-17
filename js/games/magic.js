@@ -104,7 +104,7 @@ export default {
       const sumCls = (s) => (s === M ? 'ok' : s > M ? 'over' : '');
       root.innerHTML = `<section class="card mg-card">
         <div class="quiz-head"><b>${n}×${n} · 목표 합 ${M}</b><span class="muted">힌트 ${d.hints} · <span id="mg-time">${fmtTime(d.elapsed)}</span></span></div>
-        ${d.solved ? `<div class="chess-status done">성공! ${scoreOf(d)}점 · ${fmtTime(d.elapsed)}</div>` : d.gaveUp ? '<div class="chess-status">포기했어요. 계단식 풀이를 보여 드려요.</div>' : `<div class="chess-status">다음 숫자 <span class="mg-next">${nextNum()}</span></div>`}
+        ${d.solved ? `<div class="chess-status done ok">성공! ${scoreOf(d)}점 · ${fmtTime(d.elapsed)}</div>` : d.gaveUp ? '<div class="chess-status">포기했어요. 계단식 풀이를 보여 드려요.</div>' : `<div class="chess-status">다음 숫자 <span class="mg-next">${nextNum()}</span></div>`}
         <div class="mg-wrap" style="--n:${n}">
           <div class="mg-grid">${d.cells.map((v, i) => `<button class="mg-c ${i === fixed ? 'fixed' : ''} ${bad.has(i) ? 'bad' : ''} ${i === flash ? flashCls : ''} ${v && v === nextNum() - 1 ? 'last' : ''}" data-i="${i}" ${done() || i === fixed ? 'disabled' : ''}>${v || ''}</button>`).join('')}</div>
           <div class="mg-rs">${rowSums.map((s) => `<span class="${sumCls(s)}">${s}</span>`).join('')}</div>
