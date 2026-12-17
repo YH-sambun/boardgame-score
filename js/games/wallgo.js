@@ -4,7 +4,7 @@
 //  모든 구역에 한 사람의 말만 남으면(또는 아무도 못 움직이면) 끝. 내 말이 있는 구역의 칸 수 합이 점수, 같으면 가장 큰 구역이 넓은 사람
 //  2명: 각자 동그라미 2개(고정 자리) + 네모 2개(1→2→2→1 순으로 놓기). 3명: 각자 네모 1개 + 동그라미 1개(1→2→3→3→2→1)
 // session.data = { n, pieces:[{ p, t:'s'|'c', i }], hw:'세로 방향 칸 사이 벽(6×7)', vw:'가로 방향 칸 사이 벽(7×6)', setup:[{ p, t }], turn, moved, phase:'setup'|'move'|'wall'|'over', scores, log }
-import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612170628';
+import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612170718';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const N = 7;
