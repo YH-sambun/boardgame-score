@@ -81,7 +81,7 @@ export const GAME_META = [
   { id: 'holdem', name: '텍사스 홀덤', pl: [1, 8], icon: '♠️', mark: '홀', modes: ['play'], color: '#1f4a37', load: () => import('./holdem.js?v=202612171642') },
   { id: 'hapgyeol', name: '결! 합!', pl: [1, 6], icon: '🔺', modes: ['play'], color: '#2453b8', load: () => import('./hapgyeol.js?v=202612171642') },
   { id: 'blackwhite', name: '흑과 백', pl: [1, 2], icon: '🌓', modes: ['play'], color: '#222831', tieIsNoWin: true, load: () => import('./blackwhite.js?v=202612171642') },
-  { id: 'ninedragon', name: '아홉 용석', like: '구룡투', pl: [1, 2], isNew: true, mark: '龍', modes: ['play'], color: '#2f5fa8', tieIsNoWin: true, load: () => import('./ninedragon.js?v=202612171642') },
+  { id: 'ninedragon', name: '구룡투', pl: [1, 2], isNew: true, mark: '龍', modes: ['play'], color: '#2f5fa8', tieIsNoWin: true, load: () => import('./ninedragon.js?v=202612171642') },
   { id: 'samok4', name: '4인 삼목', pl: [2, 4], mark: '삼', modes: ['play'], color: '#2f8a4c', tieIsNoWin: true, load: () => import('./samok4.js?v=202612171642') },
   { id: 'morris', name: '나인 멘스 모리스', pl: [2, 2], mark: '모', modes: ['play'], color: '#6b4f2a', tieIsNoWin: true, load: () => import('./morris.js?v=202612171642') },
   { id: 'janggi12', name: '십이장기', pl: [2, 2], mark: '십', modes: ['play'], color: '#2f6b4f', tieIsNoWin: true, load: () => import('./janggi12.js?v=202612171642') },
