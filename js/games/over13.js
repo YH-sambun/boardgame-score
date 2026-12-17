@@ -4,7 +4,7 @@
 //  7라운드마다 카드와 칩을 다시 받고(받침대는 그대로), 14라운드 뒤 벌점이 적은 순. 벌점이 같으면 더 최근에 벌점을 받은 사람이 아래
 // session.data = { round, start, hands:[{ cards:[숫자], chips:[r,g,b,w] }], stands:[[{ v, p }]×3], pen:[], lastPen:[], step,
 //   subs:[{ card, chip }|null], phase:'submit'|'place', queue:[자리], passes:[자리], passedThis:[자리], lastPenalized, log:[] }
-import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612170508';
+import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612170619';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const LIMIT = 13;

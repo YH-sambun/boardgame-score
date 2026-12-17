@@ -2,7 +2,7 @@
 //  규칙: 첫 조각은 내 출발 모서리 칸을 덮어야 함. 이후 조각은 내 색 조각과 대각선(꼭짓점)으로 1곳 이상 닿고, 변으로는 닿으면 안 됨
 //  더 놓을 곳이 없는 사람은 자동으로 쉬고, 모두 못 놓으면 끝. 점수 = −(남은 칸 수), 다 놓으면 +15 (마지막이 1칸 조각이면 +20)
 // session.data = { n, N, board:'.' 또는 자리 번호 문자열, left:[[조각 번호...]], turn, out:[true/false], first:[true/false], last:{ s, cells }, log:[], done }
-import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612170508';
+import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612170619';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const COLORS = ['#d9402b', '#2f6fd6', '#e0a516', '#2f9a57'];
