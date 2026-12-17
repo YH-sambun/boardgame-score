@@ -1,5 +1,6 @@
 // 도구: 선 뽑기 · 타이머 · 주사위/코인. 모두 이 기기 안에서만 동작하고 저장하지 않음
-import { selectHtml } from './ui.js?v=202612171658';
+import { selectHtml } from './ui.js?v=202612171703';
+import { art } from './art.js?v=202612171703';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rand = (n) => Math.floor(Math.random() * n);
 // 도구 목록: 첫 화면은 큰 버튼만, 누르면 그 도구 하나만 보여 줌
@@ -51,7 +52,7 @@ export async function viewTools($app, { store, tab }) {
   const t = TOOLS.find((x) => x.id === (OLD_TAB[tab] || tab));
   if (!t) {
     $app.innerHTML = `<h2 class="page-h">도구</h2>
-      <div class="tool-grid">${TOOLS.map((x) => `<a class="tool-tile" href="#/tools/${x.id}"><span class="tool-ic" aria-hidden="true">${x.icon}</span><b>${x.name}</b><span class="muted">${x.desc}</span></a>`).join('')}</div>`;
+      <div class="tool-grid">${TOOLS.map((x) => `<a class="tool-tile" href="#/tools/${x.id}"><span class="tool-ic" aria-hidden="true">${art(`tl-${x.id}`, 'art-lg')}<span class="em">${x.icon}</span></span><b>${x.name}</b><span class="muted">${x.desc}</span></a>`).join('')}</div>`;
     return;
   }
   // 참가자 목록은 기다리지 않고 바로 화면을 그림 (느린 네트워크에서 멈춘 것처럼 보이지 않게)
@@ -169,6 +170,7 @@ function timerTool(root, players, part) {
     const ct = clockNow();
     const sandOpts = [...new Set([30, 60, 90, 120, 180, 300, 600, 900, 1200, 1800, S.total])].sort((a, b) => a - b).map((x) => [x, x < 60 ? `${x}초` : x % 60 ? `${Math.floor(x / 60)}분 ${x % 60}초` : `${x / 60}분`]);
     root.innerHTML = part === 'sand' ? `<label class="setting"><span>시간</span>${selectHtml('id="sandSel"', sandOpts, S.total)}</label>
+      <div class="sand-pic ${S.run ? 'run' : ''}">${art('tl-sand', 'art-lg')}</div>
       <div class="big-time ${sandLeft() <= 0 ? 'over' : ''}" id="sandT">${mmss(sandLeft())}</div>
       <div class="bar"><span id="sandBar" style="width:${Math.max(0, sandLeft() / (S.total * 1000)) * 100}%"></span></div>
       <div class="row-btns"><button class="btn primary" data-act="sand">${S.run ? '멈춤' : sandLeft() <= 0 ? '다시' : '시작'}</button><button class="btn" data-act="sandReset">처음으로</button></div>`
@@ -235,6 +237,7 @@ export const dieFace = (v, sides = 6) => (sides === 6 && v >= 1 && v <= 6
   : `<b>${v ?? '?'}</b>`);
 // 셀레스티아 위험 주사위: 6면 중 4면에 위험 그림, 2면은 빈 면 (가지고 있는 판본과 다르면 알려 주세요)
 const CEL_FACES = ['', '', '먹구름', '번개', '새떼', '해적'];
+const CEL_ART = { 먹구름: 'cel-cloud', 번개: 'cel-bolt', 새떼: 'cel-birds', 해적: 'cel-pirate' };
 
 function diceTool(root, part) {
   const D = st.dice;
@@ -249,11 +252,11 @@ function diceTool(root, part) {
       <div class="row-btns"><button class="btn primary" data-act="roll">굴리기</button><button class="btn" data-act="free" ${D.held.some(Boolean) ? '' : 'disabled'}>고정 풀기</button></div>
       <p class="muted center">굴린 뒤 주사위를 누르면 고정돼요.</p>
       ${D.hist.length ? `<div class="hist muted">최근: ${D.hist.map((h) => h.join('·')).join(' / ')}</div>` : ''}`
-      : part === 'coin' ? `<button class="coin ${st.coin ? 'c-' + st.coin : ''}" data-act="coin"><span>${st.coin === 'h' ? '앞' : st.coin === 't' ? '뒤' : '?'}</span></button>
+      : part === 'coin' ? `<button class="coin ${st.coin ? 'c-' + st.coin : ''}" data-act="coin">${art(st.coin === 't' ? 'coin-t' : 'coin-h', 'coin-art')}<span>${st.coin === 'h' ? '앞' : st.coin === 't' ? '뒤' : '?'}</span></button>
       <p class="center muted">동전을 눌러 던지기</p>`
       : `<p class="muted">도시 칸에 적힌 수만큼 굴려요. 나온 위험마다 선장이 맞는 장비 카드를 내야 해요.</p>
       <label class="pick">${selectHtml('data-celn', [1, 2, 3, 4].map((n) => [n, `${n}개`]), st.cel.n)}</label>
-      <div class="dice-tray">${Array.from({ length: st.cel.n }, (_, i) => { const v = st.cel.vals[i]; return `<span class="die cel ${v ? 'hit' : ''}">${v == null ? '?' : v || '빈 면'}</span>`; }).join('')}</div>
+      <div class="dice-tray">${Array.from({ length: st.cel.n }, (_, i) => { const v = st.cel.vals[i]; return `<span class="die cel ${v ? 'hit' : ''}">${v == null ? '' : art(CEL_ART[v] || 'cel-blank', 'cel-art')}<b>${v == null ? '?' : v || '빈 면'}</b></span>`; }).join('')}</div>
       <div class="row-btns"><button class="btn primary" data-act="cel">굴리기</button></div>`;
   };
   const animate = (apply, sel) => {

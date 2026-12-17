@@ -34,3 +34,7 @@
 ## 장기판·장기알 (사진풍 원목, 2026-12)
 - `img/jg-wood.webp`: 홍목 나무판 질감. 프롬프트: "Seamless tileable top-down texture of a medium warm reddish-brown rosewood veneer board surface (like a traditional Korean janggi board), with gentle wavy figured grain ... no lines, no text". 결과의 위쪽 55%만 잘라 450×500으로 줄임. 장기판·오목판(오목·포인트 오목)이 같이 씀. 선은 SVG/CSS로 밝은 상감색(#f3dcae).
 - `img/jg-pieces.webp`: 7×2 칸(128px) 원목 팔각 장기알. 순서 K R C H E A P, 윗줄 초(청록 먹), 아랫줄 한(빨강 먹). 초 시트를 먼저 만들고(3×3 흰 바탕, 글자 순서 지정), 한 시트는 초 시트를 참고 그림으로 넣어 "같은 모양, 글자만 빨강"으로 생성. 흰 바탕은 모서리에서 flood fill로 지움, 크기 비율 유지.
+
+## 도구 화면 (2026-12)
+- `img/art-tools.webp`: 도구 아이콘 7종 + 동전 앞(해)·뒤(달) + 셀레스티아 주사위 면(먹구름·번개·새떼·해적·빈 면). 목록 `tools/art/tools-sprite.json`, 프롬프트 `tools.json`·`celdice.json` (3×3 시트, style-ref 첨부).
+- `img/dice.webp`: 주사위 1~6 면(64px, 6칸). 프롬프트 `dice.json` + 평면 정면 재생성 시트(“perfectly flat 2D square die face … no perspective”). 도구 주사위와 요트다이스가 같이 씀.

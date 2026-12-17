@@ -1,0 +1,11 @@
+[
+["d1","a single white six-sided die seen straight from the top, showing exactly one big red pip in the center, rounded corners, no character"],
+["d2","a single white six-sided die seen straight from the top, showing exactly two black pips on a diagonal, rounded corners, no character"],
+["d3","a single white six-sided die seen straight from the top, showing exactly three black pips on a diagonal, rounded corners, no character"],
+["d4","a single white six-sided die seen straight from the top, showing exactly four black pips in the four corners, rounded corners, no character"],
+["d5","a single white six-sided die seen straight from the top, showing exactly five black pips (four corners and center), rounded corners, no character"],
+["d6","a single white six-sided die seen straight from the top, showing exactly six black pips in two columns of three, rounded corners, no character"],
+["d-blank","a single white six-sided die seen straight from the top, blank face with no pips, rounded corners, no character"],
+["cel-hit","a cute small red danger cloud with a lightning bolt, die face symbol, no character"],
+["cel-ok","a cute small white fluffy cloud with sun, die face symbol, no character"]
+]
