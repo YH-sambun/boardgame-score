@@ -2,10 +2,34 @@
 //  혼자 고르면 컴퓨터와 대국 (settings.cpuSide: 내 쪽 초/한, cpuLevel: 실력)
 //  상차림(마·상 자리)은 새 게임 화면에서 초·한 각각 고름
 // session.data = { moves:[from*100+to], winner:자리|null, draw:bool, reason }
-import { art } from '../art.js?v=202612170536';
-import { isCpu, levelField, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612170536';
-import { replay, turnOf, legalMovesFrom, inCheck, gameOver, material, kingAt, xy, SETUPS, W, H } from './janggi-rules.js?v=202612170536';
-import { pickMove } from './janggi-ai.js?v=202612170536';
+import { art } from '../art.js?v=202612170621';
+import { isCpu, cpuPlayers, LEVEL_NAMES } from './cpu.js?v=202612170621';
+import { replay, turnOf, legalMovesFrom, inCheck, gameOver, material, kingAt, xy, SETUPS, W, H } from './janggi-rules.js?v=202612170621';
+import { pickMove } from './janggi-ai.js?v=202612170621';
+
+// 컴퓨터 실력: 공통 3단계 + 최강 (최강은 시간 안에서 더 깊이 봄)
+const JG_LEVELS = [...LEVEL_NAMES, '최강'];
+const levelOf = (session) => Math.max(0, Math.min(JG_LEVELS.length - 1, Number(session.settings?.cpuLevel ?? 1)));
+
+// 계산은 웹 워커에서 (안 되면 화면 쪽에서 직접)
+let worker = null, seq = 0;
+const waiting = new Map();
+function think(b, s, level) {
+  if (worker === null) {
+    try {
+      worker = new Worker(new URL('./janggi-worker.js', import.meta.url), { type: 'module' });
+      worker.onmessage = (e) => { const w = waiting.get(e.data.id); if (!w) return; waiting.delete(e.data.id); e.data.error ? w.reject(new Error(e.data.error)) : w.resolve(e.data.move); };
+      worker.onerror = (e) => { console.error('janggi worker', e); worker = false; for (const w of waiting.values()) w.retry(); waiting.clear(); };
+    } catch (e) { console.warn('worker 사용 불가', e); worker = false; }
+  }
+  const direct = () => new Promise((ok) => setTimeout(() => ok(pickMove(b, s, level)), 0));
+  if (!worker) return direct();
+  return new Promise((resolve, reject) => {
+    const id = ++seq;
+    waiting.set(id, { resolve, reject, retry: () => direct().then(resolve, reject) });
+    worker.postMessage({ id, b, s, level });
+  });
+}
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const CHAR = {
@@ -65,7 +89,7 @@ export default {
     { key: 'choSetup', label: '초 상차림', default: 'HEHE', options: setupOpts },
     { key: 'hanSetup', label: '한 상차림', default: 'HEHE', options: setupOpts },
     { key: 'cpuSide', label: '내 쪽', default: 'c', show: ({ count }) => count === 1, options: [{ value: 'c', label: '초 (먼저)' }, { value: 'h', label: '한 (나중, 덤 1.5)' }] },
-    levelField(),
+    { key: 'cpuLevel', label: '컴퓨터 실력', default: 1, show: ({ count }) => count === 1, options: JG_LEVELS.map((label, value) => ({ value, label })) },
   ],
   preparePlayers(ps, settings) {
     if (ps.length !== 1) return ps;
@@ -118,7 +142,7 @@ export default {
         : d.draw ? `무승부${d.reason ? ` (${esc(d.reason)})` : ''}`
         : thinking ? '컴퓨터가 생각 중…'
         : `${SIDE_NAME[turn]} ${name(seatOf(turn))} 차례${check ? ' · 장군!' : ''}`;
-      const bar = (seat) => `<div class="chess-player ${!over() && seatOf(turn) === seat ? 'turn' : ''}"><span><i class="jg-dot ${sideOf(seat)}"></i>${SIDE_NAME[sideOf(seat)]} ${name(seat)}${isCpu(players[seat]) ? ` <small class="muted">${LEVEL_NAMES[level]}</small>` : ''}</span><span class="muted">${material(b, sideOf(seat))}점</span></div>`;
+      const bar = (seat) => `<div class="chess-player ${!over() && seatOf(turn) === seat ? 'turn' : ''}"><span><i class="jg-dot ${sideOf(seat)}"></i>${SIDE_NAME[sideOf(seat)]} ${name(seat)}${isCpu(players[seat]) ? ` <small class="muted">${JG_LEVELS[level]}</small>` : ''}</span><span class="muted">${material(b, sideOf(seat))}점</span></div>`;
       const top = flipped ? 0 : 1;
       root.innerHTML = `<section class="card jg-card">
         <div class="chess-status ${over() ? 'done' : check ? 'check' : ''}">${status}</div>
@@ -151,14 +175,18 @@ export default {
     const maybeComputer = () => {
       if (cpuSeat < 0 || over() || humanTurn() || thinking) return;
       thinking = true; draw();
-      setTimeout(() => {
-        if (!root.isConnected) return;
-        let m = null;
-        try { m = pickMove(replay(d.moves, cs, hs), turnOf(d.moves), level); } catch (err) { console.error(err); }
-        thinking = false;
-        if (!m || over()) return draw();
-        move(m[0], m[1]);
-      }, 300);
+      const started = Date.now();
+      const lenAtStart = d.moves.length;
+      think(replay(d.moves, cs, hs), turnOf(d.moves), level)
+        .catch((err) => { console.error(err); return null; })
+        .then(async (m) => {
+          // 너무 빨리 두면 어색하니 최소 0.3초는 기다림
+          await new Promise((ok) => setTimeout(ok, Math.max(0, 300 - (Date.now() - started))));
+          thinking = false;
+          if (!root.isConnected) return;
+          if (!m || over() || d.moves.length !== lenAtStart) return draw();
+          move(m[0], m[1]);
+        });
     };
 
     root.onclick = (e) => {

@@ -1,12 +1,12 @@
-import { store, deviceId } from './store.js?v=202612170536';
-import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames } from './games/index.js?v=202612170536';
-import { ranks, computeStats, headToHead, eloRatings, rankedSessions } from './stats.js?v=202612170536';
-import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612170536';
-import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612170536';
-import { viewTools } from './tools.js?v=202612170536';
-import { art, hasArt } from './art.js?v=202612170536';
-import { isCpu, levelOf } from './games/cpu.js?v=202612170536';
-import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612170536';
+import { store, deviceId } from './store.js?v=202612170621';
+import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames, rememberGame } from './games/index.js?v=202612170621';
+import { ranks, computeStats, headToHead, eloRatings, rankedSessions } from './stats.js?v=202612170621';
+import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612170621';
+import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612170621';
+import { viewTools } from './tools.js?v=202612170621';
+import { art, hasArt } from './art.js?v=202612170621';
+import { isCpu, levelOf } from './games/cpu.js?v=202612170621';
+import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612170621';
 
 const $app = document.getElementById('app');
 const $user = document.getElementById('user');
@@ -229,6 +229,7 @@ function sessionRow(s) {
 async function viewNew(gameId) {
   const g = await loadGame(gameId);
   if (!g) return viewNotFound();
+  rememberGame(gameId);
   const mode = g.modes.length > 1 ? (g.modes.includes(query().get('mode')) ? query().get('mode') : g.modes[0]) : g.modes[0];
   const minP = g.minPlayersFor ? g.minPlayersFor(mode) : g.minPlayers; // 모드마다 최소 인원이 다른 게임 (체스 기록하기는 2명)
   let players = await store.listPlayers();
@@ -328,6 +329,7 @@ async function viewPlay(id) {
   if (!s) return viewNotFound();
   const g = await loadGame(s.gameId);
   if (!g) return viewNotFound();
+  rememberGame(s.gameId);
   const backHref = `#/games/${sessionMode(s) || 'play'}`; // 이 게임이 있는 목록(직접 플레이 / 점수 기록)
   $app.innerHTML = `<div class="play-top">
       <h2><a class="back" href="${backHref}" aria-label="게임 목록으로">‹</a>${gameIcon(g, 'sm')} ${g.name}${g.modes.length > 1 ? ` <span class="tag">${MODE_NAME[sessionMode(s)]}</span>` : ''} <span class="muted pdate">${fmtDate(s.createdAt)}</span></h2>
