@@ -1,12 +1,12 @@
-import { store, deviceId } from './store.js?v=202612171617';
-import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames, rememberGame } from './games/index.js?v=202612171617';
-import { ranks, computeStats, headToHead, eloRatings, rankedSessions } from './stats.js?v=202612171617';
-import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612171617';
-import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612171617';
-import { viewTools } from './tools.js?v=202612171617';
-import { art, hasArt } from './art.js?v=202612171617';
-import { isCpu, levelOf } from './games/cpu.js?v=202612171617';
-import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612171617';
+import { store, deviceId } from './store.js?v=202612171626';
+import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames, rememberGame, SHOWS, showsOf, showLines } from './games/index.js?v=202612171626';
+import { ranks, computeStats, headToHead, eloRatings, rankedSessions } from './stats.js?v=202612171626';
+import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612171626';
+import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612171626';
+import { viewTools } from './tools.js?v=202612171626';
+import { art, hasArt } from './art.js?v=202612171626';
+import { isCpu, levelOf } from './games/cpu.js?v=202612171626';
+import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612171626';
 
 const $app = document.getElementById('app');
 const $user = document.getElementById('user');
@@ -70,15 +70,15 @@ async function viewGames(mode) {
   const recent = sessions.filter((s) => s.status === 'finished').slice(0, 3);
   await loadGames([...playing, ...recent].map((s) => s.gameId));
   // 인원 필터: 혼자(1명 가능) · 둘이서 · 여럿(3명 이상) · 새 게임
-  const FILTERS = [['all', '전체'], ['fav', '★ 즐겨찾기'], ['solo', '혼자'], ['two', '둘이서'], ['many', '여럿 (3명+)'], ['new', '새 게임']];
-  const fits = (g, f) => { const [a, b] = g.pl || [1, 8]; return f === 'fav' ? isFav(g.id) : f === 'solo' ? a === 1 : f === 'two' ? a <= 2 && b >= 2 : f === 'many' ? b >= 3 : f === 'new' ? !!g.isNew : true; };
+  const FILTERS = [['all', '전체'], ['fav', '★ 즐겨찾기'], ['solo', '혼자'], ['two', '둘이서'], ['many', '여럿 (3명+)'], ['new', '새 게임'], ...Object.entries(SHOWS).map(([k, v]) => [k, `📺 ${v.name}`])];
+  const fits = (g, f) => { const [a, b] = g.pl || [1, 8]; return f === 'fav' ? isFav(g.id) : f === 'solo' ? a === 1 : f === 'two' ? a <= 2 && b >= 2 : f === 'many' ? b >= 3 : f === 'new' ? !!g.isNew : SHOWS[f] ? showsOf(g.id).includes(f) : true; };
   // 검색: 이름·비슷한 게임 이름에서 (띄어쓰기 무시)
   let term = '';
   const norm = (x) => String(x || '').toLowerCase().replace(/\s+/g, '');
-  const matches = (g) => !term || norm(g.name).includes(term) || norm(g.like).includes(term) || norm(g.id).includes(term);
+  const matches = (g) => !term || norm(g.name).includes(term) || norm(g.like).includes(term) || norm(g.id).includes(term) || showsOf(g.id).some((k) => norm(SHOWS[k].name).includes(term));
   let filter = localStorage.getItem('bgscore:gfilter') || 'all';
   const list = GAMES.filter((g) => g.modes.includes(mode));
-  const shown = (k) => (k === 'new' ? list.some((g) => g.isNew) : k === 'fav' ? list.some((g) => isFav(g.id)) : true);
+  const shown = (k) => (k === 'new' ? list.some((g) => g.isNew) : k === 'fav' ? list.some((g) => isFav(g.id)) : SHOWS[k] ? list.some((g) => showsOf(g.id).includes(k)) : true);
   if (!FILTERS.some(([k]) => k === filter) || !shown(filter)) filter = 'all';
   // 최근에 한 게임 (같은 게임은 한 번만, 최대 6개)
   const recentIds = [...new Set(sessions.map((x) => x.gameId))].filter((id) => list.some((g) => g.id === id)).slice(0, 6);
@@ -95,6 +95,7 @@ async function viewGames(mode) {
       <section class="card games-card"><div class="games-head"><h2>${m.name} <small class="muted">${list.length}종</small></h2><label class="gsearch"><span aria-hidden="true">🔍</span><input type="search" id="gsearch" placeholder="게임 찾기" autocomplete="off" enterkeyhint="search"></label></div><div id="grecent">${recentHtml()}</div><div id="gfilter">${filterHtml()}</div><div class="game-grid" id="ggrid">${tilesHtml()}</div></section>
       ${side.trim() ? `<div>${side}</div>` : ''}
     </div>`;
+  document.querySelector('.gfilter .pill.active')?.scrollIntoView({ inline: 'center', block: 'nearest' }); // 고른 필터가 가로 스크롤 밖에 있으면 보이게
   $app.onclick = (e) => {
     const f = e.target.closest('[data-gfilter]');
     if (f) {
@@ -145,7 +146,7 @@ async function showIntro(id, mode, { onFav, rulesOnly = false } = {}) {
           ${rulesOnly ? '<button type="button" class="btn primary" data-close>닫기</button>' : '<button type="button" class="btn primary" data-go>시작</button>'}
         </div>`
         : `<p class="meta">${pl}${gd.time ? ` · ${esc(gd.time)}` : ''}</p>
-        ${g.like ? `<p class="like-note">'${esc(g.like)}'와 비슷한 방식</p>` : ''}
+        ${showLines(g.id).map((x) => `<p class="like-note show-note">📺 ${esc(x)}</p>`).join('')}
         ${gd.intro ? `<p class="intro">${esc(gd.intro)}</p>` : ''}
         <div class="modal-actions">
           <button type="button" class="btn" data-close>취소</button>
@@ -190,7 +191,7 @@ async function viewHelp(gameId) {
     <div class="card-head"><h2>도움말</h2>${navSelect(GAMES.map((x) => [`#/help/${x.id}`, x.name]), `#/help/${g.id}`)}</div>
     <div class="help-head">
       ${gameIcon(g, 'big')}
-      <div><h3>${g.name}</h3><p class="muted">${esc(gd.players || `${g.minPlayers}~${g.maxPlayers}명`)}${gd.time ? ` · ${esc(gd.time)}` : ''}${g.like ? ` · '${esc(g.like)}'와 비슷한 방식` : ''}</p></div>
+      <div><h3>${g.name}</h3><p class="muted">${esc(gd.players || `${g.minPlayers}~${g.maxPlayers}명`)}${gd.time ? ` · ${esc(gd.time)}` : ''}</p>${showLines(g.id).map((x) => `<p class="like-note show-note">📺 ${esc(x)}</p>`).join('')}</div>
     </div>
     ${gd.intro ? `<p class="intro">${esc(gd.intro)}</p>` : ''}
     ${gd.rules?.length ? `<h3>진행 방법</h3>${list(gd.rules)}` : ''}
