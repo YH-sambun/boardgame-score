@@ -3,7 +3,7 @@
 //  여럿이면 한 기기를 돌려 가며 자기 차례에만 가림막을 열고 식을 만듦. 모두 내면 한꺼번에 공개
 // session.data = { target, maxRounds, rounds:[{ digits:[숫자], ops:['+','-','×','÷'], subs:{ 자리: { cards:[카드 번호], val:값|null } } }] }
 //  카드 번호: 0~(숫자 개수-1) 은 숫자 카드, 그 뒤는 연산 카드
-import { curtainHtml } from './curtain.js?v=202612170517';
+import { curtainHtml } from './curtain.js?v=202612170527';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const OPS = ['+', '-', '×', '÷'];

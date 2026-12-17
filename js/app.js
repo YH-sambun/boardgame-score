@@ -1,12 +1,12 @@
-import { store } from './store.js?v=202612170517';
-import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames } from './games/index.js?v=202612170517';
-import { ranks, computeStats, headToHead, eloRatings, rankedSessions } from './stats.js?v=202612170517';
-import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612170517';
-import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612170517';
-import { viewTools } from './tools.js?v=202612170517';
-import { art, hasArt } from './art.js?v=202612170517';
-import { isCpu, levelOf } from './games/cpu.js?v=202612170517';
-import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612170517';
+import { store, deviceId } from './store.js?v=202612170527';
+import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames } from './games/index.js?v=202612170527';
+import { ranks, computeStats, headToHead, eloRatings, rankedSessions } from './stats.js?v=202612170527';
+import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612170527';
+import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612170527';
+import { viewTools } from './tools.js?v=202612170527';
+import { art, hasArt } from './art.js?v=202612170527';
+import { isCpu, levelOf } from './games/cpu.js?v=202612170527';
+import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612170527';
 
 const $app = document.getElementById('app');
 const $user = document.getElementById('user');
@@ -26,7 +26,9 @@ function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTi
 
 // 실시간 구독(온라인 체스 등): 화면을 옮기면 끊음
 let unwatch = null;
-function stopWatching() { if (unwatch) { unwatch(); unwatch = null; } }
+// 열린 게임 화면이 다른 기기에서 바뀌었는지 지켜보는 구독 (모든 게임 공통)
+let unstale = null;
+function stopWatching() { if (unwatch) { unwatch(); unwatch = null; } if (unstale) { unstale(); unstale = null; } }
 
 const MODE_NAME = { record: '기록', play: '플레이' };
 // 기록하기/바로 하기 둘 다 되는 게임은 세션 설정의 mode 로 구분
@@ -371,10 +373,27 @@ async function viewPlay(id) {
     };
   };
 
-  const persist = debounce(async () => {
-    try { await store.updateSession(s.id, { data: s.data, totals: s.totals, updatedAt: Date.now() }); }
-    catch (err) { console.error(err); toast('저장 실패: ' + err.message); }
-  }, 400);
+  // 저장: 이 화면이 보고 있던 rev 를 함께 보냄. 다른 기기가 먼저 고쳤으면 거절되고 최신 기록을 다시 불러옴
+  let alive = true; // 다른 화면으로 바뀌면 false → 늦게 도착한 저장 예약은 버림
+  let conflicted = false;
+  const save = async (patch) => {
+    const base = s.rev || 0;
+    s.rev = base + 1; // 바로 올려 둬야 연달아 저장할 때도 순서가 맞음
+    try { await store.updateSession(s.id, { ...patch, updatedAt: Date.now() }, base); }
+    catch (err) {
+      if (err.code === 'conflict') {
+        if (conflicted) return; // 대기 중이던 저장이 줄줄이 거절돼도 한 번만 알림
+        conflicted = true; alive = false;
+        toast('다른 기기에서 먼저 바뀐 기록이라 최신 내용을 불러왔어요');
+        if (location.hash === `#/play/${s.id}`) viewPlay(s.id);
+        return;
+      }
+      s.rev = base;
+      console.error(err); toast('저장 실패: ' + err.message);
+      throw err;
+    }
+  };
+  const persist = debounce(() => { if (alive) save({ data: s.data, totals: s.totals }).catch(() => {}); }, 400);
 
   // 개인 노트(클루·다빈치 코드 등): 내 계정에만 저장, 다른 참가자는 볼 수 없음
   const saveNote = debounce(async (n) => {
@@ -383,6 +402,7 @@ async function viewPlay(id) {
   }, 500);
   const note = { load: () => store.getNote(s.id), save: saveNote, private: store.mode === 'firebase' };
 
+  let gameWatches = false;
   const render = () => {
     showResult();
     g.renderPlay(document.getElementById('board'), s, {
@@ -393,7 +413,12 @@ async function viewPlay(id) {
       toast,
       reload: () => viewPlay(s.id),
       // 다른 기기에서 바뀐 내용을 실시간으로 받기 (Firestore 일 때만)
-      watch: store.watchSession && store.mode === 'firebase' ? (cb) => { stopWatching(); unwatch = store.watchSession(s.id, cb); } : null,
+      watch: store.watchSession && store.mode === 'firebase' ? (cb) => {
+        if (unwatch) { unwatch(); unwatch = null; }
+        gameWatches = true;
+        // 게임이 받은 최신 내용 기준으로 rev 도 맞춰 둠 (안 그러면 다음 저장이 충돌로 거절됨)
+        unwatch = store.watchSession(s.id, (remote) => { cb(remote); if ((remote.rev || 0) > (s.rev || 0)) s.rev = remote.rev; });
+      } : null,
       finish: async ({ ask = true } = {}) => {
         s.totals = g.computeTotals(s);
         // 게임 모듈이 incompleteCount(session) 를 주면 그 값을 사용 (roundLabel: '판', '국' 등. 없으면 '빈 칸' 단위)
@@ -407,7 +432,9 @@ async function viewPlay(id) {
         let before = null;
         try { const all = await store.listSessions(); await loadGames(all.map((x) => x.gameId)); before = { all: all.filter((x) => x.id !== s.id) }; } catch (err) { console.error(err); }
         s.status = 'finished'; s.finishedAt = Date.now();
-        await store.updateSession(s.id, { data: s.data, totals: s.totals, status: s.status, finishedAt: s.finishedAt, updatedAt: Date.now() });
+        try { await save({ data: s.data, totals: s.totals, status: s.status, finishedAt: s.finishedAt }); }
+        catch { s.status = 'playing'; s.finishedAt = null; return; }
+        if (conflicted) return;
         toast('전적에 기록했어요');
         if (s.data?.daily) publishDaily([s], s.data.daily);
         await viewPlay(s.id);
@@ -421,6 +448,18 @@ async function viewPlay(id) {
   watchHints(document.getElementById('board'));
   gestureTip(g);
 
+  // 다른 기기에서 이 기록이 바뀌면 (게임이 직접 받지 않는 경우) 화면을 최신으로 바꿈
+  //  → 오래된 화면에서 입력해 최신 기록을 덮어쓰는 일을 미리 막음. 내 기기의 저장 알림(rev 가 같음)은 무시
+  if (store.watchSession && store.mode === 'firebase') {
+    unstale = store.watchSession(s.id, (remote) => {
+      if (gameWatches || !alive || remote.pending || (remote.rev || 0) <= (s.rev || 0)) return;
+      if (remote.updatedBy === deviceId) return; // 같은 기기의 다른 탭: 저장 시 rev 검사로 지켜짐
+      alive = false;
+      toast('다른 기기에서 바뀐 내용을 불러왔어요');
+      viewPlay(s.id);
+    });
+  }
+
   setHelp(g.id);
   $app.querySelector('.play-top [data-act="rules"]').onclick = () => showIntro(g.id, sessionMode(s), { rulesOnly: true });
   const del = $app.querySelector('.play-top [data-act="del"]');
@@ -429,7 +468,10 @@ async function viewPlay(id) {
     await store.deleteSession(s.id); location.hash = '#/';
   };
   const re = $app.querySelector('.play-top [data-act="reopen"]');
-  if (re) re.onclick = async () => { s.status = 'playing'; await store.updateSession(s.id, { status: 'playing' }); viewPlay(s.id); };
+  if (re) re.onclick = async () => {
+    try { await save({ status: 'playing' }); } catch { return; }
+    if (!conflicted) { s.status = 'playing'; viewPlay(s.id); }
+  };
   $app.onclick = null; $app.onsubmit = null; $app.onchange = null;
 }
 
