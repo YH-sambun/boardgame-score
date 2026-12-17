@@ -1,12 +1,12 @@
-import { store, deviceId } from './store.js?v=202612170628';
-import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames, rememberGame } from './games/index.js?v=202612170628';
-import { ranks, computeStats, headToHead, eloRatings, rankedSessions } from './stats.js?v=202612170628';
-import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612170628';
-import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612170628';
-import { viewTools } from './tools.js?v=202612170628';
-import { art, hasArt } from './art.js?v=202612170628';
-import { isCpu, levelOf } from './games/cpu.js?v=202612170628';
-import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612170628';
+import { store, deviceId } from './store.js?v=202612171125';
+import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames, rememberGame } from './games/index.js?v=202612171125';
+import { ranks, computeStats, headToHead, eloRatings, rankedSessions } from './stats.js?v=202612171125';
+import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612171125';
+import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612171125';
+import { viewTools } from './tools.js?v=202612171125';
+import { art, hasArt } from './art.js?v=202612171125';
+import { isCpu, levelOf } from './games/cpu.js?v=202612171125';
+import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612171125';
 
 const $app = document.getElementById('app');
 const $user = document.getElementById('user');

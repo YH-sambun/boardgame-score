@@ -3,8 +3,9 @@
 //  움직인 말의 네 변 중 빈 곳 하나에 반드시 벽을 세움(판 테두리·이미 있는 벽 제외)
 //  모든 구역에 한 사람의 말만 남으면(또는 아무도 못 움직이면) 끝. 내 말이 있는 구역의 칸 수 합이 점수, 같으면 가장 큰 구역이 넓은 사람
 //  2명: 각자 동그라미 2개(고정 자리) + 네모 2개(1→2→2→1 순으로 놓기). 3명: 각자 네모 1개 + 동그라미 1개(1→2→3→3→2→1)
+//  1 방식(settings.ver = 1): 말은 한 종류(t:'m'), 상하좌우 0~2칸(곧게·한 번 꺾기, 되돌아오기 안 됨, 제자리도 됨). 동점은 칸 수로만 (ver)
 // session.data = { n, pieces:[{ p, t:'s'|'c', i }], hw:'세로 방향 칸 사이 벽(6×7)', vw:'가로 방향 칸 사이 벽(7×6)', setup:[{ p, t }], turn, moved, phase:'setup'|'move'|'wall'|'over', scores, log }
-import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612170628';
+import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612171125';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const N = 7;
@@ -34,6 +35,16 @@ const canStep = (d, i, k) => !wallAt(d, i, k) && !occupied(d, step(i, k));
 // 말 하나가 갈 수 있는 칸들
 export function movesOf(d, pc) {
   const out = new Set();
+  if (pc.t === 'm') {
+    // 1 방식: 0~2칸, 곧게든 꺾어서든. 제자리는 벽 세울 곳이 있을 때만
+    if (openSides(d, pc.i).length) out.add(pc.i);
+    for (let k = 0; k < 4; k++) {
+      if (!canStep(d, pc.i, k)) continue;
+      const a = step(pc.i, k); out.add(a);
+      for (let k2 = 0; k2 < 4; k2++) if (k2 !== (k + 2) % 4 && canStep(d, a, k2)) out.add(step(a, k2));
+    }
+    return [...out];
+  }
   for (let k = 0; k < 4; k++) {
     if (!canStep(d, pc.i, k)) continue;
     const a = step(pc.i, k);
@@ -61,7 +72,7 @@ export function scoresOf(d) {
   const rs = regions(d);
   return Array.from({ length: d.n }, (_, p) => {
     const mine = rs.filter((r) => r.owners.has(p) && r.owners.size === 1);
-    return { total: mine.reduce((a, r) => a + r.cells.length, 0), best: Math.max(0, ...mine.map((r) => r.cells.length)) };
+    return { total: mine.reduce((a, r) => a + r.cells.length, 0), best: d.ver === 1 ? 0 : Math.max(0, ...mine.map((r) => r.cells.length)) };
   });
 }
 const separated = (d) => regions(d).every((r) => r.owners.size <= 1);
@@ -103,7 +114,7 @@ export default {
   name: '벽 땅따먹기',
   guide: {
     players: '2~3명 (1명이면 컴퓨터와)', time: '10~20분',
-    intro: '7×7 판에서 말을 움직이고 바로 옆에 벽을 세워, 내 말이 있는 구역을 가장 넓게 차지하는 영역 싸움이에요.',
+    intro: '7×7 판에서 말을 움직이고 바로 옆에 벽을 세워, 내 말이 있는 구역을 가장 넓게 차지하는 영역 싸움이에요. 새 게임 화면에서 1 방식(모든 말이 같은 규칙)과 2 방식(네모·동그라미 말)을 고를 수 있어요.',
     rules: [
       '말은 두 종류예요. 네모 말은 한 방향으로 곧게 1~2칸, 동그라미 말은 1칸 또는 1칸 간 뒤 90도 꺾어 1칸 움직여요.',
       '반드시 1칸 이상 움직여야 해요. 다른 말이 있는 칸은 지나가거나 멈출 수 없고, 벽도 넘을 수 없어요.',
@@ -112,6 +123,7 @@ export default {
       '3명이면 각자 네모 말 1개, 동그라미 말 1개를 1→2→3→3→2→1 순서로 놓아요(처음 한 바퀴는 네모, 다음 한 바퀴는 동그라미).',
       '모든 구역에 한 사람의 말만 남게 되면(또는 아무도 움직일 수 없으면) 바로 끝나요.',
       '내 말이 하나라도 있는 구역의 칸 수를 모두 더한 값이 점수예요. 같으면 가장 큰 구역 하나가 더 넓은 사람이 이겨요.',
+      '1 방식: 말은 한 종류이고 상하좌우로 0~2칸 움직여요. 2칸은 곧게 가거나 한 번 90도 꺾을 수 있고, 지나온 칸으로 되돌아올 수는 없어요. 제자리에서 벽만 세워도 돼요. 동점이면 칸 수로만 비교해 공동 1등이에요. 말을 놓는 순서는 2 방식과 같아요.',
     ],
     scoring: ['영역 칸 수가 점수로 전적에 남아요.'],
     tips: [
@@ -124,17 +136,20 @@ export default {
   maxPlayers: 3,
   pickHint: '2~3명을 고르세요. 누른 순서가 차례예요. 1명만 고르면 컴퓨터와 해요.',
   settingsFields: [
+    { key: 'ver', label: '방식', default: 2, options: [{ value: 2, label: '2 방식 (네모·동그라미 말)' }, { value: 1, label: '1 방식 (모든 말 0~2칸)' }] },
     { key: 'cpus', label: '컴퓨터 인원', default: 1, show: ({ count }) => count === 1, options: [1, 2].map((v) => ({ value: v, label: `${v}명 (${v + 1}인전)` })) },
     { key: 'cpuLevel', label: '컴퓨터 실력', default: 1, show: ({ count }) => count === 1, options: LEVEL_NAMES.map((label, value) => ({ value, label })) },
   ],
   preparePlayers(ps, settings) { return ps.length === 1 ? [...ps, ...cpuPlayers(Number(settings?.cpus ?? 1))] : ps; },
   roundLabel: '대국',
 
-  initData(players) {
+  initData(players, settings) {
     const n = players.length;
-    const pieces = n === 2 ? [{ p: 0, t: 'c', i: 1 * N + 1 }, { p: 0, t: 'c', i: 5 * N + 5 }, { p: 1, t: 'c', i: 1 * N + 5 }, { p: 1, t: 'c', i: 5 * N + 1 }] : [];
-    const setup = n === 2 ? [0, 1, 1, 0].map((p) => ({ p, t: 's' })) : [...[0, 1, 2].map((p) => ({ p, t: 's' })), ...[2, 1, 0].map((p) => ({ p, t: 'c' }))];
-    return { n, pieces, hw: '0'.repeat((N - 1) * N), vw: '0'.repeat(N * (N - 1)), setup, turn: 0, moved: null, phase: 'setup', scores: null, log: [] };
+    const ver = Number(settings?.ver ?? 2) === 1 ? 1 : 2;
+    const T = (t) => (ver === 1 ? 'm' : t);
+    const pieces = n === 2 ? [{ p: 0, t: T('c'), i: 1 * N + 1 }, { p: 0, t: T('c'), i: 5 * N + 5 }, { p: 1, t: T('c'), i: 1 * N + 5 }, { p: 1, t: T('c'), i: 5 * N + 1 }] : [];
+    const setup = n === 2 ? [0, 1, 1, 0].map((p) => ({ p, t: T('s') })) : [...[0, 1, 2].map((p) => ({ p, t: T('s') })), ...[2, 1, 0].map((p) => ({ p, t: T('c') }))];
+    return { n, ver, pieces, hw: '0'.repeat((N - 1) * N), vw: '0'.repeat(N * (N - 1)), setup, turn: 0, moved: null, phase: 'setup', scores: null, log: [] };
   },
   computeTotals(session) {
     const d = session.data;
@@ -235,7 +250,7 @@ export default {
         return `끝! ${win.map(esc).join(', ')} ${win.length > 1 ? '공동 1등' : '승리'}`;
       }
       const p = actor();
-      const what = d.phase === 'setup' ? `${d.setup[0].t === 's' ? '네모' : '동그라미'} 말 놓기` : d.phase === 'wall' ? '벽 세우기' : '말 움직이기';
+      const what = d.phase === 'setup' ? `${d.setup[0].t === 's' ? '네모 ' : d.setup[0].t === 'c' ? '동그라미 ' : ''}말 놓기` : d.phase === 'wall' ? '벽 세우기' : '말 움직이기';
       return `<i class="wg-dot" style="--pc:${PCOL[p]}"></i>${esc(players[p].name)} · ${what}${busy ? ' (생각 중…)' : ''}`;
     };
 
@@ -249,7 +264,7 @@ export default {
         ${boardHtml()}
         <p class="quiz-msg ok">${esc(msg)}</p>
         ${!over() && human && d.phase === 'wall' ? `<p class="center muted">말 둘레의 빨간 막대를 누르거나 아래에서 고르세요</p><div class="chess-actions">${openSides(d, d.pieces[d.moved].i).map((k) => `<button class="btn small" data-wall="${k}">${SIDE_NAMES[k]}</button>`).join('')}</div>` : ''}
-        ${!over() && human && d.phase === 'move' ? `<p class="center muted">${sel == null ? '움직일 내 말을 누르세요' : '갈 칸(점 표시)을 누르세요'}</p>` : ''}
+        ${!over() && human && d.phase === 'move' ? `<p class="center muted">${sel == null ? '움직일 내 말을 누르세요' : d.ver === 1 ? '갈 칸(점 표시)을 누르세요. 말 자리를 다시 누르면 제자리에서 벽만 세워요' : '갈 칸(점 표시)을 누르세요'}</p>` : ''}
         ${!over() && human && d.phase === 'setup' ? '<p class="center muted">빈칸을 눌러 말을 놓으세요</p>' : ''}
         ${over() && session.status !== 'finished' ? '<button class="btn primary block" data-act="finish">전적에 기록</button>' : ''}
         ${over() ? `<p class="muted center">${players.map((pl, k) => `${esc(pl.name)} ${sc[k].total}칸 (가장 큰 구역 ${sc[k].best})`).join(' · ')}</p>` : ''}
@@ -269,6 +284,7 @@ export default {
       if (d.phase === 'setup') { doPlace(i); return commit(); }
       if (d.phase === 'move') {
         const pc = d.pieces.find((x) => x.i === i);
+        if (pc && pc.p === p && d.ver === 1 && sel === d.pieces.indexOf(pc) && movesOf(d, pc).includes(i)) { doMove(pc, i); sel = null; return commit(); }
         if (pc && pc.p === p) { sel = movesOf(d, pc).length ? d.pieces.indexOf(pc) : null; msg = sel == null ? '이 말은 움직일 곳이 없어요' : ''; return draw(); }
         if (sel != null && movesOf(d, d.pieces[sel]).includes(i)) { doMove(d.pieces[sel], i); sel = null; msg = msg || ''; return commit(); }
       }
