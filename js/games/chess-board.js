@@ -1,6 +1,6 @@
 // 체스판 화면 + 엔진(웹 워커) 호출 도우미. 체스 대국과 체스 퀴즈가 함께 씁니다.
-import { art } from '../art.js?v=202612171232';
-import { Chess } from './lib/chess.js?v=202612171232';
+import { art } from '../art.js?v=202612171617';
+import { Chess } from './lib/chess.js?v=202612171617';
 
 export { Chess };
 
@@ -30,7 +30,7 @@ export function engine(type, args) {
 // 전체 기물 모양(채워진 글자)을 두 색 모두에 쓰고, 색은 CSS 로 입힘. FE0E: 이모지로 바뀌지 않게
 const GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
 // 말 그림: 상아(백)·흑단(흑)을 깎은 도트 조각상 (img/art-piece.webp)
-const pieceHtml = (p) => `<span class="pc ${p.color}" aria-label="${GLYPH[p.type]}">${art(`ch-${p.color}${p.type}`, 'pc-art')}</span>`;
+const pieceHtml = (p) => `<span class="pc ${p.color} t-${p.type}" aria-label="${GLYPH[p.type]}">${art(`ch-${p.color}${p.type}`, 'pc-art')}</span>`;
 const FILES = 'abcdefgh';
 
 // uci 문자열 → chess.js 수 객체
@@ -75,7 +75,7 @@ export function createBoard(root, opts) {
         const t = tset.get(sq);
         if (t) cls.push(t.captured || t.flags.includes('e') ? 'cap' : 'dot');
         const coord = (f === files[0] ? `<i class="rk">${r}</i>` : '') + (r === ranks[7] ? `<i class="fl">${f}</i>` : '');
-        html += `<button class="sq ${cls.join(' ')}" data-sq="${sq}">${coord}${p ? pieceHtml(p) : ''}</button>`;
+        html += `<button class="sq ${cls.join(' ')}" data-sq="${sq}" style="--mx:${FILES.indexOf(f) * 100 / 7}%;--my:${(8 - r) * 100 / 7}%">${coord}${p ? pieceHtml(p) : ''}</button>`;
       }
     }
     const promoHtml = promo ? `<div class="promo"><div>${['q', 'r', 'b', 'n'].map((t) => `<button data-promo="${t}">${pieceHtml({ type: t, color: c.turn() })}</button>`).join('')}</div></div>` : '';
