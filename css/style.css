@@ -1728,3 +1728,24 @@ html.work .die .dface{display:none}
 .nd-tile.big{width:42px;height:58px;font-size:24px}
 .bw-cell .nd-tile{width:26px;height:34px;font-size:15px;border-width:2px}
 @media (max-width:599px){.gfilter{gap:5px}.gfilter .pill{height:31px;padding:0 9px;font-size:13px}.gfilter select.pill{font-size:13px;padding:0 4px}.gfilter .pill small{margin-left:0}}
+/* 도구 화면 도트 그림 (업무 모드는 이모지·글자 그대로) */
+html:not(.work) .tool-ic .em{display:none}html.work .tool-ic .art{display:none}
+.tool-ic .art.art-lg{width:56px;height:56px}
+html:not(.work) .coin:has(.coin-art){background:none;border:0;flex-direction:column;gap:2px;height:auto;width:auto;font-size:18px;color:var(--ink)}
+.coin .art.coin-art{width:96px;height:96px;transition:transform .3s}
+.tool-one .coin .art.coin-art{width:128px;height:128px}
+html:not(.work) .coin:not(.c-h):not(.c-t) .coin-art{filter:grayscale(.6) opacity(.7)}
+html:not(.work) .coin.rolling .coin-art{transform:scaleX(.15)}
+html:not(.work) .coin.rolling{transform:none}
+html.work .coin .coin-art{display:none}
+.die.cel{flex-direction:column;gap:2px}
+.die.cel .art.cel-art{width:44px;height:44px}
+html:not(.work) .die.cel:has(.cel-art){height:auto;padding:6px 8px;border-style:solid}
+html:not(.work) .die.cel b{font-size:12px}
+html.work .die.cel .cel-art{display:none}
+.sand-pic{display:flex;justify-content:center;margin:6px 0 -4px}
+.sand-pic .art.art-lg{width:72px;height:72px}
+html:not(.work) .sand-pic.run .art{animation:sandWob 2s ease-in-out infinite}
+@keyframes sandWob{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg)}}
+html.work .sand-pic{display:none}
+@media (prefers-reduced-motion:reduce){.sand-pic.run .art{animation:none}}
