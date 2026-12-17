@@ -1373,7 +1373,7 @@ html.work .nk-cell.num{background:var(--card)}
 
 /* ═════════ 도트 SD 그림 · 한 손 조작 개선 ═════════ */
 /* 게임 아이콘: 한 장짜리 도트 그림(64px 칸 8열)에서 잘라 씀 → 그림 파일 1개만 받음 */
-.gmark.px{background:url(../img/games/icons.webp?v=1) var(--px) var(--py)/800% calc(var(--pr) * 100%) no-repeat;image-rendering:pixelated;border-radius:0;width:48px;height:48px}
+.gmark.px{background:url(../img/games/icons.webp?v=2) var(--px) var(--py)/800% calc(var(--pr) * 100%) no-repeat;image-rendering:pixelated;border-radius:0;width:48px;height:48px}
 .gmark.px.sm{width:26px;height:26px;border-radius:0}
 .gmark.px.sm2{width:36px;height:36px}
 .gmark.px.big{width:80px;height:80px;border-radius:0}
@@ -1565,3 +1565,146 @@ html.work .die .dface{display:none}
 .bl-pick{width:40px;height:40px;border-radius:50%;border:3px solid transparent;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--bc) 55%,#fff),var(--bc) 70%);color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .bl-pick.on{border-color:var(--ink);box-shadow:0 0 0 2px #fff inset}
 .bl-help{font-size:13px;margin:2px 0}
+
+/* ───────── 호랑이와 염소 ───────── */
+.bc-board{background:#d9c08a}
+.bc-board .mm-lines polygon{fill:none;stroke:#5a4320;stroke-width:1}
+.bc-s.s0{fill:#fffaf0;stroke:#7a6a4a;stroke-width:.7}
+.bc-s.s1{fill:#f3b23c;stroke:#8a4b12;stroke-width:.8}
+.bc-e{text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.mm-pt.src .hit{fill:rgba(31,122,77,.18)}
+.mm-pt.legal.cap .hit{fill:rgba(192,57,43,.38)}
+
+/* ───────── 기사의 여행 ───────── */
+.kt-board{display:grid;grid-template-columns:repeat(var(--n),1fr);width:100%;max-width:min(460px,calc(100vh - 280px));min-width:240px;margin:6px auto;border:3px solid #5a4320;border-radius:8px;overflow:hidden}
+.kt-c{aspect-ratio:1;border:0;padding:0;background:#f0e2c4;color:#5a4320;font:inherit;font-weight:800;font-size:clamp(14px,5vw,26px);cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center}
+.kt-c.dk{background:#c9a26b}
+.kt-c small{font-size:clamp(10px,2.6vw,14px);opacity:.8}
+.kt-c.vis{background:#9fb7a2;color:#20352a}
+.kt-c.vis.dk{background:#86a58c}
+.kt-c.cur{background:#b8452f;color:#fff}
+.kt-c.legal::after{content:'';position:absolute;inset:30%;border-radius:50%;background:rgba(31,122,77,.55)}
+
+/* ───────── 헥사곤 ───────── */
+.hx-board{display:block;width:100%;max-width:min(460px,calc((100vh - 300px) * 1.25));min-width:240px;margin:4px auto}
+.hx-c{cursor:pointer}
+.hx-c polygon{fill:#2f6f8f;stroke:#173c4e;stroke-width:1.2}
+.hx-c text{fill:#fff;font-weight:800;font-size:13px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.hx-c.num polygon{fill:#fdf6e3;stroke:#8a6d3b}
+.hx-c.num text{fill:#3a2a12;font-size:15px}
+.hx-c.found polygon{fill:#cfe6d4;stroke:#1f7a4d}
+.hx-c.found text{fill:#1f4a37}
+.hx-c.pick polygon{fill:#e0a42b;stroke:#7a4b12}
+.hx-c.ans polygon{fill:#ffe08a;stroke:#b8452f;stroke-width:1.8}
+.hx-target{font-size:1.4em;color:var(--accent)}
+.hx-pick{text-align:center;font-weight:800;min-height:1.4em;margin:2px 0}
+.hx-solo{text-align:center;font-weight:700}
+.hx-seat{border:2px solid var(--line,#ddd);background:#fff;border-radius:999px;padding:4px 12px;font:inherit;cursor:pointer}
+.hx-seat.on{border-color:var(--accent);background:#fdeee9}
+.hx-ans{display:inline-block;margin:2px 4px;padding:1px 6px;border-radius:6px;background:#f4ead2}
+.hx-ans.got{background:#cfe6d4}
+
+/* ───────── 수식의 탑 ───────── */
+.et-goal{font-size:1.4em;color:var(--accent)}
+.et-piles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;align-items:end;margin:8px 0;min-height:200px}
+.et-pile{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:6px 4px;border-radius:10px;background:#f4ead2;cursor:pointer;min-height:120px;justify-content:flex-end}
+.et-pile.drop{outline:2px dashed rgba(31,122,77,.55)}
+.et-pile.good{background:#cfe6d4}
+.et-stack{display:flex;flex-direction:column;gap:3px}
+.et-b{border:0;border-radius:6px;padding:5px 0;font:inherit;font-weight:800;font-size:clamp(13px,3.6vw,17px);color:#fff;cursor:pointer;box-shadow:inset 0 -3px 0 rgba(0,0,0,.22)}
+.et-b.n{background:#2f6fd6}.et-b.x{background:#e0b021;color:#3a2a00}.et-b.p{background:#d0412e}.et-b.m{background:#3d9a4d}
+.et-b.lift{transform:translateY(-3px);outline:3px solid #1b1f26}
+.et-empty{color:#9a8a6a;font-size:12px;text-align:center;padding:8px 0}
+.et-val{font-size:12px;text-align:center;font-weight:700;color:#3a2a12}
+.et-val.bad{color:#9a8a6a;font-weight:400}
+.et-exprs{font-size:13px}
+.et-help{font-size:13px}
+
+/* ───────── 시간 경매 ───────── */
+.ta-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:min(260px,70vw);aspect-ratio:1;margin:12px auto;border-radius:50%;border:0;background:#7a3b5a;color:#fff;font:inherit;cursor:pointer;box-shadow:0 8px 0 #4a2236;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none}
+.ta-btn b{font-size:clamp(22px,7vw,34px)}
+.ta-btn small{font-size:13px;opacity:.85}
+.ta-btn.down{transform:translateY(6px);box-shadow:0 2px 0 #4a2236}
+.ta-btn.live{background:#b8452f;box-shadow:0 2px 0 #6e2618}
+.ta-btn[disabled]{background:#aaa;box-shadow:none}
+.ta-pass{text-align:center;padding:24px 0;font-size:18px}
+.ta-result{text-align:center;padding:18px 0;font-size:20px}
+.ta-result span{font-size:34px;font-weight:800;color:var(--accent)}
+.ta-final{font-size:17px;line-height:1.9}
+.ta-log{list-style:none;padding:0;margin:10px 0 0;font-size:13px;color:#555;border-top:1px solid #eee}
+.ta-log li{padding:3px 0}
+
+/* ───────── 돼지 저금통 ───────── */
+.pg-shelves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+.pg-seat{background:#f4ead2;border-radius:10px;padding:6px 4px;display:flex;flex-direction:column;gap:4px;align-items:stretch;border:2px solid transparent}
+.pg-seat.turn{border-color:var(--accent);background:#fdeee9}
+.pg-name{font-size:13px;text-align:center;font-weight:700;line-height:1.3;word-break:keep-all}
+.pg-name b{color:var(--accent)}
+.pg-bank{height:52px;border-radius:14px 14px 10px 10px;background:#f3a6b8;border:2px solid #b5546f;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#5a1f2f;position:relative}
+.pg-bank::before{content:'';position:absolute;top:5px;width:16px;height:3px;border-radius:2px;background:#7a2f44}
+.pg-bank b{font-size:15px}.pg-bank small{font-size:11px}
+.pg-bank.empty{background:transparent;border:2px dashed #d8c8a8}
+.pg-bank.empty::before{display:none}
+.pg-bank.hot{box-shadow:0 0 0 3px #e0a42b}
+.pg-add{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin:8px 0}
+.pg-coin{display:flex;align-items:center;gap:6px;font-weight:700}
+.pg-coin b{min-width:1.5em;text-align:center;font-size:20px}
+.pg-coin.b::before,.pg-coin.w::before{content:'';width:18px;height:18px;border-radius:50%;border:2px solid #333}
+.pg-coin.b::before{background:#222}.pg-coin.w::before{background:#fff}
+.pg-to,.pg-nums{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+.pg-nums .btn{min-width:42px}
+.pg-pass{text-align:center;padding:18px 0;font-size:17px}
+.pg-c.b{background:#222;color:#fff;padding:0 6px;border-radius:6px}
+.pg-c.w{background:#fff;border:1px solid #333;padding:0 6px;border-radius:6px}
+
+/* ───────── 대칭 퍼즐 ───────── */
+.sy-board{display:block;width:100%;max-width:min(560px,calc((100vh - 280px) * 1.11));min-width:260px;margin:6px auto;background:#fbf7ee;border-radius:8px;touch-action:none;user-select:none;-webkit-user-select:none}
+.sy-grid line{stroke:#e6dcc6;stroke-width:1}
+.sy-pc{cursor:grab}
+.sy-pc polygon{fill:var(--pc);stroke:var(--pc);stroke-width:.8;stroke-linejoin:round}
+.sy-pc.sel polygon{filter:brightness(1.12)}
+.sy-help{font-size:13px}
+
+/* ───────── 컬러 링크 ───────── */
+.cl-board{display:grid;grid-template-columns:repeat(var(--w),1fr);gap:2px;width:100%;max-width:min(460px,calc(100vh - 340px));min-width:240px;margin:6px auto;background:#5a4320;padding:3px;border-radius:8px}
+.cl-c{aspect-ratio:1;border:0;padding:0;background:#f7f0e0;border-radius:3px;cursor:pointer;font:inherit;display:flex;align-items:center;justify-content:center}
+.cl-c.wall{background:#1b1f26;cursor:default}
+.cl-c.pc{background:#f7f0e0}
+.cl-c.pc b{width:80%;height:80%;border-radius:50%;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(11px,3.2vw,16px);text-shadow:0 1px 1px rgba(0,0,0,.45);box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+.cl-c.pc.new b{outline:3px solid #1b1f26}
+.cl-c.path{background:var(--c);opacity:.55}
+.cl-pals{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:460px;margin:6px auto}
+.cl-pal{border:2px solid transparent;border-radius:8px;background:var(--c);color:#fff;padding:3px 0;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.1;text-shadow:0 1px 1px rgba(0,0,0,.45)}
+.cl-pal b{font-size:14px}.cl-pal small{font-size:11px}
+.cl-pal.on{border-color:#1b1f26;transform:translateY(-2px)}
+.cl-pal[disabled]{opacity:.25;cursor:default}
+.cl-help{font-size:13px}
+
+/* ───────── 만국기 (img/flags.webp: 120×90 칸, 16열 13줄) ───────── */
+.fg{display:inline-block;width:60px;height:45px;background:url(../img/flags.webp?v=1) no-repeat;background-size:1600% 1300%;background-position:calc(var(--fx) * 100% / 15) calc(var(--fy) * 100% / 12);border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.12);vertical-align:middle}
+.fg.big{width:min(240px,60vw);height:auto;aspect-ratio:4/3}
+.fg-show{display:flex;align-items:center;justify-content:center;height:220px}
+.fg-ready{text-align:center;padding:18px 0;font-size:17px}
+.fg-page{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px;margin:8px 0;justify-items:center}
+.fg-opt{border:3px solid transparent;border-radius:8px;padding:3px;background:#f4ead2;cursor:pointer;line-height:0}
+.fg-opt.on{border-color:var(--accent);background:#fdeee9}
+.fg-opt.hit{border-color:#1f7a4d;background:#cfe6d4}
+.fg-opt.miss{border-color:#e0a42b;background:#fff3d4}
+.fg-opt.wrong{border-color:#c0392b;background:#f8d7d3}
+.fg-opt.dim{opacity:.35}
+.fg-seq{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:6px 0 10px}
+.fg-seq .fg{width:40px;height:30px}
+.fg-legend{font-size:13px}
+.fg-k{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 3px 0 10px;vertical-align:-1px;border:2px solid}
+.fg-k.hit{border-color:#1f7a4d;background:#cfe6d4}.fg-k.miss{border-color:#e0a42b;background:#fff3d4}.fg-k.wrong{border-color:#c0392b;background:#f8d7d3}
+
+/* ───────── 큐브 세기 (델로스섬 모자이크 색) ───────── */
+.cb-view{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.cb-svg{display:block;width:100%;max-width:min(460px,calc(100vh - 380px));min-width:220px;margin:4px auto}
+.cb-t{fill:#f3ead8;stroke:#3a2a1a;stroke-width:1.2;stroke-linejoin:round}
+.cb-l{fill:#b8452f;stroke:#3a2a1a;stroke-width:1.2;stroke-linejoin:round}
+.cb-r{fill:#2e2a26;stroke:#3a2a1a;stroke-width:1.2;stroke-linejoin:round}
+.cb-rot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+.cb-in{flex:1;text-align:center;font-size:22px;font-weight:800;min-height:1.4em}
+.cb-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:320px;margin:0 auto}
+.cb-keys .btn{font-size:18px;padding:10px 0}
