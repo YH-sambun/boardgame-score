@@ -9,9 +9,9 @@
 //   - 요트(Yacht): 5개 모두 같으면 50
 //  조건을 못 맞춘 칸에 기록하면 0점. 매 차례 반드시 한 칸을 채워야 하며, 12번 차례면 끝.
 
-import { dieFace } from '../tools.js?v=202612170628';
-import { isCpu, levelField, cpuPlayers, levelOf, LEVEL_NAMES, wait } from './cpu.js?v=202612170628';
-import { chooseHold, chooseCategory } from './yacht-ai.js?v=202612170628';
+import { dieFace } from '../tools.js?v=202612170718';
+import { isCpu, levelField, cpuPlayers, levelOf, LEVEL_NAMES, wait } from './cpu.js?v=202612170718';
+import { chooseHold, chooseCategory } from './yacht-ai.js?v=202612170718';
 
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const uniqSorted = (xs) => [...new Set(xs)].sort((a, b) => a - b);
@@ -164,7 +164,7 @@ export default {
         return `<td class="${pi === turn ? 'turn' : ''}"><button class="ycell ${isOpen ? 'open' : ''} ${filled(v) ? '' : 'empty'} ${v === 0 ? 'zero' : ''}" data-cell="${c.key}" data-p="${pi}" ${readonly ? 'disabled' : ''}>${filled(v) ? v : '·'}</button></td>`;
       };
       const tray = playMode && !readonly && !allDone ? `<div class="ytray">
-          <div class="dice-tray">${P.dice.map((v, i) => `<button class="die ${P.held[i] ? 'held' : ''} ${rolling && !P.held[i] ? 'rolling' : ''}" data-hold="${i}" ${P.rolls && P.rolls < 3 && !rolling && !cpuSeat[turn] ? '' : 'disabled'}>${v == null ? '' : dieFace(v)}</button>`).join('')}</div>
+          <div class="dice-tray">${P.dice.map((v, i) => `<button class="die ${P.held[i] ? 'held' : ''} ${rolling && !P.held[i] ? 'rolling' : ''}" style="--i:${i}" data-hold="${i}" ${P.rolls && P.rolls < 3 && !rolling && !cpuSeat[turn] ? '' : 'disabled'}>${v == null ? '' : dieFace(v)}</button>`).join('')}</div>
           <div class="row-btns"><button class="btn primary" data-act="roll" ${P.rolls >= 3 || rolling || cpuSeat[turn] ? 'disabled' : ''}>${P.rolls === 0 ? '굴리기' : `다시 굴리기 (${3 - P.rolls}번 남음)`}</button></div>
           <p class="muted center">${cpuSeat[turn] ? `${esc(players[turn].name)} 차례예요. 컴퓨터가 굴리는 중… <small>(${LEVEL_NAMES[level]})</small>` : P.rolls === 0 ? `${esc(players[turn].name)} 차례예요. 주사위를 굴리세요.` : P.rolls < 3 ? '남길 주사위를 누르고 다시 굴리거나, 표에서 기록할 칸을 누르세요.' : '표에서 기록할 칸을 누르세요.'}</p>
         </div>` : '';
@@ -204,9 +204,15 @@ export default {
     // 굴리기 (애니메이션이 끝나면 resolve)
     const roll = () => new Promise((resolve) => {
       rolling = true; let k = document.documentElement.classList.contains('work') ? 6 : 0; // 업무 모드: 굴리는 효과 없이 바로
+      // 굴리는 동안: 처음 한 번만 다시 그려 던지는 움직임(CSS .rolling)을 시작하고, 그 뒤로는 눈만 바꿈 (다시 그리면 움직임이 처음부터 시작됨)
+      let first = true;
       const tick = () => {
         P.dice = P.dice.map((v, i) => (P.held[i] && v != null ? v : 1 + Math.floor(Math.random() * 6)));
-        if (k++ < 6) { draw(); setTimeout(tick, 60); return; }
+        if (k++ < 9) {
+          if (first) { first = false; draw(); }
+          else root.querySelectorAll('.dice-tray .die.rolling').forEach((el) => { const i = Number(el.dataset.hold); el.innerHTML = dieFace(P.dice[i]); });
+          setTimeout(tick, 70); return;
+        }
         rolling = false; P.rolls++; ctx.save(); draw(); resolve();
       };
       tick();
