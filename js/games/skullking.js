@@ -123,7 +123,7 @@ export default {
           ${d.rounds.map((_, i) => `<button class="pill ${i === ri ? 'active' : ''} ${perRound[i].every((s) => s != null) ? 'done' : ''}" data-round="${i}">${start + i}</button>`).join('')}
         </div>
         <div class="play-grid">
-        <section class="card input-card">
+        <section class="card input-card sk-parch">
           <div class="round-head">
             <h2>${roundNo}라운드 <small>(카드 ${roundNo}장)</small></h2>
             ${allWins && wonSum !== roundNo ? `<span class="warn">승수 합계 ${wonSum} ≠ ${roundNo}${wonSum < roundNo ? ' (크라켄?)' : ''}</span>` : ''}
@@ -161,7 +161,7 @@ export default {
               : readonly ? '' : `<button class="btn primary" data-act="finish">게임 종료</button>`}
           </div>
         </section>
-        <section class="card board-card">
+        <section class="card board-card sk-parch">
           <h3>점수표</h3>
           <div class="table-wrap">
             <table class="score">

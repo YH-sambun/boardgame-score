@@ -7,6 +7,9 @@
 |---|---|---|
 | `img/games/icons.webp` | 게임 아이콘 48종 + 앱 아이콘 (64px, 8열) | `js/games/index.js` 의 `SPRITE` 순서 |
 | `img/art-play.webp` | 하이브 조각, 컴퓨터 얼굴, 결과 리액션, 카드 장기·십이장기 동물, 로스트 시티 탐험지, 포커 J·Q·K | `js/art.js` |
+| `img/art-piece.webp` | 판 위의 말: 체스(상아·흑단 조각), 장기(손때 묻은 나무 조각), 카드 장기·오니타마, 4색 말(쿼리도·산토리니·윷놀이) | `js/art.js` |
+| `img/mb-w.webp`, `img/mb-b.webp` | 체스판 대리석 칸 | CSS |
+| `img/parchment.webp` | 스컬킹 점수표 양피지 | CSS |
 | `img/art-badge.webp` | 체스 퀴즈 단계 10개, 업적 28개 | `js/art.js` (전적 화면에서만 받음) |
 | `img/cards/secretletter.webp` | 편지 심리전 카드 1~8 + 뒷면 | `js/games/secretletter.js` |
 | `icons/*.png` | 홈 화면 앱 아이콘 | `manifest.webmanifest` |
@@ -24,4 +27,4 @@
 4. `python3 tools/art/sprite.py <칸 폴더> <이름 목록.json> <출력.png> 64 8` → 한 장으로 묶고 webp 로 저장
 5. `js/art.js`(또는 `index.js` 의 `SPRITE`) 목록에 같은 순서로 id 추가, CSS 의 `?v=` 숫자를 올려 새 그림을 받게 함
 
-트래픽: 64px·무손실 webp 로 전체 약 160KB, 처음 한 번만 받고 서비스 워커가 저장해 둡니다.
+트래픽: 64px·무손실 webp 로 전체 약 210KB, 처음 한 번만 받고 서비스 워커가 저장해 둡니다.

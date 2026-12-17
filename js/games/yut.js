@@ -5,8 +5,9 @@
 // session.data = { pieces:[[{ pos, line, steps:[{pos,line}] }]], turn, pending:[값], canThrow, sticks, catches:[], caught:[], winner, log }
 //  pos: 'H'(대기) | 'E'(완주) | 'O0'~'O19' | 'A1'.. | 'B1'.. | 'C', line: 'O' | 'A' | 'B'
 //  혼자 고르면 컴퓨터 1~3명과 함께 (settings.cpus, cpuLevel). 컴퓨터 차례는 자동으로 던지고 움직임
-import { isCpu, levelField, cpuPlayers, levelOf, LEVEL_NAMES, wait } from './cpu.js?v=202612170527';
-import { chooseMove } from './yut-ai.js?v=202612170527';
+import { artSvg } from '../art.js?v=202612170536';
+import { isCpu, levelField, cpuPlayers, levelOf, LEVEL_NAMES, wait } from './cpu.js?v=202612170536';
+import { chooseMove } from './yut-ai.js?v=202612170536';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const NAMES = { '-1': '빽도', 1: '도', 2: '개', 3: '걸', 4: '윷', 5: '모' };
 const COLORS = ['#c0392b', '#2f6f9f', '#3d7a4a', '#c08a1e'];
@@ -152,7 +153,7 @@ export default {
       const pcs = [...at.entries()].map(([pos, list]) => {
         const [x, y] = POS[pos]; const pi = list[0].pi;
         const mine = pi === d.turn && !d.canThrow && v != null && !done() && !cpuSeat[pi];
-        return `<g class="pc ${mine ? 'can' : ''}" data-piece="${pi}:${list[0].k}" transform="translate(${x} ${y})"><circle r="5.2" fill="${COLORS[pi]}"/>${list.length > 1 ? `<text y="2.2">${list.length}</text>` : ''}</g>`;
+        return `<g class="pc ${mine ? 'can' : ''}" data-piece="${pi}:${list[0].k}" transform="translate(${x} ${y})"><circle r="5.6" fill="${COLORS[pi]}" class="pc-base"/>${artSvg(`pw-${pi}`, 0, -1.6, 12)}${list.length > 1 ? `<circle cx="4.6" cy="4.2" r="2.6" class="pc-n"/><text x="4.6" y="5.3" class="pc-nt">${list.length}</text>` : ''}</g>`;
       }).join('');
       return `<svg class="yut-board" viewBox="-9 -9 118 118">${lines}${spots}<text class="start" x="100" y="112">출발</text>${pcs}</svg>`;
     };

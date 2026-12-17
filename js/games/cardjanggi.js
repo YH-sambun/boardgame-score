@@ -4,9 +4,9 @@
 //  묶음을 다 쓰면 바로 5장 순서를 새로 정함. 상대 王을 잡거나 내 王이 상대 王의 시작 칸에 들어가면 승리
 //  움직일 수 있는 말이 없으면 카드만 쓰고 넘김. 둘이 합쳐 60수가 지나면 남은 말 수로 승패(같으면 무승부)
 // session.data = { first, turn, pieces:[{ p, k, i }], seq:[[카드],[카드]], ptr:[0,0], arrange:[자리], phase, moves, winner, draw, last, log }
-import { art } from '../art.js?v=202612170527';
-import { curtainHtml } from './curtain.js?v=202612170527';
-import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES, levelField } from './cpu.js?v=202612170527';
+import { art } from '../art.js?v=202612170536';
+import { curtainHtml } from './curtain.js?v=202612170536';
+import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES, levelField } from './cpu.js?v=202612170536';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const W = 5; const H = 6;
@@ -217,7 +217,7 @@ export default {
         const can = human && ((pc && pc.p === p) || tg.includes(i));
         const home = HOME.indexOf(i);
         return `<button class="cj-sq ${tg.includes(i) ? 'tgt' : ''} ${sel === idx && idx >= 0 ? 'sel' : ''} ${d.last?.includes(i) ? 'last' : ''} ${home >= 0 ? `home h${home}` : ''}" data-i="${i}" ${can ? '' : 'disabled'}>
-          ${pc ? `<span class="cj-pc p${pc.p} ${pc.k ? 'king' : ''}">${pc.k ? '王' : ''}</span>` : ''}<small class="cj-coord">${sqName(i)}</small></button>`;
+          ${pc ? `<span class="cj-pc p${pc.p} ${pc.k ? 'king' : ''}">${art(`pc-${pc.k ? 'k' : 'p'}${pc.p}`, 'cj-pc-art')}</span>` : ''}<small class="cj-coord">${sqName(i)}</small></button>`;
       }).join('')}</div>`;
     };
     const arrangeHtml = () => {

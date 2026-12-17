@@ -1,5 +1,6 @@
 // 체스판 화면 + 엔진(웹 워커) 호출 도우미. 체스 대국과 체스 퀴즈가 함께 씁니다.
-import { Chess } from './lib/chess.js?v=202612170527';
+import { art } from '../art.js?v=202612170536';
+import { Chess } from './lib/chess.js?v=202612170536';
 
 export { Chess };
 
@@ -28,7 +29,8 @@ export function engine(type, args) {
 
 // 전체 기물 모양(채워진 글자)을 두 색 모두에 쓰고, 색은 CSS 로 입힘. FE0E: 이모지로 바뀌지 않게
 const GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
-const pieceHtml = (p) => `<span class="pc ${p.color}">${GLYPH[p.type]}︎</span>`;
+// 말 그림: 상아(백)·흑단(흑)을 깎은 도트 조각상 (img/art-piece.webp)
+const pieceHtml = (p) => `<span class="pc ${p.color}" aria-label="${GLYPH[p.type]}">${art(`ch-${p.color}${p.type}`, 'pc-art')}</span>`;
 const FILES = 'abcdefgh';
 
 // uci 문자열 → chess.js 수 객체
