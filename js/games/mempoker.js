@@ -2,8 +2,8 @@
 //  52장 중 16장을 펼쳐 보여 주고(기본 20초), 뒤집은 뒤 남은 카드에서 공유 카드 3장을 공개. 각자 몰래 2장을 고름(같은 카드를 골라도 됨)
 //  내 2장 + 공유 3장 = 5장 족보가 높은 사람이 그 판을 이김. 먼저 3판을 이기면 승리(5판 3선승). 혼자면 컴퓨터와(실력 = 기억력)
 // session.data = { target, memoSec, rounds:[{ cards:[{ r, s }×16], comm:[{ r, s }×3], picks:[[a,b]|null,[a,b]|null], win:0|1|null }], phase:'memo'|'pick'|'result', winner, draw }
-import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES, levelField } from './cpu.js?v=202612170449';
-import { pokerDeck, shuffle, evalPoker, pokerCardHtml, ensureStyle } from './poker-core.js?v=202612170449';
+import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES, levelField } from './cpu.js?v=202612170619';
+import { pokerDeck, shuffle, evalPoker, pokerCardHtml, ensureStyle } from './poker-core.js?v=202612170619';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const BACK = '<span class="pk-card back"></span>';
