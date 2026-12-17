@@ -1374,7 +1374,7 @@ html.work .nk-cell.num{background:var(--card)}
 
 /* ═════════ 도트 SD 그림 · 한 손 조작 개선 ═════════ */
 /* 게임 아이콘: 한 장짜리 도트 그림(64px 칸 8열)에서 잘라 씀 → 그림 파일 1개만 받음 */
-.gmark.px{background:url(../img/games/icons.webp?v=2) var(--px) var(--py)/800% calc(var(--pr) * 100%) no-repeat;image-rendering:pixelated;border-radius:0;width:48px;height:48px}
+.gmark.px{background:url(../img/games/icons.webp?v=3) var(--px) var(--py)/800% calc(var(--pr) * 100%) no-repeat;image-rendering:pixelated;border-radius:0;width:48px;height:48px}
 .gmark.px.sm{width:26px;height:26px;border-radius:0}
 .gmark.px.sm2{width:36px;height:36px}
 .gmark.px.big{width:80px;height:80px;border-radius:0}
@@ -1716,4 +1716,15 @@ html.work .die .dface{display:none}
 .cb-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:320px;margin:0 auto}
 .cb-keys .btn{font-size:18px;padding:10px 0}
 .show-note{margin:-4px 0 8px;font-size:12.5px}
+
+/* ───────── 아홉 용석 (img/ninedragon.webp: 청룡·적룡 64px 두 칸) ───────── */
+.nd-dragon{display:block;width:44px;height:44px;background:url(../img/ninedragon.webp?v=1) 0 0/200% 100% no-repeat;image-rendering:pixelated}
+.nd-dragon.s1{background-position:100% 0}
+.nd-left{font-size:12px}
+.nd-tile{position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:46px;border-radius:8px;font-weight:800;font-size:20px;vertical-align:middle;border:3px solid #2f5fa8;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.nd-tile.s1{border-color:#c0392b}
+.nd-tile.blk{background:#1b1f26;color:#fff}
+.nd-tile.wht{background:#fffaf0;color:#1b1f26}
+.nd-tile.big{width:42px;height:58px;font-size:24px}
+.bw-cell .nd-tile{width:26px;height:34px;font-size:15px;border-width:2px}
 @media (max-width:599px){.gfilter{gap:5px}.gfilter .pill{height:31px;padding:0 9px;font-size:13px}.gfilter select.pill{font-size:13px;padding:0 4px}.gfilter .pill small{margin-left:0}}

@@ -3,8 +3,8 @@
 //  상대 대장을 잡거나, 내 대장이 상대 대장의 시작 칸에 들어가면 승리. 움직일 수 있는 수가 없으면 카드 1장을 대기 카드와 바꾸고 넘김
 //  같은 판·같은 카드 배치가 3번 나오면 무승부. 정보가 모두 공개라 한 기기로 번갈아 둠, 1명이면 컴퓨터와
 // session.data = { cards:[[id,id],[id,id]], side:id, pieces:[{ p, m, i }], turn, winner, draw, seen:{ 키: 횟수 }, last, log }
-import { art } from '../art.js?v=202612171639';
-import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES, levelField } from './cpu.js?v=202612171639';
+import { art } from '../art.js?v=202612171642';
+import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES, levelField } from './cpu.js?v=202612171642';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const N = 5;
