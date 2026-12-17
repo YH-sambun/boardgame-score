@@ -3,7 +3,7 @@
 가족 보드게임 점수 계산 + 전적 누적 웹앱. 홈 화면은 두 구역으로 나뉩니다.
 
 - **기록하기**(실물로 하고 점수만 입력): 스컬킹, 루미큐브, 요트다이스, 참새작, 셀레스티아, 다빈치 코드(+추리 도우미), 클루(추리 노트), 체스(결과만)
-- **바로 하기**(화면에서 직접 플레이): 요트다이스, 체스(시계 선택), 체스 퀴즈, 오목, 윷놀이, 장기, 스도쿠(9×9·6×6), 러시아 워, 섯다, 인디언 포커, 세븐 포커, 텍사스 홀덤, 결! 합!, 흑과 백, 4인 삼목, 나인 멘스 모리스, 십이장기, 몽타주, 저울 추리, 마방진, 수식 100
+- **바로 하기**(화면에서 직접 플레이): 요트다이스, 체스(시계 선택), 체스 퀴즈, 오목, 윷놀이, 장기, 스도쿠(9×9·6×6), 러시아 워, 섯다, 맞고, 고스톱(3~5명, 4~5명은 광팔기), 인디언 포커, 세븐 포커, 텍사스 홀덤, 결! 합!, 흑과 백, 4인 삼목, 나인 멘스 모리스, 십이장기, 몽타주, 저울 추리, 마방진, 수식 100
   - 새 두뇌게임 10종(팬메이드 예능 게임 등을 참고해 규칙 방식만 가져오고 이름·화면은 직접 만듦): 베팅 오목, 수식 맞히기, 아슬아슬 13, 네모네모세기, 비밀 코드, 히트, 스테이, 울타리 치기(슬리더링크), 벽 땅따먹기, 카드 행마 장기, 외워서 포커. 게임 소개에 '○○와 비슷한 방식'으로 참고한 게임을 적어 둠 (`js/games/index.js` 의 `like`)
   - 게임 목록: 타일마다 인원(1~2명 · 혼자 가능)과 NEW 표시, 위쪽 인원 필터(전체·혼자·둘이서·여럿·새 게임, 마지막 선택 기억). 게임을 누르면 소개 → '규칙 보기'로 규칙을 한 장씩 넘겨 봄(←→ 키, 폰은 좌우로 밀기). 폰에서는 화면 아래에서 올라오는 시트
   - 보드게임 방식 5종: 길막기 벽(쿼리도와 비슷), 카드 넘기기 장기(오니타마와 비슷, 카드 12장 직접 만듦), 숫자 타일 추리(다빈치 코드를 화면에서 직접 하는 모드, 기존 점수 기록은 그대로), 모서리 블록(블로커스와 비슷, 판에서 미리 보고 ✔로 확정), 다리 잇기(하시 퍼즐). 모두 1명이면 컴퓨터와(퍼즐 제외)
@@ -67,6 +67,7 @@
   - 장기 `data`: `{ moves:[from*100+to], winner, draw, reason }`, `settings`: `{ choSetup, hanSetup:'HEHE'|'EHEH'|'HEEH'|'EHHE', cpuSide:'c'|'h', cpuLevel }` (칸 번호 = y*9+x)
   - 스도쿠 `data`: `{ level, daily, puzzle, solution, cells(81자), notes:{ 칸: 비트 }, mistakes, hints, elapsed, solved, gaveUp }`
   - 러시아 워 `data`: `{ level, daily, start, min, cur(36자), hist:[], moves, hints, elapsed, solved, gaveUp }`. 문제는 `node tools/gen-carpark.mjs` 로 만든 `js/games/carpark-puzzles.js`
+  - 맞고·고스톱 `data`: `{ mode:'matgo'|'gostop', scores:[누적 점수], no, dealer, carry(나가리 배수), nagariDouble, r:{ act(치는 자리), sitters:[{ s, cs, g }](광 판 사람), deck, board, hands:[{ cs }], caps:[{ cs }], gos, lastGo, shakes, pass(폭탄 뒤 뒤집기만), ppeok:[{ m, by }], turn, phase:'play'|'pickHand'|'pickFlip'|'go'|'done', pend, res, msg }, log }`, `settings`: `{ cpus, cpuLevel, rounds, bonus, nagari }`. 공통 엔진은 `js/games/hwatu-core.js`, 화투 그림은 `img/cards/hwatu.webp`
   - 섯다·인디언 포커·세븐 포커·텍사스 홀덤 `data`: `{ chips:[], no(판 번호), dealer, carry(재경기로 넘어간 판돈), h:{ deck, cards:[[{ c, up }]], board, folded, put, bet, st(판 시작 칩), step, toAct, cur, raises, phase:'bet'|'done', res, pot, msg }, log }`, `settings`: `{ cpus, cpuLevel, chips, ante, hands }`. 공통 엔진은 `js/games/poker-core.js` (사이드 팟 대신 한 판에 낼 수 있는 칩을 가장 적게 가지고 시작한 사람의 칩까지로 묶음)
   - 새 두뇌게임 `data` 는 각 파일 맨 위 주석 참고 (`betomok`, `eqguess`, `over13`, `rectsum`, `seccode`, `hitstay`, `fence`, `wallgo`, `cardjanggi`, `mempoker`)
   - 참새작 `data`: `{ hands:[{ result:'win'|'draw'|null, winner, how:'ron'|'tsumo', from, sets:['shun'|'kou',…], dora, red, tanyao, chanta, yakuman, manual }], current }`

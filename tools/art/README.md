@@ -11,6 +11,8 @@
 | `img/mb-w.webp`, `img/mb-b.webp` | 체스판 대리석 칸 | CSS |
 | `img/parchment.webp` | 스컬킹 점수표 양피지 | CSS |
 | `img/art-badge.webp` | 체스 퀴즈 단계 10개, 업적 28개 | `js/art.js` (전적 화면에서만 받음) |
+| `img/cards/hwatu.webp` | 화투 48장 그림(광·열끗·띠·피 36종) + 보너스 피 2장 + 고·스톱·나가리·흔들기 리액션 (64px, 8열, `hwatu.json` 순서, `sheeth.py`로 생성) | `js/games/hwatu-core.js` 의 `ART` |
+| `img/games/matgo.webp`, `gostop.webp` | 맞고·고스톱 목록 아이콘 (64px 한 장씩) | `js/games/index.js` |
 | `img/cards/secretletter.webp` | 편지 심리전 카드 1~8 + 뒷면 | `js/games/secretletter.js` |
 | `icons/*.png` | 홈 화면 앱 아이콘 | `manifest.webmanifest` |
 
