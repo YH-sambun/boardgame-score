@@ -10,7 +10,8 @@
 //  steps: [{ deal:[앞면?…] } | { board:n } | { bet:true }] 를 차례대로 진행
 //  data = { chips:[], no, dealer, carry, h:{ 이번 판 }, log:[] }
 
-import { isCpu, levelField, cpuPlayers, levelOf, LEVEL_NAMES, wait } from './cpu.js?v=202612170619';
+import { art } from '../art.js?v=202612170621';
+import { isCpu, levelField, cpuPlayers, levelOf, LEVEL_NAMES, wait } from './cpu.js?v=202612170621';
 
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export function shuffle(a) {
@@ -24,7 +25,10 @@ export const RANK_NAME = { 11: 'J', 12: 'Q', 13: 'K', 14: 'A' };
 export const rankName = (r) => RANK_NAME[r] || String(r);
 export const pokerDeck = () => [0, 1, 2, 3].flatMap((s) => Array.from({ length: 13 }, (_, k) => ({ r: k + 2, s })));
 export const pokerKey = (c) => `${c.r}${'shdc'[c.s]}`;
-export const pokerCardHtml = (c) => `<span class="pk-card ${c.s === 1 || c.s === 2 ? 'red' : ''}"><b>${rankName(c.r)}</b><i>${SUITS[c.s]}</i></span>`;
+// J·Q·K 는 도트 SD 인물 그림 (img/art-play.webp), 모서리에 숫자·무늬
+export const pokerCardHtml = (c) => (c.r >= 11 && c.r <= 13
+  ? `<span class="pk-card face ${c.s === 1 || c.s === 2 ? 'red' : ''}"><span class="pk-fc"><b>${rankName(c.r)}</b><i>${SUITS[c.s]}</i></span>${art(`pk-${rankName(c.r)}`)}</span>`
+  : `<span class="pk-card ${c.s === 1 || c.s === 2 ? 'red' : ''}"><b>${rankName(c.r)}</b><i>${SUITS[c.s]}</i></span>`);
 
 // 5~7장 중 가장 좋은 5장 족보. v 가 클수록 강함. backHigh: 백스트레이트(A2345)를 마운틴 다음으로 (한국식 세븐 포커)
 const CAT = ['탑', '원페어', '투페어', '트리플', '스트레이트', '플러시', '풀하우스', '포카드', '스트레이트 플러시', '로열 스트레이트 플러시'];
@@ -104,6 +108,10 @@ const CSS = `
 .pk-card{width:var(--cw);height:calc(var(--cw)*1.4);border-radius:5px;background:#fff;color:#1d2a3a;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-weight:800;font-size:calc(var(--cw)*.42);line-height:1;flex:none;box-shadow:0 1px 2px rgba(0,0,0,.35);font-family:system-ui,sans-serif}
 .pk-card i{font-style:normal;font-size:calc(var(--cw)*.38)}
 .pk-card.red{color:#c0392b}
+.pk-card.face{position:relative;justify-content:flex-end;padding-bottom:2px}
+.pk-card.face .pk-fc{position:absolute;left:3px;top:2px;display:flex;flex-direction:column;align-items:center;font-size:calc(var(--cw)*.3);line-height:1}
+.pk-card.face .pk-fc i{font-size:calc(var(--cw)*.26)}
+.pk-card.face .art{width:calc(var(--cw)*.86);height:calc(var(--cw)*.86);margin-left:calc(var(--cw)*.12)}
 .pk-card.own{transform:translateY(-4px);box-shadow:0 3px 0 #f2c230}
 .pk-card.back{background:repeating-linear-gradient(45deg,#7c2a22 0 4px,#97352b 4px 8px);border:2px solid #fff}
 .pk-card.hw{background:#b8322a;color:#fff;border:2px solid #f4efe2}

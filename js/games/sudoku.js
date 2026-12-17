@@ -213,7 +213,7 @@ export default {
       root.innerHTML = `<section class="card sd-card ${N === 6 ? 'sd6' : ''}" style="--sdn:${N}">
         <div class="quiz-head"><b>${L.name}${d.daily ? ` · 오늘의 문제 (${d.daily.slice(5).replace('-', '/')})` : ''}</b>
           <span class="muted">${instant ? '바로 표시 · ' : ''}실수 ${d.mistakes} · 힌트 ${d.hints} · <span id="sd-time">${fmtTime(d.elapsed)}</span></span></div>
-        ${d.solved ? `<div class="chess-status done">다 풀었어요 · ${scoreOf(d, instant)}점 · ${fmtTime(d.elapsed)}</div>` : d.gaveUp ? '<div class="chess-status">포기했어요. 정답을 보여 드려요.</div>' : ''}
+        ${d.solved ? `<div class="chess-status done ok">다 풀었어요 · ${scoreOf(d, instant)}점 · ${fmtTime(d.elapsed)}</div>` : d.gaveUp ? '<div class="chess-status">포기했어요. 정답을 보여 드려요.</div>' : ''}
         <div class="sd-grid">${grid}</div>
         ${done() ? '' : `<div class="sd-pad">${NUMS.map((n) => `<button class="key ${counts[n] >= N ? 'zero' : ''}" data-n="${n}" ${counts[n] >= N && !noteMode ? 'disabled' : ''}>${n}<small>${N - counts[n] || ''}</small></button>`).join('')}</div>
         <div class="chess-actions">

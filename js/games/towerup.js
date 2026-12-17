@@ -3,7 +3,8 @@
 //  건설: 방금 움직인 일꾼의 주변 8칸 중 빈칸에 1층 쌓기 (3층 위에 쌓으면 돔). 움직여서 3층에 오르면 즉시 승리
 //  자기 차례에 이동+건설을 할 수 없으면 패배
 // session.data = { h:[25칸 높이 0~4], w:[[칸,칸],[칸,칸]] (-1 아직 안 놓음), turn, phase:'setup'|'move'|'build', moved, winner, moves, last:{ from, to, build } }
-import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612170619';
+import { art } from '../art.js?v=202612170621';
+import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612170621';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const N = 5;
@@ -191,7 +192,7 @@ export default {
         return `<button class="tu-cell lv${lv}${tg.includes(i) ? ' tgt' : ''}${isSel ? ' sel' : ''}${lastC || ''}" data-i="${i}" ${tg.includes(i) || mine ? '' : 'tabindex="-1"'}>
           ${lv >= 1 ? '<i class="tu-l l1"></i>' : ''}${lv >= 2 ? '<i class="tu-l l2"></i>' : ''}${lv >= 3 ? '<i class="tu-l l3"></i>' : ''}${lv >= 4 ? '<i class="tu-dome"></i>' : ''}
           ${lv && lv < 4 ? `<small class="tu-num">${lv}</small>` : ''}
-          ${who >= 0 ? `<span class="tu-pawn" style="--pc:${PCOL[who]}"></span>` : ''}
+          ${who >= 0 ? `<span class="tu-pawn has-art" style="--pc:${PCOL[who]}">${art(`pw-${who}`)}</span>` : ''}
           ${tg.includes(i) && d.phase !== 'setup' ? `<b class="tu-mark">${d.phase === 'build' ? '+' : '•'}</b>` : ''}
         </button>`;
       }).join('')}</div>`;

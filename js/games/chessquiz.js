@@ -4,9 +4,10 @@
 // 여러 명이면 문제를 번갈아 풀고, 푼 문제 점수 합계로 순위를 매깁니다. 힌트를 쓰거나 틀리면 점수 절반(내림).
 // session.data = { level(1~10, 0이면 직접 고르기), types:[종류], started, cur,
 //   problems:[{ type, grade, pts, limit, noHint, oneShot, fen, color, first, player, moves:[uci], status:null|'ok'|'fail', hint, mistakes, points }] }
-import { Chess, createBoard, engine, mirrorFen, mirrorUci, uciObj, gameOverInfo } from './chess-board.js?v=202612170619';
-import { randomEndgame, Q, R, B } from './chess-engine.js?v=202612170619';
-import { MATE_PUZZLES } from './chess-puzzles.js?v=202612170619';
+import { art, artSvg } from '../art.js?v=202612170621';
+import { Chess, createBoard, engine, mirrorFen, mirrorUci, uciObj, gameOverInfo } from './chess-board.js?v=202612170621';
+import { randomEndgame, Q, R, B } from './chess-engine.js?v=202612170621';
+import { MATE_PUZZLES } from './chess-puzzles.js?v=202612170621';
 
 export const TYPES = {
   m1: { label: '1수 메이트', pts: 1, n: 1 },
@@ -224,7 +225,7 @@ export default {
       <section class="card">
         <h3>🧩 난이도</h3>
         <div class="quiz-levels">
-          ${LEVELS.map((l, i) => `<button class="quiz-level ${d.level === i + 1 ? 'on' : ''}" data-level="${i + 1}"><b>${l.icon} ${i + 1}단계 · ${l.name}</b><small>${esc(l.desc)} · 문제당 ${[...new Set(l.items.map((x) => x.pts))].join('~')}점</small></button>`).join('')}
+          ${LEVELS.map((l, i) => `<button class="quiz-level ${d.level === i + 1 ? 'on' : ''}" data-level="${i + 1}"><b>${art(`cq-${i}`)} ${i + 1}단계 · ${l.name}</b><small>${esc(l.desc)} · 문제당 ${[...new Set(l.items.map((x) => x.pts))].join('~')}점</small></button>`).join('')}
           <button class="quiz-level ${!d.level ? 'on' : ''}" data-level="0"><b>🛠️ 직접 고르기</b><small>문제 종류를 마음대로 섞기</small></button>
         </div>
         ${!d.level ? `<div class="chips">${Object.entries(TYPES).map(([k, t]) => `<button class="chip ${d.types.includes(k) ? 'on' : ''}" data-type="${k}">${t.label} <small>${t.pts}점</small></button>`).join('')}</div>` : ''}
@@ -256,7 +257,7 @@ export default {
       const anyLeft = d.problems.findIndex((x) => !x.status);
       root.innerHTML = `
         <section class="card chess-card">
-          <div class="quiz-head"><b>${LEVELS[d.level - 1] ? `${LEVELS[d.level - 1].icon} ${d.level}단계 · ` : ''}문제 ${d.cur + 1} / ${d.problems.length} · ${t.label}</b>${players.length > 1 ? `<span class="badge">${esc(players[p.player].name)} 차례</span>` : ''}</div>
+          <div class="quiz-head"><b>${LEVELS[d.level - 1] ? `${art(`cq-${d.level - 1}`, 'art-sm')} ${d.level}단계 · ` : ''}문제 ${d.cur + 1} / ${d.problems.length} · ${t.label}</b>${players.length > 1 ? `<span class="badge">${esc(players[p.player].name)} 차례</span>` : ''}</div>
           ${dotsHtml()}
           <div class="quiz-goal">${goal}</div>
           <div id="cb"></div>

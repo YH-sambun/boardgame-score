@@ -2,8 +2,8 @@
 //  문제는 tools/gen-carpark.mjs 로 미리 만들어 둔 것(최소 이동 수를 계산해 단계별로 나눔)에서 고름
 //  '오늘의 문제'는 날짜로 정해진 같은 문제
 // session.data = { level, daily, start, min, cur, hist:[이전 상태], moves, hints, elapsed, solved, gaveUp }
-import { PUZZLES } from './carpark-puzzles.js?v=202612170619';
-import { vehicles, range, slide, solved, solve, N, EXIT_ROW } from './carpark-solver.js?v=202612170619';
+import { PUZZLES } from './carpark-puzzles.js?v=202612170621';
+import { vehicles, range, slide, solved, solve, N, EXIT_ROW } from './carpark-solver.js?v=202612170621';
 
 export const LEVELS = [
   { name: '입문', pts: 50 },
@@ -106,7 +106,7 @@ export default {
       root.innerHTML = `<section class="card cp-card">
         <div class="quiz-head"><b>${d.level + 1}단계 ${L.name}${d.daily ? ` · 오늘의 문제 (${d.daily.slice(5).replace('-', '/')})` : ''}</b>
           <span class="muted">이동 ${d.moves} · 최소 ${d.min} · <span id="cp-time">${fmtTime(d.elapsed)}</span></span></div>
-        ${d.solved ? `<div class="chess-status done">빼냈어요 · ${d.moves}번 이동 · ${scoreOf(d)}점</div>` : d.gaveUp ? '<div class="chess-status">포기했어요</div>' : ''}
+        ${d.solved ? `<div class="chess-status done ok">빼냈어요 · ${d.moves}번 이동 · ${scoreOf(d)}점</div>` : d.gaveUp ? '<div class="chess-status">포기했어요</div>' : ''}
         <div class="cp-wrap"><div class="cp-lot ${d.solved ? 'won' : ''}" style="--exit:${EXIT_ROW}">${cars}<i class="cp-exit" aria-hidden="true"></i></div></div>
         ${done() ? '' : `<div class="chess-actions">
           <button class="btn small" data-act="undo" ${d.hist.length ? '' : 'disabled'}>되돌리기</button>

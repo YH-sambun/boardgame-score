@@ -3,7 +3,8 @@
 //  앞에 상대 말이 있으면 뛰어넘고, 그 뒤가 벽·판 끝이면 상대 말의 양옆 대각선으로 갈 수 있음
 //  2명: 벽 10개씩, 4명: 5개씩. 1명이면 컴퓨터와
 // session.data = { n, pos:[칸], goal:['N'|'S'|'E'|'W'], walls:{ h:[ 'r,c' ], v:[ 'r,c' ] }, left:[남은 벽], turn, winner, moves, last }
-import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612170619';
+import { art } from '../art.js?v=202612170621';
+import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612170621';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const N = 9;
@@ -191,7 +192,7 @@ export default {
         const [x, y] = xy(i);
         const who = d.pos.indexOf(i);
         const clickable = human && (mode === 'move' ? tg.includes(i) : x < N - 1 && y < N - 1 && d.left[s] > 0);
-        return `<button class="bw2-cell${edgeCls(x, y)}${goalCls(i)} ${tg.includes(i) ? 'tgt' : ''}" data-i="${i}" ${clickable ? '' : 'disabled'}>${tg.includes(i) ? '<i class="bw2-dot"></i>' : ''}${who >= 0 ? `<span class="bw2-pawn" style="--pc:${PCOL[who]}"></span>` : ''}</button>`;
+        return `<button class="bw2-cell${edgeCls(x, y)}${goalCls(i)} ${tg.includes(i) ? 'tgt' : ''}" data-i="${i}" ${clickable ? '' : 'disabled'}>${tg.includes(i) ? '<i class="bw2-dot"></i>' : ''}${who >= 0 ? `<span class="bw2-pawn has-art" style="--pc:${PCOL[who]}">${art(`pw-${who}`)}</span>` : ''}</button>`;
       }).join('')}</div>`;
     };
 

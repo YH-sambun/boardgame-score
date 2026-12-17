@@ -3,6 +3,7 @@
 //  여럿이면 한 기기를 돌려 가며 자기 차례에만 가림막을 열고 식을 만듦. 모두 내면 한꺼번에 공개
 // session.data = { target, maxRounds, rounds:[{ digits:[숫자], ops:['+','-','×','÷'], subs:{ 자리: { cards:[카드 번호], val:값|null } } }] }
 //  카드 번호: 0~(숫자 개수-1) 은 숫자 카드, 그 뒤는 연산 카드
+import { curtainHtml } from './curtain.js?v=202612170621';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const OPS = ['+', '-', '×', '÷'];
@@ -125,7 +126,7 @@ export default {
     const builder = () => {
       const r = cur(); const s = seat();
       if (!open) {
-        return `<div class="bw-curtain"><p><b>${esc(players[s].name)}</b> 차례예요.<br>다른 사람은 화면을 보지 마세요.</p><button class="btn primary" data-act="open">보기</button></div>`;
+        return `${curtainHtml(esc(players[s].name))}`;
       }
       const tk = tokens(cards, r);
       const val = evaluate(tk);

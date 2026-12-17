@@ -4,7 +4,9 @@
 //  묶음을 다 쓰면 바로 5장 순서를 새로 정함. 상대 王을 잡거나 내 王이 상대 王의 시작 칸에 들어가면 승리
 //  움직일 수 있는 말이 없으면 카드만 쓰고 넘김. 둘이 합쳐 60수가 지나면 남은 말 수로 승패(같으면 무승부)
 // session.data = { first, turn, pieces:[{ p, k, i }], seq:[[카드],[카드]], ptr:[0,0], arrange:[자리], phase, moves, winner, draw, last, log }
-import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES, levelField } from './cpu.js?v=202612170619';
+import { art } from '../art.js?v=202612170621';
+import { curtainHtml } from './curtain.js?v=202612170621';
+import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES, levelField } from './cpu.js?v=202612170621';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const W = 5; const H = 6;
@@ -194,7 +196,7 @@ export default {
     const cardHtml = (id, { small = false, faceDown = false } = {}) => {
       if (faceDown) return '<span class="cj-card back"></span>';
       const c = cardOf(id);
-      return `<span class="cj-card ${small ? 'sm' : ''}"><b>${c.emoji} ${c.name}</b>${cardDiagram(id)}${small ? '' : `<small>${c.desc}</small>`}</span>`;
+      return `<span class="cj-card ${small ? 'sm' : ''}"><b>${art(`cj-${id}`, small ? 'art-sm' : 'cj-art')} ${c.name}</b>${cardDiagram(id)}${small ? '' : `<small>${c.desc}</small>`}</span>`;
     };
     const handHtml = (p) => {
       const left = d.seq[p].length - d.ptr[p];
@@ -215,13 +217,13 @@ export default {
         const can = human && ((pc && pc.p === p) || tg.includes(i));
         const home = HOME.indexOf(i);
         return `<button class="cj-sq ${tg.includes(i) ? 'tgt' : ''} ${sel === idx && idx >= 0 ? 'sel' : ''} ${d.last?.includes(i) ? 'last' : ''} ${home >= 0 ? `home h${home}` : ''}" data-i="${i}" ${can ? '' : 'disabled'}>
-          ${pc ? `<span class="cj-pc p${pc.p} ${pc.k ? 'king' : ''}">${pc.k ? '王' : ''}</span>` : ''}<small class="cj-coord">${sqName(i)}</small></button>`;
+          ${pc ? `<span class="cj-pc p${pc.p} ${pc.k ? 'king' : ''}">${art(`pc-${pc.k ? 'k' : 'p'}${pc.p}`, 'cj-pc-art')}</span>` : ''}<small class="cj-coord">${sqName(i)}</small></button>`;
       }).join('')}</div>`;
     };
     const arrangeHtml = () => {
       const p = actor();
       if (isCpu(players[p])) return `<p class="center">${esc(players[p].name)}가 카드 순서를 정하는 중…</p>`;
-      if (cpuSeat < 0 && !open) return `<div class="bw-curtain"><p><b>${esc(players[p].name)}</b>님이 카드 순서를 정할 차례예요.<br>${esc(players[1 - p].name)}님은 화면을 보지 마세요.</p><button class="btn primary" data-act="open">보기</button></div>`;
+      if (cpuSeat < 0 && !open) return `${curtainHtml(esc(players[p].name), `카드 순서를 정할`)}`;
       const need = needCount(p);
       return `<div class="cj-arrange"><p class="center"><b>${esc(players[p].name)}</b>님, 쓸 순서대로 카드 ${need}장을 누르세요${need === 4 ? ' (후는 첫 묶음만 4장)' : ''}</p>
         <div class="cj-pick">${CARDS.map((c) => { const k = order.indexOf(c.id); return `<button class="cj-pickbtn ${k >= 0 ? 'sel' : ''}" data-card="${c.id}">${k >= 0 ? `<i>${k + 1}</i>` : ''}${cardHtml(c.id, { small: true })}</button>`; }).join('')}</div>

@@ -2,8 +2,9 @@
 //  52장 중 16장을 펼쳐 보여 주고(기본 20초), 뒤집은 뒤 남은 카드에서 공유 카드 3장을 공개. 각자 몰래 2장을 고름(같은 카드를 골라도 됨)
 //  내 2장 + 공유 3장 = 5장 족보가 높은 사람이 그 판을 이김. 먼저 3판을 이기면 승리(5판 3선승). 혼자면 컴퓨터와(실력 = 기억력)
 // session.data = { target, memoSec, rounds:[{ cards:[{ r, s }×16], comm:[{ r, s }×3], picks:[[a,b]|null,[a,b]|null], win:0|1|null }], phase:'memo'|'pick'|'result', winner, draw }
-import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES, levelField } from './cpu.js?v=202612170619';
-import { pokerDeck, shuffle, evalPoker, pokerCardHtml, ensureStyle } from './poker-core.js?v=202612170619';
+import { curtainHtml } from './curtain.js?v=202612170621';
+import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES, levelField } from './cpu.js?v=202612170621';
+import { pokerDeck, shuffle, evalPoker, pokerCardHtml, ensureStyle } from './poker-core.js?v=202612170621';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const BACK = '<span class="pk-card back"></span>';
@@ -125,7 +126,7 @@ export default {
       const comm = `<div class="mp-comm"><span class="muted">공유 카드</span>${r.comm.map(pokerCardHtml).join('')}</div>`;
       if (d.phase === 'pick') {
         const s = pickSeat();
-        if (cpuSeat < 0 && !open) return `${comm}<div class="bw-curtain"><p><b>${esc(players[s].name)}</b>님이 고를 차례예요.<br>${esc(players[1 - s].name)}님은 화면을 보지 마세요.</p><button class="btn primary" data-act="open">보기</button></div>`;
+        if (cpuSeat < 0 && !open) return `${comm}${curtainHtml(esc(players[s].name), `고를`)}`;
         return `${comm}<p class="center"><b>${esc(players[s].name)}</b>님, 뒤집힌 카드 중 2장을 고르세요 (${pick.length}/2)</p>${grid(r, { faceUp: false, clickable: true })}
           <div class="chess-actions"><button class="btn primary" data-act="pick" ${pick.length === 2 ? '' : 'disabled'}>이 2장으로</button></div>`;
       }

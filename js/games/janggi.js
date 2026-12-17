@@ -2,9 +2,10 @@
 //  혼자 고르면 컴퓨터와 대국 (settings.cpuSide: 내 쪽 초/한, cpuLevel: 실력)
 //  상차림(마·상 자리)은 새 게임 화면에서 초·한 각각 고름
 // session.data = { moves:[from*100+to], winner:자리|null, draw:bool, reason }
-import { isCpu, cpuPlayers, LEVEL_NAMES } from './cpu.js?v=202612170619';
-import { replay, turnOf, legalMovesFrom, inCheck, gameOver, material, kingAt, xy, SETUPS, W, H } from './janggi-rules.js?v=202612170619';
-import { pickMove } from './janggi-ai.js?v=202612170619';
+import { art } from '../art.js?v=202612170621';
+import { isCpu, cpuPlayers, LEVEL_NAMES } from './cpu.js?v=202612170621';
+import { replay, turnOf, legalMovesFrom, inCheck, gameOver, material, kingAt, xy, SETUPS, W, H } from './janggi-rules.js?v=202612170621';
+import { pickMove } from './janggi-ai.js?v=202612170621';
 
 // 컴퓨터 실력: 공통 3단계 + 최강 (최강은 시간 안에서 더 깊이 봄)
 const JG_LEVELS = [...LEVEL_NAMES, '최강'];
@@ -133,7 +134,7 @@ export default {
         const p = b[i];
         const can = !over() && humanTurn() && !thinking;
         const cls = ['jg-pt', i === sel ? 'sel' : '', i === lf || i === lt ? 'last' : '', targets.includes(i) ? (p ? 'cap' : 'dot') : '', i === kingSq ? 'check' : ''].join(' ');
-        const piece = p ? `<span class="jg-pc ${p[0]} t${p[1]}">${CHAR[p[0]][p[1]]}</span>` : '';
+        const piece = p ? `<span class="jg-pc has-art ${p[0]} t${p[1]}" aria-label="${CHAR[p[0]][p[1]]}">${art(`jg-${p[0]}${p[1]}`, 'jg-art')}<b class="jg-hz">${CHAR[p[0]][p[1]]}</b></span>` : '';
         pts.push(`<button class="${cls}" style="${pos(i)}" data-i="${i}" ${can ? '' : 'disabled'} aria-label="${p ? SIDE_NAME[p[0]] + ' ' + CHAR[p[0]][p[1]] : '빈 자리'}">${piece}</button>`);
       }
       const name = (seat) => esc(players[seat]?.name || '?');

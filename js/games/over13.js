@@ -4,7 +4,8 @@
 //  7라운드마다 카드와 칩을 다시 받고(받침대는 그대로), 14라운드 뒤 벌점이 적은 순. 벌점이 같으면 더 최근에 벌점을 받은 사람이 아래
 // session.data = { round, start, hands:[{ cards:[숫자], chips:[r,g,b,w] }], stands:[[{ v, p }]×3], pen:[], lastPen:[], step,
 //   subs:[{ card, chip }|null], phase:'submit'|'place', queue:[자리], passes:[자리], passedThis:[자리], lastPenalized, log:[] }
-import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612170619';
+import { curtainHtml } from './curtain.js?v=202612170621';
+import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612170621';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const LIMIT = 13;
@@ -219,7 +220,7 @@ export default {
       const s = actor();
       if (s == null) return '';
       if (d.phase === 'submit') {
-        if (curtain && !open) return `<div class="bw-curtain"><p><b>${esc(players[s].name)}</b>님이 고를 차례예요.<br>다른 사람은 화면을 보지 마세요.</p><button class="btn primary" data-act="open">보기</button></div>`;
+        if (curtain && !open) return `${curtainHtml(esc(players[s].name), `고를`)}`;
         return `<p class="center"><b>${esc(players[s].name)}</b>님, 카드 1장과 칩 1개를 고르세요.</p>${handHtml(s)}`;
       }
       if (isCpu(players[s])) return '';

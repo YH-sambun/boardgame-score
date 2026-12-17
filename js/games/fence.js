@@ -173,7 +173,7 @@ export default {
     const draw = () => {
       root.innerHTML = `<section class="card fc-card">
         <div class="quiz-head"><b>울타리 치기 ${N}×${N}</b><span class="muted">힌트 ${d.hints || 0} · <span id="fc-time">${fmtTime(d.elapsed)}</span></span></div>
-        ${d.solved ? `<div class="chess-status done">완성! ${fmtTime(d.elapsed)}</div>` : d.gaveUp ? '<div class="chess-status">포기했어요. 답 하나를 보여 드려요.</div>' : ''}
+        ${d.solved ? `<div class="chess-status done ok">완성! ${fmtTime(d.elapsed)}</div>` : d.gaveUp ? '<div class="chess-status">포기했어요. 답 하나를 보여 드려요.</div>' : ''}
         <div class="fc-wrap">${svg()}</div>
         <p class="quiz-msg ${ok ? 'ok' : 'no'}">${msg}</p>
         ${done() ? (session.status !== 'finished' ? '<button class="btn primary block" data-act="finish">전적에 기록</button>' : '') : `<div class="seg fc-mode"><a href="#" data-mode="1" class="${mode === 1 ? 'on' : ''}">선 긋기</a><a href="#" data-mode="2" class="${mode === 2 ? 'on' : ''}">× 표시</a></div>

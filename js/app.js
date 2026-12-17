@@ -1,10 +1,12 @@
-import { store, deviceId } from './store.js?v=202612170619';
-import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames, rememberGame } from './games/index.js?v=202612170619';
-import { ranks, computeStats, headToHead, eloRatings, rankedSessions } from './stats.js?v=202612170619';
-import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612170619';
-import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612170619';
-import { viewTools } from './tools.js?v=202612170619';
-import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612170619';
+import { store, deviceId } from './store.js?v=202612170621';
+import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames, rememberGame } from './games/index.js?v=202612170621';
+import { ranks, computeStats, headToHead, eloRatings, rankedSessions } from './stats.js?v=202612170621';
+import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612170621';
+import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612170621';
+import { viewTools } from './tools.js?v=202612170621';
+import { art, hasArt } from './art.js?v=202612170621';
+import { isCpu, levelOf } from './games/cpu.js?v=202612170621';
+import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612170621';
 
 const $app = document.getElementById('app');
 const $user = document.getElementById('user');
@@ -49,8 +51,15 @@ async function viewHome() {
       <b>${m.name}</b>
       <span class="muted">${m.desc} · ${games(m.id).length}종</span>
     </a>`).join('')}</div>
-    ${playing.length ? `<section class="card"><h2>이어 하기</h2>${playing.map(sessionRow).join('')}</section>` : ''}`;
+    ${playing.length ? `<section class="card"><h2>이어 하기</h2>${playing.map(sessionRow).join('')}</section>` : ''}
+    <p class="fan-note">본 페이지는 비영리 팬페이지입니다. 어떤 의미에서든 상업적 재사용은 금지합니다.</p>`;
 }
+
+// 즐겨찾기 (이 기기에 저장)
+const FAV_KEY = 'bgscore:fav';
+const getFavs = () => { try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch { return []; } };
+const isFav = (id) => getFavs().includes(id);
+const toggleFav = (id) => { const f = getFavs(); const i = f.indexOf(id); if (i >= 0) f.splice(i, 1); else f.unshift(id); localStorage.setItem(FAV_KEY, JSON.stringify(f)); return i < 0; };
 
 // 고른 쪽(플레이/기록)의 게임 목록
 async function viewGames(mode) {
@@ -61,19 +70,29 @@ async function viewGames(mode) {
   const recent = sessions.filter((s) => s.status === 'finished').slice(0, 3);
   await loadGames([...playing, ...recent].map((s) => s.gameId));
   // 인원 필터: 혼자(1명 가능) · 둘이서 · 여럿(3명 이상) · 새 게임
-  const FILTERS = [['all', '전체'], ['solo', '혼자'], ['two', '둘이서'], ['many', '여럿 (3명+)'], ['new', '새 게임']];
-  const fits = (g, f) => { const [a, b] = g.pl || [1, 8]; return f === 'solo' ? a === 1 : f === 'two' ? a <= 2 && b >= 2 : f === 'many' ? b >= 3 : f === 'new' ? !!g.isNew : true; };
+  const FILTERS = [['all', '전체'], ['fav', '★ 즐겨찾기'], ['solo', '혼자'], ['two', '둘이서'], ['many', '여럿 (3명+)'], ['new', '새 게임']];
+  const fits = (g, f) => { const [a, b] = g.pl || [1, 8]; return f === 'fav' ? isFav(g.id) : f === 'solo' ? a === 1 : f === 'two' ? a <= 2 && b >= 2 : f === 'many' ? b >= 3 : f === 'new' ? !!g.isNew : true; };
+  // 검색: 이름·비슷한 게임 이름에서 (띄어쓰기 무시)
+  let term = '';
+  const norm = (x) => String(x || '').toLowerCase().replace(/\s+/g, '');
+  const matches = (g) => !term || norm(g.name).includes(term) || norm(g.like).includes(term) || norm(g.id).includes(term);
   let filter = localStorage.getItem('bgscore:gfilter') || 'all';
   const list = GAMES.filter((g) => g.modes.includes(mode));
-  if (!FILTERS.some(([k]) => k === filter) || (filter === 'new' && !list.some((g) => g.isNew))) filter = 'all';
+  const shown = (k) => (k === 'new' ? list.some((g) => g.isNew) : k === 'fav' ? list.some((g) => isFav(g.id)) : true);
+  if (!FILTERS.some(([k]) => k === filter) || !shown(filter)) filter = 'all';
+  // 최근에 한 게임 (같은 게임은 한 번만, 최대 6개)
+  const recentIds = [...new Set(sessions.map((x) => x.gameId))].filter((id) => list.some((g) => g.id === id)).slice(0, 6);
   const plText = (g) => { if (!g.pl) return ''; const [a, b] = g.pl; return a === b ? `${a}명` : `${a}~${b}명`; };
-  const tilesHtml = () => list.filter((g) => fits(g, filter)).map((g) => `<button type="button" class="game-tile" data-intro="${g.id}" data-mode="${mode}">${g.isNew ? '<em class="new-badge">NEW</em>' : ''}${gameIcon(g)}<span>${g.name}</span>${g.pl ? `<small class="tile-pl">${plText(g)}${g.pl[0] === 1 && g.pl[1] > 1 ? '<span class="solo-ok"> · 혼자 가능</span>' : ''}</small>` : ''}</button>`).join('') || '<p class="muted">이 조건에 맞는 게임이 없어요.</p>';
-  const filterHtml = () => `<div class="gfilter" role="tablist">${FILTERS.filter(([k]) => k !== 'new' || list.some((g) => g.isNew)).map(([k, l]) => `<button type="button" class="pill ${filter === k ? 'active' : ''}" data-gfilter="${k}" role="tab" aria-selected="${filter === k}">${l} <small>${list.filter((g) => fits(g, k)).length}</small></button>`).join('')}</div>`;
+  // 즐겨찾기한 게임이 먼저
+  const ordered = () => { const f = getFavs(); return [...list].sort((x, y) => (f.includes(y.id) - f.includes(x.id))); };
+  const tilesHtml = () => ordered().filter((g) => (term ? matches(g) : fits(g, filter))).map((g) => `<button type="button" class="game-tile" data-intro="${g.id}" data-mode="${mode}">${isFav(g.id) ? '<em class="fav-badge" aria-label="즐겨찾기">★</em>' : g.isNew ? '<em class="new-badge">NEW</em>' : ''}${gameIcon(g)}<span>${g.name}</span>${g.pl ? `<small class="tile-pl">${plText(g)}${g.pl[0] === 1 && g.pl[1] > 1 ? '<span class="solo-ok"> · 혼자 가능</span>' : ''}</small>` : ''}</button>`).join('') || (term ? '<p class="muted">찾는 게임이 없어요.</p>' : '<p class="muted">이 조건에 맞는 게임이 없어요.</p>');
+  const recentHtml = () => (recentIds.length && !term ? `<div class="recent-row" aria-label="최근에 한 게임">${recentIds.map((id) => { const g = getGame(id); return `<button type="button" class="recent-tile" data-intro="${id}" data-mode="${mode}">${gameIcon(g, 'sm2')}<span>${esc(g.name)}</span></button>`; }).join('')}</div>` : '');
+  const filterHtml = () => `<div class="gfilter${term ? ' off' : ''}" role="tablist">${FILTERS.filter(([k]) => shown(k)).map(([k, l]) => `<button type="button" class="pill ${filter === k ? 'active' : ''}" data-gfilter="${k}" role="tab" aria-selected="${filter === k}">${l} <small>${list.filter((g) => fits(g, k)).length}</small></button>`).join('')}</div>`;
   const side = `${playing.length ? `<section class="card"><h2>진행 중</h2>${playing.map(sessionRow).join('')}</section>` : ''}
     ${recent.length ? `<section class="card"><h2>최근 기록 <a class="more" href="#/history">전체 보기</a></h2>${recent.map(sessionRow).join('')}</section>` : ''}`;
   $app.innerHTML = `<div class="seg mode-seg">${MODES.map((x) => `<a class="${x.id === mode ? 'on' : ''}" href="#/games/${x.id}">${x.name}</a>`).join('')}</div>
     <div class="games-layout ${side.trim() ? 'two' : ''}">
-      <section class="card"><h2>${m.name} <small class="muted">${m.desc}</small></h2><div id="gfilter">${filterHtml()}</div><div class="game-grid" id="ggrid">${tilesHtml()}</div></section>
+      <section class="card games-card"><div class="games-head"><h2>${m.name} <small class="muted">${list.length}종</small></h2><label class="gsearch"><span aria-hidden="true">🔍</span><input type="search" id="gsearch" placeholder="게임 찾기" autocomplete="off" enterkeyhint="search"></label></div><div id="grecent">${recentHtml()}</div><div id="gfilter">${filterHtml()}</div><div class="game-grid" id="ggrid">${tilesHtml()}</div></section>
       ${side.trim() ? `<div>${side}</div>` : ''}
     </div>`;
   $app.onclick = (e) => {
@@ -85,17 +104,26 @@ async function viewGames(mode) {
       return;
     }
     const t = e.target.closest('[data-intro]');
-    if (t) showIntro(t.dataset.intro, t.dataset.mode);
+    if (t) showIntro(t.dataset.intro, t.dataset.mode, { onFav: refresh });
   };
+  const refresh = () => {
+    if (!shown(filter)) filter = 'all';
+    document.getElementById('gfilter').innerHTML = filterHtml();
+    document.getElementById('grecent').innerHTML = recentHtml();
+    document.getElementById('ggrid').innerHTML = tilesHtml();
+  };
+  $app.oninput = (e) => { if (e.target.id === 'gsearch') { term = norm(e.target.value); refresh(); } };
 }
 
 // 게임 소개 팝업: 소개 → (규칙 보기) 규칙을 한 장씩 넘겨 보기 → 시작. 폰에서는 아래에서 올라오는 시트
-async function showIntro(id, mode) {
+async function showIntro(id, mode, { onFav, rulesOnly = false } = {}) {
   const g = await loadGame(id);
   if (!g) return;
   const gd = g.guide || {};
   const rules = gd.rules || [];
-  let step = -1; // -1: 소개, 0..: 규칙 한 장씩
+  if (rulesOnly && !rules.length) { location.hash = `#/help/${g.id}`; return; }
+  let step = rulesOnly ? 0 : -1; // -1: 소개, 0..: 규칙 한 장씩
+  const hintsOn = () => document.documentElement.classList.contains('show-hints');
   const box = document.createElement('div');
   box.className = 'modal-back sheet-back';
   const pl = esc(gd.players || `${g.minPlayers}~${g.maxPlayers}명`);
@@ -103,16 +131,18 @@ async function showIntro(id, mode) {
     const inRules = step >= 0;
     box.innerHTML = `<div class="modal sheet" role="dialog" aria-modal="true" aria-labelledby="intro-title">
       <span class="sheet-grip" aria-hidden="true"></span>
+      ${rulesOnly ? '' : `<button type="button" class="fav-btn ${isFav(g.id) ? 'on' : ''}" data-fav aria-pressed="${isFav(g.id)}" aria-label="즐겨찾기">${isFav(g.id) ? '★' : '☆'}</button>`}
       <a class="qbtn modal-q" href="#/help/${g.id}" aria-label="게임 룰과 팁 전체 보기">?</a>
       ${inRules ? '' : gameIcon(g, 'big')}
       <h2 id="intro-title">${g.name}${g.modes.length > 1 ? ` <small class="muted">${MODE_NAME[mode]}</small>` : ''}</h2>
       ${inRules ? `<div class="rule-step"><span class="rule-n">규칙 ${step + 1} / ${rules.length}</span>
           <p class="rule-text">${esc(rules[step])}</p>
           <div class="rule-dots" aria-hidden="true">${rules.map((_, k) => `<i class="${k === step ? 'on' : ''}"></i>`).join('')}</div></div>
+        ${rulesOnly ? `<label class="hint-toggle"><input type="checkbox" data-hints ${hintsOn() ? 'checked' : ''}> 게임 화면에 안내 문구 보이기</label>` : ''}
         <div class="modal-actions">
-          <button type="button" class="btn" data-prev>${step === 0 ? '소개로' : '‹ 이전'}</button>
+          ${rulesOnly ? (step > 0 ? '<button type="button" class="btn" data-prev>‹ 이전</button>' : '') : `<button type="button" class="btn" data-prev>${step === 0 ? '소개로' : '‹ 이전'}</button>`}
           ${step < rules.length - 1 ? '<button type="button" class="btn" data-next>다음 ›</button>' : ''}
-          <button type="button" class="btn primary" data-go>시작</button>
+          ${rulesOnly ? '<button type="button" class="btn primary" data-close>닫기</button>' : '<button type="button" class="btn primary" data-go>시작</button>'}
         </div>`
         : `<p class="meta">${pl}${gd.time ? ` · ${esc(gd.time)}` : ''}</p>
         ${g.like ? `<p class="like-note">'${esc(g.like)}'와 비슷한 방식</p>` : ''}
@@ -123,17 +153,19 @@ async function showIntro(id, mode) {
           <button type="button" class="btn primary" data-go>시작</button>
         </div>`}
     </div>`;
-    (box.querySelector('[data-next]') || box.querySelector('[data-go]')).focus();
+    (box.querySelector('[data-next]') || box.querySelector('[data-go]') || box.querySelector('[data-close]')).focus();
   };
   const close = () => { box.remove(); removeEventListener('keydown', onKey); removeEventListener('hashchange', close); };
   const go = () => { close(); location.hash = `#/new/${g.id}${g.modes.length > 1 ? `?mode=${mode}` : ''}`; };
-  const move = (k) => { const n = Math.max(-1, Math.min(rules.length - 1, step + k)); if (n !== step) { step = n; render(); } };
+  const move = (k) => { const n = Math.max(rulesOnly ? 0 : -1, Math.min(rules.length - 1, step + k)); if (n !== step) { step = n; render(); } };
   const onKey = (e) => {
     if (e.key === 'Escape') close();
     else if (e.key === 'ArrowRight') move(1);
     else if (e.key === 'ArrowLeft') move(-1);
   };
   box.onclick = (e) => {
+    if (e.target.closest('[data-fav]')) { const on = toggleFav(g.id); toast(on ? '즐겨찾기에 넣었어요' : '즐겨찾기에서 뺐어요'); render(); onFav?.(); return; }
+    if (e.target.closest('[data-hints]')) { setHints(e.target.closest('[data-hints]').checked); return; }
     if (e.target === box || e.target.closest('[data-close]')) close();
     else if (e.target.closest('[data-go]')) go();
     else if (e.target.closest('[data-next]')) move(1);
@@ -142,7 +174,7 @@ async function showIntro(id, mode) {
   // 폰: 좌우로 밀어서 규칙 넘기기
   let sx = null;
   box.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
-  box.addEventListener('touchend', (e) => { if (sx == null || step < 0) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 50) move(dx < 0 ? 1 : -1); });
+  box.addEventListener('touchend', (e) => { if (sx == null || step < 0 || e.target.closest('input,label')) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 50) move(dx < 0 ? 1 : -1); });
   addEventListener('keydown', onKey);
   addEventListener('hashchange', close);
   document.body.appendChild(box);
@@ -274,6 +306,9 @@ async function viewNew(gameId) {
   };
 }
 
+// 업적 메달: 도트 그림이 있으면 그림, 없으면 글자 하나
+const medalHtml = (a, size = 'art-sm') => (hasArt(`ac-${a.id}`) ? `<span class="medal has-art">${art(`ac-${a.id}`, size)}</span>` : `<span class="medal">${esc(a.mark)}</span>`);
+
 // 새로 얻은 업적 알림
 function showBadges(list) {
   if (!list.length || isWork()) return; // 업무 모드에서는 업적 팝업 안 띄움
@@ -281,7 +316,7 @@ function showBadges(list) {
   box.className = 'modal-back';
   box.innerHTML = `<div class="modal" role="dialog" aria-modal="true">
     <h2>새 업적</h2>
-    <ul class="badge-new">${list.map((x) => `<li><span class="medal">${esc(x.a.mark)}</span><div><b>${esc(x.name)} · ${esc(x.a.name)}</b><small class="muted">${esc(x.a.desc)}</small></div></li>`).join('')}</ul>
+    <ul class="badge-new">${list.map((x) => `<li>${medalHtml(x.a, 'art-md')}<div><b>${esc(x.name)} · ${esc(x.a.name)}</b><small class="muted">${esc(x.a.desc)}</small></div></li>`).join('')}</ul>
     <div class="modal-actions one"><button type="button" class="btn primary" data-close>확인</button></div>
   </div>`;
   box.onclick = (e) => { if (e.target === box || e.target.closest('[data-close]')) box.remove(); };
@@ -300,6 +335,7 @@ async function viewPlay(id) {
       <h2><a class="back" href="${backHref}" aria-label="게임 목록으로">‹</a>${gameIcon(g, 'sm')} ${g.name}${g.modes.length > 1 ? ` <span class="tag">${MODE_NAME[sessionMode(s)]}</span>` : ''} <span class="muted pdate">${fmtDate(s.createdAt)}</span></h2>
       <div class="actions">
         ${s.shared ? `<span class="badge shared">${esc(s.ownerName || '다른 계정')}님이 공유</span>` : ''}
+        <button type="button" class="qbtn play-q" data-act="rules" aria-label="규칙과 안내 보기">?</button>
         ${menuHtml([
           { href: `#/help/${g.id}`, label: '룰과 팁' },
           s.status === 'finished' && { act: 'reopen', label: '다시 수정' },
@@ -314,7 +350,11 @@ async function viewPlay(id) {
     if (s.status !== 'finished') { box.innerHTML = ''; return; }
     const rk = ranks(s.totals);
     const order = s.players.map((p, i) => ({ name: p.name, total: s.totals[i], rank: rk[i] })).sort((a, b) => a.rank - b.rank);
-    box.innerHTML = `<section class="card result"><h3>최종 결과</h3><ol class="podium">${order.map((o) => `<li><span class="rk ${o.rank === 1 ? 'first' : ''}">${g.totalLabel && o.rank !== 1 ? '' : o.rank + '위'}</span>${esc(o.name)}<b>${g.totalLabel ? g.totalLabel(o.total) : o.total + '점'}</b></li>`).join('')}</ol>
+    // 결과 그림: 컴퓨터와 혼자 했으면 이김/짐, 모두 같은 순위면 무승부, 여럿이면 우승 축하
+    const humans = s.players.map((p, i) => i).filter((i) => !isCpu(s.players[i]));
+    const allTie = rk.every((r) => r === rk[0]) && s.players.length > 1;
+    const resId = allTie ? 'res-draw' : humans.length === 1 && humans.length < s.players.length ? (rk[humans[0]] === 1 ? 'res-win' : 'res-lose') : 'res-win';
+    box.innerHTML = `<section class="card result"><div class="res-art">${art(resId, 'art-lg')}</div><h3>최종 결과</h3><ol class="podium">${order.map((o) => `<li><span class="rk ${o.rank === 1 ? 'first' : ''}">${g.totalLabel && o.rank !== 1 ? '' : o.rank + '위'}</span>${esc(o.name)}<b>${g.totalLabel ? g.totalLabel(o.total) : o.total + '점'}</b></li>`).join('')}</ol>
       <div class="result-actions">
         ${!s.shared ? '<button type="button" class="btn primary" data-again>한 판 더</button>' : ''}
         <a class="btn" href="${backHref}">게임 목록</a>
@@ -406,6 +446,9 @@ async function viewPlay(id) {
   };
   render();
   fitPlay();
+  cpuLevel = levelOf(s);
+  watchHints(document.getElementById('board'));
+  gestureTip(g);
 
   // 다른 기기에서 이 기록이 바뀌면 (게임이 직접 받지 않는 경우) 화면을 최신으로 바꿈
   //  → 오래된 화면에서 입력해 최신 기록을 덮어쓰는 일을 미리 막음. 내 기기의 저장 알림(rev 가 같음)은 무시
@@ -420,6 +463,7 @@ async function viewPlay(id) {
   }
 
   setHelp(g.id);
+  $app.querySelector('.play-top [data-act="rules"]').onclick = () => showIntro(g.id, sessionMode(s), { rulesOnly: true });
   const del = $app.querySelector('.play-top [data-act="del"]');
   if (del) del.onclick = async () => {
     if (!confirm('이 게임 기록을 삭제할까요? 되돌릴 수 없어요.')) return;
@@ -431,6 +475,62 @@ async function viewPlay(id) {
     if (!conflicted) { s.status = 'playing'; viewPlay(s.id); }
   };
   $app.onclick = null; $app.onsubmit = null; $app.onchange = null;
+}
+
+// ───── 게임 화면의 안내 문구 ─────
+// 게임마다 판 아래에 '○○을 누르세요' 같은 안내가 있는데, 폰에서는 이 글 때문에 버튼이 밀려 스크롤이 생김.
+// 문장으로 된 긴 안내(…요/…세요)는 기본으로 숨기고, 게임 화면 위 ? 버튼 → '안내 문구 보이기'로 켤 수 있게.
+// 점수·차례·결과 같은 상태 글은 그대로 둠. 맨 아래 버튼 줄(.chess-actions)은 폰에서 화면 아래에 붙도록 dock 표시.
+const HINT_KEY = 'bgscore:hints';
+function setHints(on) {
+  document.documentElement.classList.toggle('show-hints', !!on);
+  try { localStorage.setItem(HINT_KEY, on ? '1' : '0'); } catch {}
+}
+const HINT_SEL = 'p.muted, p.center.muted, [class$="-help"], .sl-help, .sc-hint';
+const HINT_RE = /(요|세요|돼요|어요|해요|예요|에요)[.!)]?\s*$/;
+let cpuLevel = 1;
+const CPU_NAME_SEL = 'b, strong, .sl-name, [class$="-name"], [class*="-name "], .pk-name';
+function tagHints(root) {
+  // 컴퓨터 이름 앞에 실력별 얼굴(쉬움·보통·어려움)
+  root.querySelectorAll(CPU_NAME_SEL).forEach((el) => {
+    if (el.dataset.cpu) return;
+    el.dataset.cpu = '1';
+    const first = el.firstChild;
+    if (first?.nodeType === 3 && /^\s*컴퓨터/.test(first.textContent)) el.insertAdjacentHTML('afterbegin', art(`cpu${cpuLevel}`, 'art-sm cpu-face'));
+  });
+  root.querySelectorAll(HINT_SEL).forEach((el) => {
+    if (el.classList.contains('hint-tag') || el.classList.contains('hint-keep')) return;
+    const t = el.textContent.trim();
+    const long = t.length >= 24 && HINT_RE.test(t) && !/생각|굴리는 중|불러오는 중/.test(t);
+    if (long && !el.querySelector('button,input,select,a')) el.classList.add('hint-tag');
+    else el.classList.add('hint-keep');
+  });
+  const acts = [...root.querySelectorAll('.chess-actions')].filter((a) => a.offsetParent && a.querySelector('button,.btn'));
+  root.querySelectorAll('.chess-actions.dock').forEach((a) => { if (a !== acts.at(-1)) a.classList.remove('dock'); });
+  acts.at(-1)?.classList.add('dock');
+}
+let hintObs = null;
+function watchHints(root) {
+  hintObs?.disconnect();
+  if (!root) return;
+  let queued = false;
+  tagHints(root);
+  hintObs = new MutationObserver(() => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; tagHints(root); }); });
+  hintObs.observe(root, { childList: true, subtree: true });
+}
+
+// 길게 누르기 같은 숨은 조작: 그 게임을 처음 열 때 한 번만 알려 줌 (GAME_META 의 gesture)
+function gestureTip(g) {
+  if (!g.gesture) return;
+  const key = 'bgscore:gtip:' + g.id;
+  try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch { return; }
+  const el = document.createElement('div');
+  el.className = 'gesture-tip';
+  el.innerHTML = `<span>💡 ${esc(g.gesture)}</span><button type="button" class="btn small">알겠어요</button>`;
+  el.querySelector('button').onclick = () => el.remove();
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 9000);
+  addEventListener('hashchange', () => el.remove(), { once: true });
 }
 
 // 노트북·PC: 게임판이 시작하는 높이를 재서 CSS(--fit-top)로 넘김 → 남은 높이에 판을 맞춰 스크롤 없이
@@ -581,10 +681,10 @@ async function viewStats() {
     body = `${people.length ? people.map((p) => {
       const got = visible.filter((x) => p.earned.has(x.id));
       return `<div class="badge-person"><div class="bp-head"><b>${esc(p.name)}</b><span class="muted">${got.length}/${visible.length}</span></div>
-        <div class="badge-row">${got.map((x) => `<span class="medal-chip got" title="${esc(x.desc)} · ${fmtDay(p.earned.get(x.id))}"><span class="medal">${esc(x.mark)}</span>${esc(x.name)}</span>`).join('') || '<span class="muted">아직 없어요</span>'}</div></div>`;
+        <div class="badge-row">${got.map((x) => `<span class="medal-chip got" title="${esc(x.desc)} · ${fmtDay(p.earned.get(x.id))}">${medalHtml(x, 'art-sm')}${esc(x.name)}</span>`).join('') || '<span class="muted">아직 없어요</span>'}</div></div>`;
     }).join('') : '<p class="muted">완료된 게임이 생기면 여기 쌓여요.</p>'}
     <h3 class="sub-h">업적 목록</h3>
-    <ul class="badge-list">${visible.map((x) => `<li><span class="medal">${esc(x.mark)}</span><div><b>${esc(x.name)}</b>${x.game ? ` <span class="tag">${esc(getGame(x.game)?.name)}</span>` : ''}<small class="muted">${esc(x.desc)}</small></div></li>`).join('')}</ul>`;
+    <ul class="badge-list">${visible.map((x) => `<li>${medalHtml(x, 'art-md')}<div><b>${esc(x.name)}</b>${x.game ? ` <span class="tag">${esc(getGame(x.game)?.name)}</span>` : ''}<small class="muted">${esc(x.desc)}</small></div></li>`).join('')}</ul>`;
   }
 
   $app.innerHTML = `<section class="card">
@@ -894,11 +994,13 @@ function bindWorkKey() {
 async function route() {
   $app.onclick = $app.onsubmit = $app.onchange = null;
   $app.classList.remove('fit');
+  hintObs?.disconnect(); hintObs = null;
   stopWatching();
   if (store.mode === 'firebase' && !store.user) return viewLogin();
   const [path] = location.hash.replace(/^#/, '').split('?');
   const parts = path.split('/').filter(Boolean);
   const top = ['games', 'new', 'play'].includes(parts[0]) ? '' : parts[0] || '';
+  document.documentElement.classList.toggle('in-play', parts[0] === 'play'); // 폰: 게임 중에는 위 제목줄·아래 메뉴를 숨겨 판을 크게
   document.querySelectorAll('nav a').forEach((a) => a.classList.toggle('active', a.getAttribute('href').split('?')[0] === '#/' + top));
   setHelp(parts[0] === 'help' ? parts[1] : parts[0] === 'new' ? parts[1] : '');
   // 기록을 불러오는 데 오래 걸리면 (느린 네트워크) 눌렀다는 표시를 먼저 보여 줌
@@ -926,6 +1028,7 @@ async function route() {
 
 async function main() {
   applyWork(isWork());
+  try { setHints(localStorage.getItem(HINT_KEY) === '1'); } catch {}
   bindWorkKey();
   try { await store.init(); } catch (err) { $app.innerHTML = `<section class="card"><p>Firebase 초기화 실패: ${esc(err.message)}</p></section>`; return; }
   let wasSignedIn = false;

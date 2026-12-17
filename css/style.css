@@ -1370,3 +1370,165 @@ html.work .nk-cell.num{background:var(--card)}
 .hx-hb.sel{border-color:#e0a516;box-shadow:0 0 0 3px #e0a516}
 .hx-help{font-size:13px}
 @media (max-width:600px){.hx-hb span{font-size:19px}.hx-svg{max-height:60vh}}
+
+/* ═════════ 도트 SD 그림 · 한 손 조작 개선 ═════════ */
+/* 게임 아이콘: 한 장짜리 도트 그림(64px 칸 8열)에서 잘라 씀 → 그림 파일 1개만 받음 */
+.gmark.px{background:url(../img/games/icons.webp?v=1) var(--px) var(--py)/800% calc(var(--pr) * 100%) no-repeat;image-rendering:pixelated;border-radius:0;width:48px;height:48px}
+.gmark.px.sm{width:26px;height:26px;border-radius:0}
+.gmark.px.sm2{width:36px;height:36px}
+.gmark.px.big{width:80px;height:80px;border-radius:0}
+.mode-icons .gmark.px{width:44px;height:44px}
+@media (min-width:600px){.mode-icons .gmark.px{width:52px;height:52px}}
+html.work .gmark.px{display:none}
+/* 편지 심리전 카드 그림 */
+.sl-card i.sl-art{display:block;width:64px;height:64px;background:url(../img/cards/secretletter.webp?v=1) var(--ax) 0/900% 100% no-repeat;image-rendering:pixelated}
+@media (max-width:420px){.sl-card i.sl-art{width:56px;height:56px}}
+/* 첫 화면 아래 안내 */
+.fan-note{margin:28px 0 8px;text-align:center;font-size:12px;color:var(--muted);line-height:1.5}
+html.work .fan-note{display:none}
+
+/* 게임 목록: 검색 · 최근 · 즐겨찾기 */
+.games-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.games-head h2{margin:0;flex:1 1 auto}
+.gsearch{display:flex;align-items:center;gap:6px;flex:1 1 180px;max-width:320px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg)}
+.gsearch span{font-size:14px;opacity:.6}
+.gsearch input{flex:1;min-width:0;border:0;background:transparent;padding:9px 0;font:inherit;font-size:15px;color:inherit;outline:none}
+.gfilter.off{opacity:.35;pointer-events:none}
+.recent-row{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin-bottom:4px;scrollbar-width:none}
+.recent-row::-webkit-scrollbar{display:none}
+.recent-tile{display:flex;align-items:center;gap:6px;flex:none;padding:4px 12px 4px 6px;border:1px solid var(--line);border-radius:999px;background:var(--hi);font:inherit;font-size:13px;font-weight:700;color:inherit;cursor:pointer}
+.recent-tile:hover{border-color:var(--accent)}
+.game-tile{position:relative}
+.fav-badge{position:absolute;top:4px;right:6px;font-style:normal;color:#e0a100;font-size:15px;line-height:1}
+.fav-btn{position:absolute;top:12px;left:14px;width:34px;height:34px;border:0;background:transparent;font-size:24px;line-height:1;color:var(--muted);cursor:pointer}
+.fav-btn.on{color:#e0a100}
+.hint-toggle{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0 2px;font-size:14px;color:var(--muted)}
+.hint-toggle input{width:18px;height:18px}
+/* 폰: 4열 작은 타일로 스크롤 줄이기 */
+@media (max-width:599px){
+  .game-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .game-tile{padding:10px 2px 8px;gap:3px;border-radius:10px}
+  .game-tile > span:not(.gmark){font-size:12.5px;line-height:1.25;word-break:keep-all}
+  .game-tile .gmark.px{width:44px;height:44px}
+  .game-tile .tile-pl{font-size:10.5px}
+  .game-tile .solo-ok{display:none}
+  .game-tile .new-badge{font-size:8.5px;padding:1px 4px;top:3px;right:3px}
+}
+
+/* 게임 화면 안내 문구: 기본은 숨김, ? → '안내 문구 보이기'로 켬 */
+html:not(.show-hints) #board .hint-tag{display:none}
+/* 퍼즐 완성은 초록 (빨강은 실패처럼 보임) */
+.chess-status.done.ok{color:var(--pos,#1f9d55)}
+/* 숨은 조작 안내 (처음 한 번) */
+.gesture-tip{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 24px);background:var(--ink);color:var(--bg);padding:10px 10px 10px 14px;border-radius:12px;z-index:26;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:14px;animation:fade .2s ease-out}
+.gesture-tip .btn{flex:none}
+
+/* ───── 폰: 엄지 영역 ─────
+   - 평소: 위 메뉴(홈·기록·전적·도구)를 화면 아래 탭으로
+   - 게임 중: 위 제목줄·메뉴를 숨기고, 게임 이름·?·⋯ 줄을 화면 아래로. 판 아래 버튼 줄은 그 바로 위에 붙음 */
+@media (max-width:599px){
+  html:not(.work) nav{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:15;justify-content:space-around;gap:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line);border-bottom:0;overflow:visible}
+  html:not(.work) nav a{flex:1;text-align:center;padding:9px 4px;font-size:14.5px}
+  html:not(.work) main{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  html:not(.work) .toast,html:not(.work) .update-bar{bottom:calc(72px + env(safe-area-inset-bottom))}
+
+  html.in-play:not(.work) header,html.in-play:not(.work) nav{display:none}
+  html.in-play:not(.work) main{padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+  html.in-play:not(.work) .play-top{position:fixed;left:0;right:0;bottom:0;z-index:15;margin:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.06)}
+  html.in-play:not(.work) .play-top h2{font-size:16px}
+  html.in-play:not(.work) .play-top .back{width:44px;height:40px;font-size:28px}
+  html.in-play:not(.work) .play-top .actions{display:flex;align-items:center;gap:8px}
+  html.in-play:not(.work) .play-top .play-q{width:40px;height:40px;font-size:17px}
+  html.in-play:not(.work) .play-top .dd > summary.dots{min-width:44px;min-height:40px}
+  html.in-play:not(.work) .play-top .dd-menu{top:auto;bottom:calc(100% + 8px)}
+  html.in-play:not(.work) .play-top .badge.shared{display:none}
+  /* 판 아래 마지막 버튼 줄: 오른쪽(엄지 쪽)으로 모으고, 화면 밖으로 밀리면 아래에 붙여 둠 */
+  html.in-play:not(.work) #board .chess-actions.dock{position:sticky;bottom:calc(64px + env(safe-area-inset-bottom));z-index:4;justify-content:flex-end;margin:6px -6px 0;padding:8px 6px;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(4px);border-radius:12px}
+  html.in-play:not(.work) #board .chess-actions.dock .btn{min-height:44px;padding-left:16px;padding-right:16px}
+  html.in-play:not(.work) .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  html.in-play:not(.work) .card{margin:8px 0}
+  html.in-play:not(.work) #board > .card:first-child,html.in-play:not(.work) #board > section:first-child{margin-top:0}
+  /* 상태 줄의 보조 정보(덱 장수·컴퓨터 실력 등)는 한 줄로 줄임 */
+  html.in-play:not(.work) #board h3 small,html.in-play:not(.work) #board .chess-status small{font-size:11.5px}
+}
+.play-q{cursor:pointer}
+/* 돌려 하기 가림막 (모든 게임 공통: js/games/curtain.js) */
+.bw-curtain{display:flex;flex-direction:column;align-items:center;gap:6px;padding:28px 14px;border:2px dashed var(--line);border-radius:16px;background:var(--hi)}
+.bw-curtain .bw-eye{font-size:40px;line-height:1}
+.bw-curtain p{margin:4px 0 0;font-size:18px}
+.bw-curtain small{color:var(--muted);font-size:13.5px}
+.bw-curtain .btn{margin-top:10px;min-height:48px;padding:0 24px;font-size:16px}
+/* 편지 심리전: 카드 아래 효과 글은 ? → 안내 문구 보이기 때 */
+html:not(.show-hints) .sl-hbtn small{display:none}
+.modal.sheet .modal-actions .btn small{white-space:nowrap}
+/* 도트 그림 한 칸 (js/art.js) */
+.art{display:inline-block;width:32px;height:32px;flex:none;background-repeat:no-repeat;image-rendering:pixelated;font-style:normal;vertical-align:middle}
+.art.art-sm{width:20px;height:20px}.art.art-md{width:44px;height:44px}.art.art-lg{width:64px;height:64px}.art.art-xl{width:96px;height:96px}
+html.work .art{display:none}
+/* 게임 안 도트 그림 */
+.hx-hb span{line-height:0}
+.hx-hb .art.art-md{width:38px;height:38px}
+.hx-svg .art-svg{pointer-events:none}
+.ex-card i .art.ex-art{width:30px;height:30px;border-radius:4px;box-shadow:0 0 0 1.5px rgba(255,255,255,.7)}
+@media (max-width:600px){.ex-card i .art.ex-art{width:26px;height:26px}}
+.j12-p{flex-direction:column;gap:0;line-height:1}
+.j12-p .art.j12-art{width:62%;height:62%}
+.j12-p em{font-style:normal;font-size:.5em}
+.j12-hb .j12-p .art.j12-art{width:70%;height:70%}
+.cj-card b{display:flex;align-items:center;gap:2px}
+.cj-card .art.cj-art{width:28px;height:28px}
+.cj-card.sm .art.art-sm{width:18px;height:18px}
+/* 컴퓨터 상대 얼굴 (app.js 가 '컴퓨터' 이름 앞에 붙임) */
+.cpu-face{margin-right:3px;vertical-align:-4px}
+/* 결과 리액션 */
+.card.result .res-art{display:flex;justify-content:center;margin:-4px 0 2px}
+main.fit .card.result .res-art{margin:0}
+/* 업적 메달 그림 */
+.medal.has-art{background:none!important;border:0!important;box-shadow:none!important;padding:0;width:auto;height:auto}
+/* 노트북·PC: 작은 타일·카드 게임은 화면 높이에 맞춰 크게 (판 옆 빈 공간 줄이기) */
+@media (min-width:900px) and (min-height:700px){
+  main.fit .ts-tile,main.fit .ts-slot,main.fit .ts-ghost{width:clamp(26px,calc((var(--fit) - 260px) / 13),40px);height:clamp(26px,calc((var(--fit) - 260px) / 13),40px);font-size:15px}
+  main.fit .ts-fac{min-height:clamp(84px,calc((var(--fit) - 200px) / 4),130px)}
+  main.fit .ts-facs{grid-template-columns:repeat(auto-fill,minmax(clamp(92px,calc((var(--fit) - 200px) / 4.2),140px),1fr))}
+  main.fit .ts-fslot{width:clamp(28px,calc((var(--fit) - 260px) / 12),42px)}
+  main.fit .ex-card,main.fit .ex-slot{width:clamp(44px,calc((var(--fit) - 300px) / 6.5),68px);height:clamp(62px,calc((var(--fit) - 300px) / 4.6),96px)}
+  main.fit .ex-card b{font-size:clamp(20px,calc((var(--fit) - 300px) / 18),28px)}
+  main.fit .ex-card i .art.ex-art{width:clamp(30px,calc((var(--fit) - 300px) / 10),44px);height:clamp(30px,calc((var(--fit) - 300px) / 10),44px)}
+  main.fit .ex-deck{width:clamp(44px,calc((var(--fit) - 300px) / 6.5),68px);height:clamp(62px,calc((var(--fit) - 300px) / 4.6),96px)}
+  main.fit .hx-hb .art.art-md{width:48px;height:48px}
+  main.fit .sl-card{width:120px;height:164px}
+  main.fit .sl-card i.sl-art{width:80px;height:80px}
+}
+/* 판 위의 말 그림 */
+.sq .pc{position:absolute;inset:3%;display:flex;align-items:center;justify-content:center;line-height:0;font-size:0}
+.sq .pc .art.pc-art{position:static;opacity:1;width:100%;height:100%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.sq .pc.b .art.pc-art{filter:drop-shadow(0 0 1px rgba(255,255,255,.75)) drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.promo .pc{position:static;display:inline-flex;width:14cqw;height:14cqw}.promo .pc .art.pc-art{width:100%;height:100%}
+/* 체스판: 대리석 */
+.chessboard .sq.light{background:#eceae6 url(../img/mb-w.webp?v=1) center/cover}
+.chessboard .sq.dark{background:linear-gradient(rgba(120,160,140,.42),rgba(120,160,140,.42)),url(../img/mb-b.webp?v=1) center/cover,#3b5549}
+.chessboard .sq.light:nth-child(odd){background-position:left top}.chessboard .sq.dark:nth-child(even){background-position:right bottom}
+.chessboard .sq.last.light,.chessboard .sq.last.dark{box-shadow:inset 0 0 0 100vmax rgba(242,200,60,.38)}
+.chessboard .sq.light i{color:#5d6b66}.chessboard .sq.dark i{color:#d8e2dc}
+.chessboard{box-shadow:0 0 0 6px #b9b4aa,0 0 0 7px #8f8a80,0 6px 18px rgba(0,0,0,.25)}
+html.work .chessboard .sq.light{background:#fff}html.work .chessboard .sq.dark{background:#ddd}
+.cj-pc .art.cj-pc-art{width:118%;height:118%;flex:none;filter:drop-shadow(0 1px 0 rgba(0,0,0,.3))}
+.cj-pc{overflow:visible}
+.bw2-pawn.has-art,.tu-pawn.has-art{display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--pc) 30%,transparent);overflow:visible}
+.bw2-pawn.has-art .art,.tu-pawn.has-art .art{width:120%;height:120%;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.tu-pawn.has-art{width:56%;height:56%;border-radius:50%}
+.yut-board .pc .pc-base{opacity:.45;stroke:none}
+.yut-board .pc .pc-n{fill:#1d2a3a;stroke:#fff;stroke-width:.6}
+.yut-board .pc .pc-nt{fill:#fff;font-size:3.6px;font-weight:800;text-anchor:middle}
+.yut-board .pc.can .pc-base{opacity:.9;stroke:#ffd84d;stroke-width:1.2}
+.jg-pc.has-art{position:relative;flex-direction:column;overflow:visible;background:radial-gradient(circle at 40% 35%,#f3e2bf,#d9bf8e)}
+.jg-pc.has-art .art.jg-art{width:96%;height:96%;flex:none}
+.jg-pc.has-art .jg-hz{position:absolute;right:-8%;bottom:-8%;min-width:46%;height:46%;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#fbf3df;border:1.5px solid currentColor;font-size:.42em;line-height:1}
+.jg-pc.has-art.h .jg-hz,.jg-pc.has-art.c .jg-hz{font-weight:900}
+.jg-pc.has-art.s1,.jg-board .jg-pc.has-art{transform:none}
+/* 스컬킹: 양피지 고문서 */
+.card.sk-parch{background:#ecd9b0 url(../img/parchment.webp?v=1) center/100% 100% no-repeat;color:#3b2a16;border-color:#a88454;box-shadow:0 4px 14px rgba(70,45,15,.25);font-family:"Noto Serif KR","Nanum Myeongjo","AppleMyungjo",serif}
+.card.sk-parch th,.card.sk-parch td{border-color:rgba(110,75,35,.35)}
+.card.sk-parch input,.card.sk-parch .numfield,.card.sk-parch select{background:rgba(255,248,230,.6);border-color:rgba(110,75,35,.45);color:#2b1d0e}
+.card.sk-parch .muted{color:#6b5233}
+html.work .card.sk-parch{background:var(--card);font-family:inherit;color:inherit}

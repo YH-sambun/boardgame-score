@@ -3,6 +3,7 @@
 //  숨긴 수식은 반드시 성립해야 하고, 추측하는 식은 성립하지 않아도 됨. 길이는 모두 같음
 //  혼자면 컴퓨터가 낸 수식을 맞히고(적게 시도할수록 높은 점수), 둘이면 각자 수식을 숨기고 같은 라운드에 번갈아 추측
 // session.data = { len, cb, secrets:[str|null, str|null], guesses:[[str],[str]], winner, draw, solo:{ tries, solved, gaveUp } }
+import { curtainHtml } from './curtain.js?v=202612170621';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const SYMS = ['+', '-', '×', '÷', '^', '='];
@@ -196,7 +197,7 @@ export default {
       if (s == null) return '';
       if (!solo && !open) {
         const what = setupSeat() != null ? '수식을 숨길' : `${round() + 1}라운드 추측`;
-        return `<div class="bw-curtain"><p><b>${esc(players[s].name)}</b>님 ${what} 차례예요.<br>${esc(players[1 - s].name)}님은 화면을 보지 마세요.</p><button class="btn primary" data-act="open">보기</button></div>`;
+        return `${curtainHtml(esc(players[s].name), `${what}`)}`;
       }
       const setup = setupSeat() != null;
       return `<div class="eg-input">

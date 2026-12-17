@@ -78,7 +78,7 @@ export default {
       const sorted = [...Array(d.n).keys()].sort((a, b) => d.w[a] - d.w[b]);
       root.innerHTML = `<section class="card sc-card">
         <div class="quiz-head"><b>큐브 ${d.n}개</b><span class="muted">저울 ${d.logs.length}번 (최소 ${PAR[d.n]}번) · 제출 ${d.tries}번 · <span id="sc-time">${fmtTime(d.elapsed)}</span></span></div>
-        ${d.solved ? `<div class="chess-status done">정답! ${scoreOf(d)}점</div>` : d.gaveUp ? '<div class="chess-status">포기했어요. 정답을 보여 드려요.</div>' : ''}
+        ${d.solved ? `<div class="chess-status done ok">정답! ${scoreOf(d)}점</div>` : d.gaveUp ? '<div class="chess-status">포기했어요. 정답을 보여 드려요.</div>' : ''}
         <div class="sc-scale tilt${tilt}"><div class="sc-beam"></div>
           <div class="sc-pan l">${lastLog ? side(lastLog.L) : ''}</div><div class="sc-pan r">${lastLog ? side(lastLog.R) : ''}</div></div>
         ${done() ? `<p class="center">가벼운 순서: ${sorted.map((i) => cube(i, `<small>${d.w[i]}</small>`)).join(' ')}</p>` : `

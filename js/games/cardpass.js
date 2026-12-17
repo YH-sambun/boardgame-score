@@ -3,7 +3,8 @@
 //  상대 대장을 잡거나, 내 대장이 상대 대장의 시작 칸에 들어가면 승리. 움직일 수 있는 수가 없으면 카드 1장을 대기 카드와 바꾸고 넘김
 //  같은 판·같은 카드 배치가 3번 나오면 무승부. 정보가 모두 공개라 한 기기로 번갈아 둠, 1명이면 컴퓨터와
 // session.data = { cards:[[id,id],[id,id]], side:id, pieces:[{ p, m, i }], turn, winner, draw, seen:{ 키: 횟수 }, last, log }
-import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES, levelField } from './cpu.js?v=202612170619';
+import { art } from '../art.js?v=202612170621';
+import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES, levelField } from './cpu.js?v=202612170621';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const N = 5;
@@ -206,7 +207,7 @@ export default {
         const pc = d.pieces.find((q) => q.i === i);
         const can = human && ((pc && pc.p === p && ms.some((m) => m.from === i)) || tg.includes(i));
         const t = TEMPLE.indexOf(i);
-        return `<button class="cj-sq ${tg.includes(i) ? 'tgt' : ''} ${selFrom === i ? 'sel' : ''} ${d.last?.includes(i) ? 'last' : ''} ${t >= 0 ? `home h${t}` : ''}" data-i="${i}" ${can ? '' : 'disabled'}>${pc ? `<span class="cj-pc p${pc.p} ${pc.m ? 'king' : ''}">${pc.m ? '將' : ''}</span>` : ''}</button>`;
+        return `<button class="cj-sq ${tg.includes(i) ? 'tgt' : ''} ${selFrom === i ? 'sel' : ''} ${d.last?.includes(i) ? 'last' : ''} ${t >= 0 ? `home h${t}` : ''}" data-i="${i}" ${can ? '' : 'disabled'}>${pc ? `<span class="cj-pc p${pc.p} ${pc.m ? 'king' : ''}">${art(`pc-${pc.m ? 'k' : 'p'}${pc.p}`, 'cj-pc-art')}</span>` : ''}</button>`;
       }).join('')}</div>`;
     };
     const draw = () => {

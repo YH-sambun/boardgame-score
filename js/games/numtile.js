@@ -4,7 +4,8 @@
 //  내 타일이 모두 공개되면 탈락, 마지막까지 남은 사람이 승리. 조커(-)를 켜면 원하는 자리에 끼워 넣음
 //  한 기기를 돌려 가며(차례마다 가림막), 혼자면 컴퓨터와
 // session.data = { pile:[타일], hands:[[{ id, v, c, open }]], turn, drawn:id|null, phase:'draw'|'joker'|'guess'|'after'|'reveal', out:[자리], log:[], winner }
-import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612170619';
+import { curtainHtml } from './curtain.js?v=202612170621';
+import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612170621';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -200,7 +201,7 @@ export default {
       if (over()) return session.status !== 'finished' ? '<button class="btn primary block" data-act="finish">전적에 기록</button>' : '';
       const s = d.turn;
       if (isCpu(players[s])) return `<p class="center">${busy ? `${esc(players[s].name)} 생각 중…` : ''}</p>`;
-      if (openFor !== s) return `<div class="bw-curtain"><p><b>${esc(players[s].name)}</b>님 차례예요.<br>다른 사람은 화면을 보지 마세요.</p><button class="btn primary" data-act="open">보기</button></div>`;
+      if (openFor !== s) return `${curtainHtml(esc(players[s].name))}`;
       if (d.phase === 'draw') return `<div class="chess-actions"><button class="btn primary" data-act="draw">${d.pile.length ? `타일 뽑기 (남은 ${d.pile.length}장)` : '더미가 비었어요 · 추리하기'}</button></div>`;
       if (d.phase === 'joker') return `<p class="center">조커를 원하는 자리로 옮기세요</p><div class="chess-actions"><button class="btn" data-act="jl">← 왼쪽</button><button class="btn" data-act="jr">오른쪽 →</button><button class="btn primary" data-act="jok">여기에 두기</button></div>`;
       if (d.phase === 'guess') {
