@@ -1527,8 +1527,11 @@ html.work .chessboard .sq.light{background:#fff}html.work .chessboard .sq.dark{b
 .jg-pc.has-art.h .jg-hz,.jg-pc.has-art.c .jg-hz{font-weight:900}
 .jg-pc.has-art.s1,.jg-board .jg-pc.has-art{transform:none}
 /* 스컬킹: 양피지 고문서 */
-.card.sk-parch{background:#ecd9b0 url(../img/parchment.webp?v=1) center/100% 100% no-repeat;color:#3b2a16;border-color:#a88454;box-shadow:0 4px 14px rgba(70,45,15,.25);font-family:"Noto Serif KR","Nanum Myeongjo","AppleMyungjo",serif}
-.card.sk-parch th,.card.sk-parch td{border-color:rgba(110,75,35,.35)}
-.card.sk-parch input,.card.sk-parch .numfield,.card.sk-parch select{background:rgba(255,248,230,.6);border-color:rgba(110,75,35,.45);color:#2b1d0e}
-.card.sk-parch .muted{color:#6b5233}
+.card.sk-parch{background:radial-gradient(ellipse 78% 72% at 50% 50%,rgba(255,251,240,.9) 58%,rgba(255,250,236,.55) 82%,rgba(255,250,236,0) 100%),#ecd9b0 url(../img/parchment.webp?v=1) center/100% 100% no-repeat;color:#22160a;border-color:#a88454;box-shadow:0 4px 14px rgba(70,45,15,.25)}
+/* 제목만 고문서 느낌의 명조, 숫자·입력은 읽기 쉬운 기본 글꼴 */
+.card.sk-parch h2,.card.sk-parch h3{font-family:"Noto Serif KR","Nanum Myeongjo","AppleMyungjo",serif;color:#3b2410}
+.card.sk-parch th,.card.sk-parch td{border-color:rgba(110,75,35,.3)}
+.card.sk-parch th{color:#4a3014}
+.card.sk-parch input,.card.sk-parch .numfield,.card.sk-parch select,.card.sk-parch .btn:not(.primary){background:#fffaf0;border-color:rgba(110,75,35,.5);color:#1d1308}
+.card.sk-parch .muted,.card.sk-parch small{color:#5a4126}
 html.work .card.sk-parch{background:var(--card);font-family:inherit;color:inherit}
