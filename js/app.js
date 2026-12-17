@@ -1,10 +1,10 @@
-import { store } from './store.js?v=202612170306';
-import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames } from './games/index.js?v=202612170306';
-import { ranks, computeStats, headToHead, eloRatings, rankedSessions } from './stats.js?v=202612170306';
-import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612170306';
-import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612170306';
-import { viewTools } from './tools.js?v=202612170306';
-import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612170306';
+import { store } from './store.js?v=202612170326';
+import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames } from './games/index.js?v=202612170326';
+import { ranks, computeStats, headToHead, eloRatings, rankedSessions } from './stats.js?v=202612170326';
+import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612170326';
+import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612170326';
+import { viewTools } from './tools.js?v=202612170326';
+import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612170326';
 
 const $app = document.getElementById('app');
 const $user = document.getElementById('user');
