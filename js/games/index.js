@@ -107,7 +107,7 @@ export const GAME_META = [
   { id: 'nurikabe', name: '누리카베', pl: [1, 1], isNew: true, gesture: '칸을 길게 누르거나 오른쪽 클릭하면 섬 점(•)을 찍을 수 있어요.', icon: '🏝️', modes: ['play'], color: '#24384f', load: () => import('./nurikabe.js?v=202612170517') },
   { id: 'towerup', name: '산토리니', pl: [1, 2], isNew: true, icon: '🏛️', modes: ['play'], color: '#5c8a4a', load: () => import('./towerup.js?v=202612170517') },
   { id: 'expedition', name: '로스트 시티', pl: [1, 2], isNew: true, icon: '🧭', modes: ['play'], color: '#b07a2a', load: () => import('./expedition.js?v=202612170517') },
-  { id: 'secretletter', name: '러브 레트', pl: [1, 4], isNew: true, icon: '💌', modes: ['play'], color: '#c2417a', load: () => import('./secretletter.js?v=202612170517') },
+  { id: 'secretletter', name: '러브 레터', pl: [1, 4], isNew: true, icon: '💌', modes: ['play'], color: '#c2417a', load: () => import('./secretletter.js?v=202612170517') },
   { id: 'tileshop', name: '아줄', pl: [1, 4], isNew: true, icon: '🧩', modes: ['play'], color: '#2f6fd6', load: () => import('./tileshop.js?v=202612170517') },
   { id: 'hexbugs', name: '하이브', pl: [1, 2], isNew: true, icon: '🐝', modes: ['play'], color: '#8a6a2b', tieIsNoWin: true, load: () => import('./hexbugs.js?v=202612170517') },
 ];
