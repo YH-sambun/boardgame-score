@@ -1145,3 +1145,81 @@ html.work .fc-edge .ln{stroke:#222}
 .mp.pk{padding:12px}
 .like-note{margin:-6px 0 12px;font-size:13px;color:var(--accent);font-weight:700}
 @media (max-width:600px){.game-tile .solo-ok{display:none}.game-tile .tile-pl{white-space:nowrap}}
+/* 길막기 벽 */
+.bw2-board{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;width:100%;max-width:min(500px,calc(100vh - 240px));min-width:270px;margin:6px auto;aspect-ratio:1;background:#7a5a36;padding:4px;border-radius:8px}
+.bw2-cell{position:relative;border:0;border-radius:3px;background:#e9d7b3;padding:0;cursor:pointer;aspect-ratio:1}
+.bw2-cell:disabled{cursor:default}
+.bw2-cell.g0{box-shadow:inset 0 3px 0 rgba(216,52,44,.55)}.bw2-cell.g1{box-shadow:inset 0 -3px 0 rgba(36,83,184,.55)}.bw2-cell.g2{box-shadow:inset 3px 0 0 rgba(47,138,76,.55)}.bw2-cell.g3{box-shadow:inset -3px 0 0 rgba(224,169,26,.65)}
+.bw2-dot{position:absolute;inset:36%;border-radius:50%;background:rgba(0,0,0,.3)}
+.bw2-cell.wb::before,.bw2-cell.pb::before{content:"";position:absolute;left:-2px;right:-2px;bottom:-5px;height:6px;background:#2a1a08;border-radius:2px;z-index:2}
+.bw2-cell.wr::after,.bw2-cell.pr::after{content:"";position:absolute;top:-2px;bottom:-2px;right:-5px;width:6px;background:#2a1a08;border-radius:2px;z-index:2}
+.bw2-cell.pb::before{background:rgba(216,52,44,.8)}.bw2-cell.pr::after{background:rgba(216,52,44,.8)}
+.bw2-pawn{position:absolute;top:50%;left:50%;width:66%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--pc);box-shadow:inset 0 -3px 0 rgba(0,0,0,.3);z-index:1}
+.bw2-mode{max-width:340px;margin:6px auto}
+/* 카드 넘기기 장기 */
+.cp2-board{grid-template-columns:repeat(5,1fr)}
+.cp2-card{border:0;background:none;padding:0;cursor:pointer;color:inherit}
+.cp2-card:disabled{cursor:default}
+.cp2-card.sel .cj-card{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.cp2-side{display:flex;flex-direction:column;align-items:center;gap:4px;margin:6px 0}
+
+/* ───────── 숫자 타일 추리 ───────── */
+.nt-rows{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
+.nt-row{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--card)}
+.nt-row.turn{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent)}
+.nt-row.out{opacity:.55}
+.nt-name{font-size:14px;margin-bottom:6px}
+.nt-tiles{display:flex;flex-wrap:wrap;gap:5px}
+.nt-tile{display:inline-flex;align-items:center;justify-content:center;width:34px;height:46px;border-radius:7px;font-weight:800;font-size:19px;border:2px solid #1b1f26;position:relative}
+.nt-tile.blk{background:#1b1f26;color:#fff}
+.nt-tile.wht{background:#fff;color:#1b1f26}
+.nt-tile.open{box-shadow:inset 0 -5px 0 var(--accent)}
+.nt-tile.new{outline:3px dashed var(--hi);outline-offset:2px}
+.nt-tile.sel{outline:3px solid var(--accent);outline-offset:2px}
+.nt-btn{background:none;border:0;padding:0;cursor:pointer;border-radius:8px}
+.nt-btn:hover .nt-tile{transform:translateY(-2px)}
+.nt-pad{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin:8px 0}
+.nt-log{margin:6px 0 0;padding-left:20px;font-size:13px;color:var(--muted)}
+@media (max-width:600px){.nt-tile{width:29px;height:40px;font-size:16px}}
+
+/* ───────── 모서리 블록 ───────── */
+.cb-layout{align-items:flex-start}
+.cb-main{flex:1 1 520px;min-width:0;max-width:640px}
+.cb-side{flex:1 1 260px;min-width:0}
+.cb-board{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:1px;background:#c9ccd3;border:2px solid #9aa0aa;border-radius:6px;padding:1px;aspect-ratio:1;touch-action:manipulation}
+.cb-cell{border:0;padding:0;margin:0;background:#f4f5f7;aspect-ratio:1;min-width:0;cursor:pointer;position:relative}
+.cb-cell.on{background:var(--pc);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),inset 2px 2px 0 rgba(255,255,255,.28)}
+.cb-cell.start{box-shadow:inset 0 0 0 3px var(--sc)}
+.cb-cell.last::after{content:'';position:absolute;inset:35%;border-radius:50%;background:rgba(255,255,255,.75)}
+.cb-cell.pv.ok{background:#7fd39b;box-shadow:inset 0 0 0 2px #2f9a57}
+.cb-cell.pv.no{background:#f2a39a;box-shadow:inset 0 0 0 2px #c0392b}
+.cb-tools{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+.cb-pv{display:flex;align-items:center;justify-content:center;min-height:80px;text-align:center;font-size:13px}
+.cb-help{font-size:13px;margin:4px 0 0}
+.cb-acts{margin-top:8px}
+.cb-tray{display:flex;flex-wrap:wrap;gap:6px;max-height:260px;overflow:auto;padding:2px}
+.cb-piece{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px;cursor:pointer;line-height:0;display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
+.cb-piece.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+@media (max-width:600px){
+  .cb-tray{max-height:none;flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}
+  .cb-piece{flex:0 0 auto}
+  .cb-pv{min-height:70px}
+}
+
+/* ───────── 다리 잇기 ───────── */
+.hb-wrap{display:flex;justify-content:center;margin:6px 0}
+.hb-svg{width:100%;max-width:520px;height:auto;touch-action:manipulation;user-select:none}
+.hb-pair{cursor:pointer}
+.hb-pair .hit{stroke:transparent;stroke-width:22}
+.hb-pair:hover .hit{stroke:color-mix(in srgb,var(--accent) 12%,transparent)}
+.hb-pair .ln{stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.hb-isl{cursor:pointer}
+.hb-isl circle{fill:var(--card);stroke:var(--ink);stroke-width:2.5}
+.hb-isl text{text-anchor:middle;font-size:17px;font-weight:800;fill:var(--ink)}
+.hb-isl.met circle{fill:#d6f0dd;stroke:#2f9a57}
+.hb-isl.over circle{fill:#fbe0dc;stroke:var(--neg)}
+.hb-isl.sel circle{stroke:var(--accent);stroke-width:4}
+.hb-svg.done .hb-pair .ln{stroke:#2f9a57}
+.hb-help{font-size:13px;margin:4px 0}
+.hb-grid{fill:var(--line)}
+@media (min-width:601px){.cb-board{width:min(100%,calc(100vh - 270px));min-width:300px;margin:0 auto}}
