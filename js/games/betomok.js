@@ -3,7 +3,7 @@
 //  같은 점에 같은 포인트를 걸면 그 라운드에 점을 고르지 않은 사람의 돌. 정확히 5개여야 오목(6목 이상은 아님), 금수 없음
 //  한 기기를 넘겨 가며 베팅(가림막). 1명만 고르면 컴퓨터와
 // session.data = { size, first, board:'0..'(빈 0, 흑 1, 백 2), carry:[0,0], rounds:[{ sel, cells:[3]|null, bets:[[3]|null,[3]|null], win:[3]|null, carryIn:[2] }], winner, draw, fives:[0,0] }
-import { isCpu, levelField, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612170441';
+import { isCpu, levelField, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612170449';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const PER_ROUND = 10;
