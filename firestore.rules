@@ -49,9 +49,19 @@ service cloud.firestore {
 
       allow read: if signedIn() && (isOwner() || isViewer());
       allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
+      // 덮어쓰기 방지(SYNC.md): 게임 내용을 고칠 때는 rev 를 정확히 1 올려야 함.
+      //  다른 기기가 먼저 고쳐 rev 가 올라가 있으면, 오래된 화면·오프라인에서 보낸 쓰기는 여기서 거절됨.
+      //  참가자 이름·이메일만 바꾸는 쓰기(players, viewerEmails)는 게임 내용과 겹치지 않아 rev 없이 허용
+      function revBumped() {
+        return request.resource.data.get('rev', 0) == resource.data.get('rev', 0) + 1;
+      }
+      function onlyPlayerInfo() {
+        return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['players', 'viewerEmails']);
+      }
       // 만든 사람은 모두 수정, 공유받은 사람은 점수만 수정 (소유자·공유 대상은 못 바꿈)
       allow update: if signedIn()
         && request.resource.data.ownerUid == resource.data.ownerUid
+        && (revBumped() || onlyPlayerInfo())
         && (isOwner() || (isViewer() && request.resource.data.viewerEmails == resource.data.viewerEmails));
       allow delete: if signedIn() && isOwner();
 

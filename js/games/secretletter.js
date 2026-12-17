@@ -3,7 +3,7 @@
 //  판 시작에 덱 맨 위 1장은 아무도 모르게 빼 둠(2명이면 3장을 더 공개로 빼 둠)
 // session.data = { n, goal, tokens:[], round, deck:[숫자], hidden, faceUp:[], hands:[[숫자]], disc:[[숫자]], alive:[], prot:[], turn,
 //                  phase:'pick'|'target'|'guess'|'result'|'roundEnd', card, info:{ text, private }, known:[{ seat: 값 }], log:[], done }
-import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612170326';
+import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612170508';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export const CARDS = {
