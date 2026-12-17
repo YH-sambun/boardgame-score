@@ -2,10 +2,10 @@
 //  혼자 고르면 컴퓨터와 대국 (settings.cpuSide: 내 쪽 초/한, cpuLevel: 실력)
 //  상차림(마·상 자리)은 새 게임 화면에서 초·한 각각 고름
 // session.data = { moves:[from*100+to], winner:자리|null, draw:bool, reason }
-import { art } from '../art.js?v=202612171126';
-import { isCpu, cpuPlayers, LEVEL_NAMES } from './cpu.js?v=202612171126';
-import { replay, turnOf, legalMovesFrom, inCheck, gameOver, material, kingAt, xy, SETUPS, W, H } from './janggi-rules.js?v=202612171126';
-import { pickMove } from './janggi-ai.js?v=202612171126';
+import { art } from '../art.js?v=202612171158';
+import { isCpu, cpuPlayers, LEVEL_NAMES } from './cpu.js?v=202612171158';
+import { replay, turnOf, legalMovesFrom, inCheck, gameOver, material, kingAt, xy, SETUPS, W, H } from './janggi-rules.js?v=202612171158';
+import { pickMove } from './janggi-ai.js?v=202612171158';
 
 // 컴퓨터 실력: 공통 3단계 + 최강 (최강은 시간 안에서 더 깊이 봄)
 const JG_LEVELS = [...LEVEL_NAMES, '최강'];

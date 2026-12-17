@@ -1556,3 +1556,12 @@ html.work .card.sk-parch{background:var(--card);font-family:inherit;color:inheri
 html.work .die .dface{display:none}
 @media (prefers-reduced-motion:reduce){.die.rolling:has(.dface){animation:dieWobble .4s ease-out both}}
 @keyframes dieWobble{30%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}100%{transform:none}}
+
+/* ───────── 블라인드 오목 ───────── */
+.stone.bl{background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--bc) 55%,#fff),var(--bc) 70%);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 1px rgba(0,0,0,.35)}
+.stone.bl b{color:rgba(255,255,255,.9);font-size:clamp(7px,1.6vw,12px);line-height:1}
+.bl-ring{position:absolute;inset:-2px;border-radius:50%;box-shadow:0 0 0 2.5px var(--bc);pointer-events:none}
+.bl-picks{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+.bl-pick{width:40px;height:40px;border-radius:50%;border:3px solid transparent;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--bc) 55%,#fff),var(--bc) 70%);color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.bl-pick.on{border-color:var(--ink);box-shadow:0 0 0 2px #fff inset}
+.bl-help{font-size:13px;margin:2px 0}
