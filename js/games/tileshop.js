@@ -5,7 +5,7 @@
 //  라운드 끝: 꽉 찬 줄에서 1장을 벽으로 옮기고 가로·세로로 이어진 타일 수만큼 점수. 바닥 줄 감점 −1 −1 −2 −2 −2 −3 −3
 //  벽 가로줄 하나가 완성되면 그 라운드 뒤 끝. 보너스: 가로줄 +2, 세로줄 +7, 한 색 5장 +10
 // session.data = { n, bag:[색], lid:[색], fac:[[색]], center:[색], marker:bool, boards:[{ lines:[[색,수]], wall:[25 bool], floor:[색|'F'], score }], turn, first, round, log, done }
-import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612171125';
+import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612171126';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export const TILES = [

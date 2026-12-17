@@ -3,8 +3,8 @@
 //  놓기: (처음 두 수 빼고) 내 조각에만 닿고 상대 조각에는 닿지 않는 빈칸. 모든 조각은 늘 한 덩어리여야 함
 //  이동: 여왕벌 1칸, 딱정벌레 1칸(위로 올라탈 수 있음), 메뚜기 한 줄로 뛰어넘기, 거미 정확히 3칸, 개미 몇 칸이든. 좁은 틈은 미끄러져 지나갈 수 없음
 // session.data = { cells:{ 'q,r':['0Q', ...] (아래→위) }, hand:[{Q,B,G,S,A}×2], turns:[0,0], turn, winner:null|0|1|'draw', moves, last:{ from, to } }
-import { art, artSvg } from '../art.js?v=202612171125';
-import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612171125';
+import { art, artSvg } from '../art.js?v=202612171126';
+import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612171126';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export const BUGS = {
