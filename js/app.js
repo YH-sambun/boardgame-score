@@ -1,12 +1,12 @@
-import { store, deviceId } from './store.js?v=202612171639';
-import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames, rememberGame, SHOWS, showsOf, showLines } from './games/index.js?v=202612171639';
-import { ranks, computeStats, headToHead, eloRatings, rankedSessions } from './stats.js?v=202612171639';
-import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612171639';
-import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612171639';
-import { viewTools } from './tools.js?v=202612171639';
-import { art, hasArt } from './art.js?v=202612171639';
-import { isCpu, levelOf } from './games/cpu.js?v=202612171639';
-import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612171639';
+import { store, deviceId } from './store.js?v=202612171642';
+import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames, rememberGame, SHOWS, showsOf, showLines } from './games/index.js?v=202612171642';
+import { ranks, computeStats, headToHead, eloRatings, rankedSessions } from './stats.js?v=202612171642';
+import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612171642';
+import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612171642';
+import { viewTools } from './tools.js?v=202612171642';
+import { art, hasArt } from './art.js?v=202612171642';
+import { isCpu, levelOf } from './games/cpu.js?v=202612171642';
+import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612171642';
 
 const $app = document.getElementById('app');
 const $user = document.getElementById('user');
@@ -87,7 +87,9 @@ async function viewGames(mode) {
   const ordered = () => { const f = getFavs(); return [...list].sort((x, y) => (f.includes(y.id) - f.includes(x.id))); };
   const tilesHtml = () => ordered().filter((g) => (term ? matches(g) : fits(g, filter))).map((g) => `<button type="button" class="game-tile" data-intro="${g.id}" data-mode="${mode}">${isFav(g.id) ? '<em class="fav-badge" aria-label="즐겨찾기">★</em>' : g.isNew ? '<em class="new-badge">NEW</em>' : ''}${gameIcon(g)}<span>${g.name}</span>${g.pl ? `<small class="tile-pl">${plText(g)}${g.pl[0] === 1 && g.pl[1] > 1 ? '<span class="solo-ok"> · 혼자 가능</span>' : ''}</small>` : ''}</button>`).join('') || (term ? '<p class="muted">찾는 게임이 없어요.</p>' : '<p class="muted">이 조건에 맞는 게임이 없어요.</p>');
   const recentHtml = () => (recentIds.length && !term ? `<div class="recent-row" aria-label="최근에 한 게임">${recentIds.map((id) => { const g = getGame(id); return `<button type="button" class="recent-tile" data-intro="${id}" data-mode="${mode}">${gameIcon(g, 'sm2')}<span>${esc(g.name)}</span></button>`; }).join('')}</div>` : '');
-  const filterHtml = () => `<div class="gfilter${term ? ' off' : ''}" role="tablist">${FILTERS.filter(([k]) => shown(k)).map(([k, l]) => `<button type="button" class="pill ${filter === k ? 'active' : ''}" data-gfilter="${k}" role="tab" aria-selected="${filter === k}">${l} <small>${list.filter((g) => fits(g, k)).length}</small></button>`).join('')}</div>`;
+  // 인원 필터는 버튼, 예능별 필터는 드롭다운 하나로 (줄이 넘쳐 잘리지 않게)
+  const showKeys = Object.keys(SHOWS).filter(shown);
+  const filterHtml = () => `<div class="gfilter${term ? ' off' : ''}" role="tablist">${FILTERS.filter(([k]) => !SHOWS[k] && shown(k)).map(([k, l]) => `<button type="button" class="pill ${filter === k ? 'active' : ''}" data-gfilter="${k}" role="tab" aria-selected="${filter === k}">${l} <small>${list.filter((g) => fits(g, k)).length}</small></button>`).join('')}${showKeys.length ? `<select class="pill gshow ${SHOWS[filter] ? 'active' : ''}" id="gshow" aria-label="예능별 보기"><option value="">📺 예능별</option>${showKeys.map((k) => `<option value="${k}" ${filter === k ? 'selected' : ''}>${esc(SHOWS[k].name)} (${list.filter((g) => fits(g, k)).length})</option>`).join('')}</select>` : ''}</div>`;
   const side = `${playing.length ? `<section class="card"><h2>진행 중</h2>${playing.map(sessionRow).join('')}</section>` : ''}
     ${recent.length ? `<section class="card"><h2>최근 기록 <a class="more" href="#/history">전체 보기</a></h2>${recent.map(sessionRow).join('')}</section>` : ''}`;
   $app.innerHTML = `<div class="seg mode-seg">${MODES.map((x) => `<a class="${x.id === mode ? 'on' : ''}" href="#/games/${x.id}">${x.name}</a>`).join('')}</div>
@@ -95,7 +97,6 @@ async function viewGames(mode) {
       <section class="card games-card"><div class="games-head"><h2>${m.name} <small class="muted">${list.length}종</small></h2><label class="gsearch"><span aria-hidden="true">🔍</span><input type="search" id="gsearch" placeholder="게임 찾기" autocomplete="off" enterkeyhint="search"></label></div><div id="grecent">${recentHtml()}</div><div id="gfilter">${filterHtml()}</div><div class="game-grid" id="ggrid">${tilesHtml()}</div></section>
       ${side.trim() ? `<div>${side}</div>` : ''}
     </div>`;
-  document.querySelector('.gfilter .pill.active')?.scrollIntoView({ inline: 'center', block: 'nearest' }); // 고른 필터가 가로 스크롤 밖에 있으면 보이게
   $app.onclick = (e) => {
     const f = e.target.closest('[data-gfilter]');
     if (f) {
@@ -114,6 +115,7 @@ async function viewGames(mode) {
     document.getElementById('ggrid').innerHTML = tilesHtml();
   };
   $app.oninput = (e) => { if (e.target.id === 'gsearch') { term = norm(e.target.value); refresh(); } };
+  $app.onchange = (e) => { if (e.target.id === 'gshow') { filter = e.target.value || 'all'; localStorage.setItem('bgscore:gfilter', filter); refresh(); } };
 }
 
 // 게임 소개 팝업: 소개 → (규칙 보기) 규칙을 한 장씩 넘겨 보기 → 시작. 폰에서는 아래에서 올라오는 시트
