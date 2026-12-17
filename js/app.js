@@ -1,10 +1,10 @@
-import { store } from './store.js?v=202611270915';
-import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames } from './games/index.js?v=202611270915';
-import { ranks, computeStats, headToHead, eloRatings, rankedSessions } from './stats.js?v=202611270915';
-import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202611270915';
-import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202611270915';
-import { viewTools } from './tools.js?v=202611270915';
-import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202611270915';
+import { store } from './store.js?v=202612170326';
+import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames } from './games/index.js?v=202612170326';
+import { ranks, computeStats, headToHead, eloRatings, rankedSessions } from './stats.js?v=202612170326';
+import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612170326';
+import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612170326';
+import { viewTools } from './tools.js?v=202612170326';
+import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612170326';
 
 const $app = document.getElementById('app');
 const $user = document.getElementById('user');
@@ -58,48 +58,93 @@ async function viewGames(mode) {
   const playing = sessions.filter((s) => s.status === 'playing');
   const recent = sessions.filter((s) => s.status === 'finished').slice(0, 3);
   await loadGames([...playing, ...recent].map((s) => s.gameId));
-  const tiles = GAMES.filter((g) => g.modes.includes(mode)).map((g) => `<button type="button" class="game-tile" data-intro="${g.id}" data-mode="${mode}">${gameIcon(g)}<span>${g.name}</span></button>`).join('');
+  // 인원 필터: 혼자(1명 가능) · 둘이서 · 여럿(3명 이상) · 새 게임
+  const FILTERS = [['all', '전체'], ['solo', '혼자'], ['two', '둘이서'], ['many', '여럿 (3명+)'], ['new', '새 게임']];
+  const fits = (g, f) => { const [a, b] = g.pl || [1, 8]; return f === 'solo' ? a === 1 : f === 'two' ? a <= 2 && b >= 2 : f === 'many' ? b >= 3 : f === 'new' ? !!g.isNew : true; };
+  let filter = localStorage.getItem('bgscore:gfilter') || 'all';
+  const list = GAMES.filter((g) => g.modes.includes(mode));
+  if (!FILTERS.some(([k]) => k === filter) || (filter === 'new' && !list.some((g) => g.isNew))) filter = 'all';
+  const plText = (g) => { if (!g.pl) return ''; const [a, b] = g.pl; return a === b ? `${a}명` : `${a}~${b}명`; };
+  const tilesHtml = () => list.filter((g) => fits(g, filter)).map((g) => `<button type="button" class="game-tile" data-intro="${g.id}" data-mode="${mode}">${g.isNew ? '<em class="new-badge">NEW</em>' : ''}${gameIcon(g)}<span>${g.name}</span>${g.pl ? `<small class="tile-pl">${plText(g)}${g.pl[0] === 1 && g.pl[1] > 1 ? '<span class="solo-ok"> · 혼자 가능</span>' : ''}</small>` : ''}</button>`).join('') || '<p class="muted">이 조건에 맞는 게임이 없어요.</p>';
+  const filterHtml = () => `<div class="gfilter" role="tablist">${FILTERS.filter(([k]) => k !== 'new' || list.some((g) => g.isNew)).map(([k, l]) => `<button type="button" class="pill ${filter === k ? 'active' : ''}" data-gfilter="${k}" role="tab" aria-selected="${filter === k}">${l} <small>${list.filter((g) => fits(g, k)).length}</small></button>`).join('')}</div>`;
   const side = `${playing.length ? `<section class="card"><h2>진행 중</h2>${playing.map(sessionRow).join('')}</section>` : ''}
     ${recent.length ? `<section class="card"><h2>최근 기록 <a class="more" href="#/history">전체 보기</a></h2>${recent.map(sessionRow).join('')}</section>` : ''}`;
   $app.innerHTML = `<div class="seg mode-seg">${MODES.map((x) => `<a class="${x.id === mode ? 'on' : ''}" href="#/games/${x.id}">${x.name}</a>`).join('')}</div>
     <div class="games-layout ${side.trim() ? 'two' : ''}">
-      <section class="card"><h2>${m.name} <small class="muted">${m.desc}</small></h2><div class="game-grid">${tiles}</div></section>
+      <section class="card"><h2>${m.name} <small class="muted">${m.desc}</small></h2><div id="gfilter">${filterHtml()}</div><div class="game-grid" id="ggrid">${tilesHtml()}</div></section>
       ${side.trim() ? `<div>${side}</div>` : ''}
     </div>`;
   $app.onclick = (e) => {
+    const f = e.target.closest('[data-gfilter]');
+    if (f) {
+      filter = f.dataset.gfilter; localStorage.setItem('bgscore:gfilter', filter);
+      document.getElementById('gfilter').innerHTML = filterHtml();
+      document.getElementById('ggrid').innerHTML = tilesHtml();
+      return;
+    }
     const t = e.target.closest('[data-intro]');
     if (t) showIntro(t.dataset.intro, t.dataset.mode);
   };
 }
 
-// 게임 소개 팝업: 확인 → 새 게임 화면, 룰·팁 → 도움말 화면
+// 게임 소개 팝업: 소개 → (규칙 보기) 규칙을 한 장씩 넘겨 보기 → 시작. 폰에서는 아래에서 올라오는 시트
 async function showIntro(id, mode) {
   const g = await loadGame(id);
   if (!g) return;
   const gd = g.guide || {};
+  const rules = gd.rules || [];
+  let step = -1; // -1: 소개, 0..: 규칙 한 장씩
   const box = document.createElement('div');
-  box.className = 'modal-back';
-  box.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="intro-title">
-      <a class="qbtn modal-q" href="#/help/${g.id}" aria-label="게임 룰과 팁">?</a>
-      ${gameIcon(g, 'big')}
+  box.className = 'modal-back sheet-back';
+  const pl = esc(gd.players || `${g.minPlayers}~${g.maxPlayers}명`);
+  const render = () => {
+    const inRules = step >= 0;
+    box.innerHTML = `<div class="modal sheet" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+      <span class="sheet-grip" aria-hidden="true"></span>
+      <a class="qbtn modal-q" href="#/help/${g.id}" aria-label="게임 룰과 팁 전체 보기">?</a>
+      ${inRules ? '' : gameIcon(g, 'big')}
       <h2 id="intro-title">${g.name}${g.modes.length > 1 ? ` <small class="muted">${MODE_NAME[mode]}</small>` : ''}</h2>
-      <p class="meta">${esc(gd.players || `${g.minPlayers}~${g.maxPlayers}명`)}${gd.time ? ` · ${esc(gd.time)}` : ''}</p>
-      ${gd.intro ? `<p class="intro">${esc(gd.intro)}</p>` : ''}
-      <div class="modal-actions">
-        <button type="button" class="btn" data-close>취소</button>
-        <button type="button" class="btn primary" data-go>시작</button>
-      </div>
+      ${inRules ? `<div class="rule-step"><span class="rule-n">규칙 ${step + 1} / ${rules.length}</span>
+          <p class="rule-text">${esc(rules[step])}</p>
+          <div class="rule-dots" aria-hidden="true">${rules.map((_, k) => `<i class="${k === step ? 'on' : ''}"></i>`).join('')}</div></div>
+        <div class="modal-actions">
+          <button type="button" class="btn" data-prev>${step === 0 ? '소개로' : '‹ 이전'}</button>
+          ${step < rules.length - 1 ? '<button type="button" class="btn" data-next>다음 ›</button>' : ''}
+          <button type="button" class="btn primary" data-go>시작</button>
+        </div>`
+        : `<p class="meta">${pl}${gd.time ? ` · ${esc(gd.time)}` : ''}</p>
+        ${g.like ? `<p class="like-note">'${esc(g.like)}'와 비슷한 방식</p>` : ''}
+        ${gd.intro ? `<p class="intro">${esc(gd.intro)}</p>` : ''}
+        <div class="modal-actions">
+          <button type="button" class="btn" data-close>취소</button>
+          ${rules.length ? `<button type="button" class="btn" data-next>규칙 보기 <small>${rules.length}장</small></button>` : ''}
+          <button type="button" class="btn primary" data-go>시작</button>
+        </div>`}
     </div>`;
+    (box.querySelector('[data-next]') || box.querySelector('[data-go]')).focus();
+  };
   const close = () => { box.remove(); removeEventListener('keydown', onKey); removeEventListener('hashchange', close); };
-  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  const go = () => { close(); location.hash = `#/new/${g.id}${g.modes.length > 1 ? `?mode=${mode}` : ''}`; };
+  const move = (k) => { const n = Math.max(-1, Math.min(rules.length - 1, step + k)); if (n !== step) { step = n; render(); } };
+  const onKey = (e) => {
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowRight') move(1);
+    else if (e.key === 'ArrowLeft') move(-1);
+  };
   box.onclick = (e) => {
     if (e.target === box || e.target.closest('[data-close]')) close();
-    else if (e.target.closest('[data-go]')) { close(); location.hash = `#/new/${g.id}${g.modes.length > 1 ? `?mode=${mode}` : ''}`; }
+    else if (e.target.closest('[data-go]')) go();
+    else if (e.target.closest('[data-next]')) move(1);
+    else if (e.target.closest('[data-prev]')) move(-1);
   };
+  // 폰: 좌우로 밀어서 규칙 넘기기
+  let sx = null;
+  box.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener('touchend', (e) => { if (sx == null || step < 0) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 50) move(dx < 0 ? 1 : -1); });
   addEventListener('keydown', onKey);
   addEventListener('hashchange', close);
   document.body.appendChild(box);
-  box.querySelector('[data-go]').focus();
+  render();
 }
 
 // 도움말: 게임별 소개 · 진행 방법 · 점수 계산 · 팁
@@ -111,7 +156,7 @@ async function viewHelp(gameId) {
     <div class="card-head"><h2>도움말</h2>${navSelect(GAMES.map((x) => [`#/help/${x.id}`, x.name]), `#/help/${g.id}`)}</div>
     <div class="help-head">
       ${gameIcon(g, 'big')}
-      <div><h3>${g.name}</h3><p class="muted">${esc(gd.players || `${g.minPlayers}~${g.maxPlayers}명`)}${gd.time ? ` · ${esc(gd.time)}` : ''}</p></div>
+      <div><h3>${g.name}</h3><p class="muted">${esc(gd.players || `${g.minPlayers}~${g.maxPlayers}명`)}${gd.time ? ` · ${esc(gd.time)}` : ''}${g.like ? ` · '${esc(g.like)}'와 비슷한 방식` : ''}</p></div>
     </div>
     ${gd.intro ? `<p class="intro">${esc(gd.intro)}</p>` : ''}
     ${gd.rules?.length ? `<h3>진행 방법</h3>${list(gd.rules)}` : ''}

@@ -10,7 +10,7 @@
 //  steps: [{ deal:[앞면?…] } | { board:n } | { bet:true }] 를 차례대로 진행
 //  data = { chips:[], no, dealer, carry, h:{ 이번 판 }, log:[] }
 
-import { isCpu, levelField, cpuPlayers, levelOf, LEVEL_NAMES, wait } from './cpu.js?v=202611270915';
+import { isCpu, levelField, cpuPlayers, levelOf, LEVEL_NAMES, wait } from './cpu.js?v=202612170326';
 
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export function shuffle(a) {
@@ -138,7 +138,7 @@ html.work .pk-card.own{transform:none;box-shadow:inset 0 -3px 0 #222}
 html.work .pk-st b,html.work .pk-chip::before{color:inherit}
 @media (max-width:420px){.pk{--cw:34px;--seat:130px}.pk.many{--cw:26px;--seat:150px}.pk-mine{--cw:44px}}
 `;
-function ensureStyle() {
+export function ensureStyle() {
   if (document.getElementById('pk-style')) return;
   const st = document.createElement('style');
   st.id = 'pk-style';
