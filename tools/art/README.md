@@ -28,3 +28,7 @@
 5. `js/art.js`(또는 `index.js` 의 `SPRITE`) 목록에 같은 순서로 id 추가, CSS 의 `?v=` 숫자를 올려 새 그림을 받게 함
 
 트래픽: 64px·무손실 webp 로 전체 약 210KB, 처음 한 번만 받고 서비스 워커가 저장해 둡니다.
+
+## 장기판·장기알 (사진풍 원목, 2026-12)
+- `img/jg-wood.webp`: 홍목 나무판 질감. 프롬프트: "Seamless tileable top-down texture of a medium warm reddish-brown rosewood veneer board surface (like a traditional Korean janggi board), with gentle wavy figured grain ... no lines, no text". 결과의 위쪽 55%만 잘라 450×500으로 줄임. 장기판·오목판(오목·포인트 오목)이 같이 씀. 선은 SVG/CSS로 밝은 상감색(#f3dcae).
+- `img/jg-pieces.webp`: 7×2 칸(128px) 원목 팔각 장기알. 순서 K R C H E A P, 윗줄 초(청록 먹), 아랫줄 한(빨강 먹). 초 시트를 먼저 만들고(3×3 흰 바탕, 글자 순서 지정), 한 시트는 초 시트를 참고 그림으로 넣어 "같은 모양, 글자만 빨강"으로 생성. 흰 바탕은 모서리에서 flood fill로 지움, 크기 비율 유지.

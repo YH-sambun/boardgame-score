@@ -1,6 +1,6 @@
 // 체스판 화면 + 엔진(웹 워커) 호출 도우미. 체스 대국과 체스 퀴즈가 함께 씁니다.
-import { art } from '../art.js?v=202612171638';
-import { Chess } from './lib/chess.js?v=202612171638';
+import { art } from '../art.js?v=202612171639';
+import { Chess } from './lib/chess.js?v=202612171639';
 
 export { Chess };
 
