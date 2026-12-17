@@ -5,7 +5,7 @@
 //  점수(탐험지마다): 0장이면 0, 아니면 (숫자 합 − 20) × (투자 수 + 1), 8장 이상이면 +20
 // session.data = { rounds, round, deck:[카드], hands:[[카드],[카드]], cols:[[[카드]...5]...2], disc:[[카드]...5], turn, phase:'play'|'draw', lastDisc, scores:[[판별 점수]], log, done }
 //  카드 = 'c-v' (c: 탐험지 0~4, v: 0 투자 / 2~10)
-import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612170326';
+import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612170508';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 export const SITES = [

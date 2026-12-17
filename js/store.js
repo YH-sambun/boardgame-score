@@ -1,8 +1,30 @@
 // 저장소: Firebase 설정이 있으면 Firestore, 없으면 localStorage
-import { firebaseConfig } from './firebase-config.js?v=202612170326';
+import { firebaseConfig } from './firebase-config.js?v=202612170508';
 
 const FB = 'https://www.gstatic.com/firebasejs/10.12.2';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+// ── 동기화 원칙 (자세한 내용은 SYNC.md) ──
+//  게임 기록은 rev(고친 횟수) 번호로 지킴: 내가 보고 있던 rev 에서 +1 한 것만 저장됨.
+//  다른 기기가 먼저 고쳤으면(서버 rev 가 더 큼) 이 기기의 저장은 거절되고 'conflict' 오류가 남.
+//  → 오래된 화면·오프라인에서 쌓인 변경이 최신 기록을 통째로 덮어쓰지 못함. 시간(Date.now)은 기기마다 달라 비교에 쓰지 않음.
+const DEVICE_KEY = 'bgscore:device';
+export const deviceId = (() => {
+  try { let d = localStorage.getItem(DEVICE_KEY); if (!d) { d = uid(); localStorage.setItem(DEVICE_KEY, d); } return d; } catch { return 'unknown'; }
+})();
+export class ConflictError extends Error {
+  constructor(serverRev) { super('다른 기기에서 먼저 바뀐 기록이에요'); this.code = 'conflict'; this.serverRev = serverRev; }
+}
+// 거절된 변경은 버리지 않고 이 기기에 보관 (최근 20개) — 필요하면 꺼내 볼 수 있게
+const CONFLICT_KEY = 'bgscore:conflicts';
+function keepRejected(id, patch, baseRev, serverRev) {
+  try {
+    const list = JSON.parse(localStorage.getItem(CONFLICT_KEY) || '[]');
+    list.unshift({ id, baseRev, serverRev, patch, at: Date.now(), device: deviceId });
+    localStorage.setItem(CONFLICT_KEY, JSON.stringify(list.slice(0, 20)));
+  } catch (e) { console.error('keepRejected', e); }
+}
+const revOf = (x) => (x && Number.isInteger(x.rev) ? x.rev : 0);
 
 function localStore() {
   const KEY = 'bgscore:v1';
@@ -26,9 +48,16 @@ function localStore() {
     async setPlayerEmail(id, email) { const db = load(); db.players.forEach((p) => { if (p.id === id) p.email = email; }); persist(db); },
     async getMeta() { return load().meta; },
     async setMeta(patch) { const db = load(); db.meta = { ...db.meta, ...patch }; persist(db); },
-    async createSession(s) { const db = load(); const n = { ...s, id: uid() }; db.sessions.push(n); persist(db); return n; },
+    async createSession(s) { const db = load(); const n = { ...s, id: uid(), rev: 0, updatedBy: deviceId }; db.sessions.push(n); persist(db); return n; },
     async getSession(id) { return load().sessions.find((s) => s.id === id) || null; },
-    async updateSession(id, patch) { const db = load(); const i = db.sessions.findIndex((s) => s.id === id); if (i >= 0) { db.sessions[i] = { ...db.sessions[i], ...patch }; persist(db); } },
+    // baseRev: 이 화면이 보고 있던 rev. 다른 탭에서 먼저 고쳤으면 거절
+    async updateSession(id, patch, baseRev) {
+      const db = load(); const i = db.sessions.findIndex((s) => s.id === id);
+      if (i < 0) return;
+      const cur = revOf(db.sessions[i]);
+      if (cur !== baseRev) { keepRejected(id, patch, baseRev, cur); throw new ConflictError(cur); }
+      db.sessions[i] = { ...db.sessions[i], ...patch, rev: baseRev + 1, updatedBy: deviceId }; persist(db);
+    },
     async deleteSession(id) { const db = load(); db.sessions = db.sessions.filter((s) => s.id !== id); delete db.notes[id]; persist(db); },
     async getNote(sid) { return load().notes[sid] || null; },
     async setNote(sid, note) { const db = load(); db.notes[sid] = note; persist(db); },
@@ -109,7 +138,7 @@ function firestoreStore() {
     for (const d of old.docs) {
       const x = d.data();
       const ps = x.players.map((p) => ({ ...p, email: emailOf.get(p.id) || null }));
-      await fs.setDoc(sref(d.id), { ...x, players: ps, ownerUid: s.user.uid, ownerName: s.user.displayName || '', viewerEmails: viewerEmailsOf(ps) });
+      await fs.setDoc(sref(d.id), { ...x, rev: revOf(x), players: ps, ownerUid: s.user.uid, ownerName: s.user.displayName || '', viewerEmails: viewerEmailsOf(ps) });
       await fs.deleteDoc(d.ref);
     }
   }
@@ -176,7 +205,7 @@ function firestoreStore() {
       if (live) live.meta = { ...(live.meta || {}), ...patch };
     },
     async createSession(x) {
-      const data = { ...x, ownerUid: s.user.uid, ownerName: s.user.displayName || '', viewerEmails: viewerEmailsOf(x.players) };
+      const data = { ...x, ownerUid: s.user.uid, ownerName: s.user.displayName || '', viewerEmails: viewerEmailsOf(x.players), rev: 0, updatedBy: deviceId };
       const r = await fs.addDoc(fs.collection(db, 'sessions'), data);
       return { id: r.id, ...data, shared: false };
     },
@@ -187,7 +216,20 @@ function firestoreStore() {
       try { const d = await fs.getDoc(sref(id)); return d.exists() ? withFlags(d) : null; }
       catch (e) { if (e.code === 'permission-denied') return null; throw e; }
     },
-    async updateSession(id, patch) { await fs.updateDoc(sref(id), patch); },
+    // baseRev: 이 화면이 보고 있던 rev. 서버 규칙이 rev == 서버 rev + 1 인 쓰기만 받아 줌
+    //  → 오프라인 대기 중이던 쓰기도, 그사이 다른 기기가 고쳤으면 서버에 닿는 순간 거절됨
+    async updateSession(id, patch, baseRev) {
+      try {
+        await fs.updateDoc(sref(id), { ...patch, rev: baseRev + 1, updatedBy: deviceId });
+      } catch (e) {
+        if (e.code !== 'permission-denied' && e.code !== 'failed-precondition') throw e;
+        // 거절 이유가 rev 차이인지 서버에서 확인
+        const d = await fs.getDocFromServer(sref(id)).catch(() => null);
+        const cur = d?.exists() ? revOf(d.data()) : null;
+        if (cur != null && cur !== baseRev) { keepRejected(id, patch, baseRev, cur); throw new ConflictError(cur); }
+        throw e;
+      }
+    },
     async deleteSession(id) {
       await fs.deleteDoc(nref(id)).catch(() => {});
       await fs.deleteDoc(oldNref(id)).catch(() => {});

@@ -40,6 +40,7 @@
 5. **프로젝트 설정(⚙️) → 내 앱 → 웹(</>) 앱 추가** → 나오는 `firebaseConfig` 값을 `js/firebase-config.js` 에 붙여넣기
    (apiKey 는 공개돼도 되는 값입니다. 보안은 아래 규칙이 담당)
 6. **Firestore → 규칙** 탭에 `firestore.rules` 내용을 붙여넣고 게시
+   (규칙을 바꿀 때는 앱을 먼저 배포한 뒤 규칙을 게시. 기기 간 덮어쓰기 방지 원칙은 [SYNC.md](SYNC.md))
 
 ## 데이터 구조 (Firestore)
 - `users/{uid}/players/{id}`: `{ name, email, createdAt }` — 내 참가자 목록
