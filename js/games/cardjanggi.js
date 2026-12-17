@@ -4,9 +4,9 @@
 //  묶음을 다 쓰면 바로 5장 순서를 새로 정함. 상대 王을 잡거나 내 王이 상대 王의 시작 칸에 들어가면 승리
 //  움직일 수 있는 말이 없으면 카드만 쓰고 넘김. 둘이 합쳐 60수가 지나면 남은 말 수로 승패(같으면 무승부)
 // session.data = { first, turn, pieces:[{ p, k, i }], seq:[[카드],[카드]], ptr:[0,0], arrange:[자리], phase, moves, winner, draw, last, log }
-import { art } from '../art.js?v=202612171652';
-import { curtainHtml } from './curtain.js?v=202612171652';
-import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES, levelField } from './cpu.js?v=202612171652';
+import { art } from '../art.js?v=202612171656';
+import { curtainHtml } from './curtain.js?v=202612171656';
+import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES, levelField } from './cpu.js?v=202612171656';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const W = 5; const H = 6;
