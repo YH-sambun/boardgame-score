@@ -2,7 +2,7 @@
 //  왕을 잡거나, 내 왕이 상대 진영(상대 맨 끝 줄)에 들어가 상대 차례를 버티면 승리
 //  아래쪽(자리 0)이 먼저 둠. 위쪽 말은 뒤집어 표시해서 마주 앉아 두기 좋게 함
 // session.data = { board:[12칸, null | { s:자리, k:'K'|'R'|'B'|'P'|'Q' }], hand:{ h0:[종류], h1:[종류] }, turn, plies, winner, draw, why }
-import { art, artSvg } from '../art.js?v=202612171703';
+import { art, artSvg } from '../art.js?v=202612190147';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const W = 3; const H = 4;

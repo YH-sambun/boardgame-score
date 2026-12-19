@@ -1,5 +1,5 @@
 // 전적 계산 (완료된 게임 기록만으로 계산, 따로 저장하지 않음)
-import { getGame } from './games/index.js?v=202612171703';
+import { getGame } from './games/index.js?v=202612190147';
 
 // 동점은 같은 등수 (1, 1, 3 ...)
 export function ranks(totals) {
@@ -25,10 +25,14 @@ export function rankedSessions(sessions, { gameId = null, sinceMap = {} } = {}) 
 
 // 한 게임의 참가자별 결과. 삭제한 참가자(내가 만든 게임 한정)와 컴퓨터는 뺌
 // only: 이 사람(personKey)들만 남김 → '친구만' 보기에서 친구끼리만 계산
+// s.statsHidden: 전적에서 지운 자리(참가자 순서 번호). 게임 기록 문서에 저장돼 모든 기기·계정에서 같게 계산됨. 그 사람은 그 판에 없던 것으로 보고 남은 사람끼리 등수를 다시 매김
 export function seats(s, activeIds, only = null) {
-  const rk = ranks(s.totals);
-  const tie = getGame(s.gameId)?.tieIsNoWin && rk.every((r) => r === 1);
-  const all = s.players.map((p, i) => ({ p, i, key: personKey(s, p), name: p.name, rank: rk[i], total: s.totals[i], win: !tie && rk[i] === 1, draw: tie }))
+  const hid = s.statsHidden?.length ? new Set(s.statsHidden) : null;
+  const idx = s.players.map((_, i) => i).filter((i) => !hid || !hid.has(i));
+  const base = ranks(idx.map((i) => s.totals[i]));
+  const rk = []; idx.forEach((i, j) => { rk[i] = base[j]; });
+  const tie = getGame(s.gameId)?.tieIsNoWin && idx.length > 0 && idx.every((i) => rk[i] === 1);
+  const all = idx.map((i) => { const p = s.players[i]; return { p, i, key: personKey(s, p), name: p.name, rank: rk[i], total: s.totals[i], win: !tie && rk[i] === 1, draw: tie }; })
     .filter((x) => x.p.id !== CPU_ID && !(!s.shared && activeIds && x.p.id && !activeIds.has(x.p.id)));
   if (!only) return all;
   const xs = all.filter((x) => only.has(x.key));
@@ -45,7 +49,7 @@ export function computeStats(sessions, gameId, { since = 0, activeIds = null, on
   const map = new Map();
   for (const s of rankedSessions(sessions, { gameId, sinceMap: { [gameId]: since } })) {
     for (const x of seats(s, activeIds, only)) {
-      const st = map.get(x.key) || { name: x.name, played: 0, wins: 0, draws: 0, sum: 0, best: -Infinity, rankSum: 0 };
+      const st = map.get(x.key) || { key: x.key, name: x.name, played: 0, wins: 0, draws: 0, sum: 0, best: -Infinity, rankSum: 0 };
       st.name = x.name; st.played++; st.sum += x.total; st.rankSum += x.rank;
       st.best = Math.max(st.best, x.total);
       if (x.draw) st.draws++; else if (x.win) st.wins++;
