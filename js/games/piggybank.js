@@ -8,7 +8,7 @@
 //  12문제를 하거나(빠른 판), 누군가 5점이 되고 꼴찌가 한 명이면 끝(방송 규칙). 메모 금지
 //  4명보다 적게 고르면 나머지 자리는 컴퓨터
 // session.data = { rule, banks:{ id: { b, w, hist:[{ by, b, w }] } }, lower:[], upper:[], nextId, phase, mover, receiver, bank, color, answer, q, scores, log, done }
-import { isCpu, cpuPlayers } from './cpu.js?v=202612190147';
+import { isCpu, cpuPlayers } from './cpu.js?v=202612190557';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SEATS = 4;

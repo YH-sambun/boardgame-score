@@ -1,12 +1,12 @@
-import { store, deviceId } from './store.js?v=202612190147';
-import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames, rememberGame, SHOWS, showsOf, showLines } from './games/index.js?v=202612190147';
-import { ranks, computeStats, headToHead, eloRatings, rankedSessions, seats } from './stats.js?v=202612190147';
-import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612190147';
-import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612190147';
-import { viewTools } from './tools.js?v=202612190147';
-import { art, hasArt } from './art.js?v=202612190147';
-import { isCpu, levelOf } from './games/cpu.js?v=202612190147';
-import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612190147';
+import { store, deviceId } from './store.js?v=202612190557';
+import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames, rememberGame, SHOWS, showsOf, showLines } from './games/index.js?v=202612190557';
+import { ranks, computeStats, headToHead, eloRatings, rankedSessions, seats } from './stats.js?v=202612190557';
+import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612190557';
+import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612190557';
+import { viewTools } from './tools.js?v=202612190557';
+import { art, hasArt } from './art.js?v=202612190557';
+import { isCpu, levelOf } from './games/cpu.js?v=202612190557';
+import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612190557';
 
 const $app = document.getElementById('app');
 const $user = document.getElementById('user');
@@ -617,11 +617,11 @@ async function friendScope(players) {
 }
 
 async function viewStats() {
-  const [sessions, players, meta] = await Promise.all([store.listSessions(), store.listPlayers(), store.getMeta()]);
-  await loadGames(sessions.map((s) => s.gameId));
   const q = query();
   const tab = statTabs().some(([k]) => k === q.get('tab')) ? q.get('tab') : 'table';
-  if (tab === 'daily') return viewDailyBoard(sessions);
+  // 전적 계산은 목록 정보(이름·무승부 규칙)만 쓰므로 게임 모듈을 받지 않음
+  if (tab === 'daily') return viewDailyBoard(await store.listSessions());
+  const [sessions, players, meta] = await Promise.all([store.listSessions(), store.listPlayers(), store.getMeta()]);
   const allowAll = tab === 'h2h' || tab === 'badges';
   let gameId = q.get('game') || (allowAll ? '' : GAMES[0].id);
   if (!allowAll && !gameId) gameId = GAMES[0].id;
@@ -879,10 +879,11 @@ async function viewDailyBoard(sessions) {
   const date = /^\d{4}-\d{2}-\d{2}$/.test(q.get('date') || '') ? q.get('date') : dayStr(new Date());
   const shift = (n) => { const d = new Date(date + 'T12:00:00'); d.setDate(d.getDate() + n); return dayStr(d); };
   const isToday = date === dayStr(new Date());
-  await publishDaily(sessions, date); // 예전에 푼 것도 친구에게 보이도록
-  const friends = await store.listFriends().catch(() => []);
-  const rows = await store.dailyBoard(date, friends);
-  await loadGames(DAILY_GAMES);
+  publishDaily(sessions, date); // 예전에 푼 것도 친구에게 보이도록 (기다리지 않고 뒤에서 올림)
+  // 내 결과는 이 기기 기록에서 바로, 서버에서는 친구 결과만 받음
+  const mine = dailyItems(sessions, date).map((x) => ({ ...x, uid: store.user?.uid, who: 'me' }));
+  const [friends] = await Promise.all([store.listFriends().catch(() => []), loadGames(DAILY_GAMES)]);
+  const rows = [...mine, ...(await store.dailyBoard(date, friends, { me: false }))];
   const friendName = new Map(friends.map((f) => [f.uid, f.name || f.email || '친구']));
   const sections = DAILY_GAMES.flatMap((gid) => {
     const g = getGame(gid);
