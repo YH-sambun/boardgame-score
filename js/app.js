@@ -1,12 +1,12 @@
-import { store, deviceId } from './store.js?v=202612171703';
-import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames, rememberGame, SHOWS, showsOf, showLines } from './games/index.js?v=202612171703';
-import { ranks, computeStats, headToHead, eloRatings, rankedSessions } from './stats.js?v=202612171703';
-import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612171703';
-import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612171703';
-import { viewTools } from './tools.js?v=202612171703';
-import { art, hasArt } from './art.js?v=202612171703';
-import { isCpu, levelOf } from './games/cpu.js?v=202612171703';
-import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612171703';
+import { store, deviceId } from './store.js?v=202612190147';
+import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames, rememberGame, SHOWS, showsOf, showLines } from './games/index.js?v=202612190147';
+import { ranks, computeStats, headToHead, eloRatings, rankedSessions, seats } from './stats.js?v=202612190147';
+import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612190147';
+import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612190147';
+import { viewTools } from './tools.js?v=202612190147';
+import { art, hasArt } from './art.js?v=202612190147';
+import { isCpu, levelOf } from './games/cpu.js?v=202612190147';
+import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612190147';
 
 const $app = document.getElementById('app');
 const $user = document.getElementById('user');
@@ -644,13 +644,13 @@ async function viewStats() {
     body = `<p class="muted">${g.name} 완료 게임 ${games}판${since ? ` · ${fmtDate(since)} 초기화 이후` : ''}</p>
     ${stats.length ? (g.tieIsNoWin ? `<div class="table-wrap"><table class="stats">
       <thead><tr><th>#</th><th>이름</th><th>판수</th><th>승</th><th>무</th><th>패</th><th>승률</th></tr></thead>
-      <tbody>${stats.map((st, i) => `<tr><td>${i + 1}</td><td><b>${esc(st.name)}</b></td><td>${st.played}</td><td>${st.wins}</td><td>${st.draws}</td><td>${st.played - st.wins - st.draws}</td><td>${Math.round(st.winRate * 100)}%</td></tr>`).join('')}</tbody>
+      <tbody>${stats.map((st, i) => `<tr><td>${i + 1}</td><td><button type="button" class="name-btn" data-person="${esc(st.key)}" title="이 사람의 전적 보기·지우기"><b>${esc(st.name)}</b></button></td><td>${st.played}</td><td>${st.wins}</td><td>${st.draws}</td><td>${st.played - st.wins - st.draws}</td><td>${Math.round(st.winRate * 100)}%</td></tr>`).join('')}</tbody>
     </table></div>` : `<div class="table-wrap"><table class="stats">
       <thead><tr><th>#</th><th>이름</th><th>판수</th><th>1등</th><th>승률</th><th>평균 점수</th><th>최고</th><th>평균 등수</th></tr></thead>
-      <tbody>${stats.map((st, i) => `<tr><td>${i + 1}</td><td><b>${esc(st.name)}</b></td><td>${st.played}</td><td>${st.wins}</td><td>${Math.round(st.winRate * 100)}%</td><td>${Math.round(st.avg)}</td><td>${st.best}</td><td>${st.avgRank.toFixed(1)}</td></tr>`).join('')}</tbody>
+      <tbody>${stats.map((st, i) => `<tr><td>${i + 1}</td><td><button type="button" class="name-btn" data-person="${esc(st.key)}" title="이 사람의 전적 보기·지우기"><b>${esc(st.name)}</b></button></td><td>${st.played}</td><td>${st.wins}</td><td>${Math.round(st.winRate * 100)}%</td><td>${Math.round(st.avg)}</td><td>${st.best}</td><td>${st.avgRank.toFixed(1)}</td></tr>`).join('')}</tbody>
     </table></div>`) : '<p class="muted">완료된 게임이 생기면 여기 쌓여요.</p>'}
 `;
-    tip = '<p>게임별로 끝난 판을 모아 순위를 매겨요. ⋯ 메뉴에서 전적을 초기화할 수 있어요.</p><p>초기화해도 게임 기록은 \'기록\' 탭에 남아 있고, 초기화 이후 게임부터 다시 집계해요. 기록 탭에서 게임을 삭제하면 전적에서도 빠져요.</p>';
+    tip = '<p>게임별로 끝난 판을 모아 순위를 매겨요. ⋯ 메뉴에서 전적을 초기화할 수 있어요.</p><p>이름을 누르면(또는 ⋯ → 전적 골라 지우기) 그 사람이 참가한 판이 나와요. 잘못 넣은 판을 골라 지우면 그 사람만 그 판에서 빠지고, 남은 사람끼리 등수를 다시 매겨요. 게임 기록은 그대로 남고, 같은 화면에서 언제든 되살릴 수 있어요.</p><p>지운 표시는 게임 기록에 함께 저장돼서, 그 게임을 공유받은 사람의 기기에서도 똑같이 빠져요. 다른 기기에서 아직 서버에 올라가지 않은 기록(오프라인·게스트 모드)은 이 기기에서 보이지 않으니, 그 기기에서 직접 지우거나 먼저 올라가게 해 주세요.</p><p>초기화해도 게임 기록은 \'기록\' 탭에 남아 있고, 초기화 이후 게임부터 다시 집계해요. 기록 탭에서 게임을 삭제하면 전적에서도 빠져요.</p>';
   } else if (tab === 'h2h') {
     const { people, cell } = headToHead(sessions, { gameId: gameId || null, sinceMap: resetMap, activeIds, only });
     const a = q.get('a'); const b = q.get('b');
@@ -697,7 +697,7 @@ async function viewStats() {
     <div class="toolbar">
       ${navSelect([...(allowAll ? [[`#/stats?tab=${tab}${scopeQ}`, '모든 게임']] : []), ...GAMES.map((x) => [`#/stats?tab=${tab}&game=${x.id}${scopeQ}`, x.name])], gameId ? `#/stats?tab=${tab}&game=${gameId}${scopeQ}` : `#/stats?tab=${tab}${scopeQ}`)}
       ${canFriends() && tab !== 'badges' ? `<div class="seg mini">${[['', '전체'], ['friends', '친구만']].map(([v, l]) => { const p = new URLSearchParams({ tab, ...(gameId ? { game: gameId } : {}), ...(v ? { scope: v } : {}) }); return `<a class="${(v === 'friends') === scoped ? 'on' : ''}" href="#/stats?${p}">${l}</a>`; }).join('')}</div>` : ''}
-      ${tab === 'table' ? menuHtml([{ act: 'reset', label: `${g.name} 전적 초기화`, danger: true }, since && { act: 'undo', label: '초기화 취소' }], { cls: 'right' }) : ''}
+      ${tab === 'table' ? menuHtml([{ act: 'prune', label: '전적 골라 지우기' }, { act: 'reset', label: `${g.name} 전적 초기화`, danger: true }, since && { act: 'undo', label: '초기화 취소' }], { cls: 'right' }) : ''}
     </div>
     ${fsc ? scopeNote(fsc) : ''}
     ${body}
@@ -707,7 +707,137 @@ async function viewStats() {
     $app.querySelector('[data-act="reset"]').onclick = () => { if (confirm(`${g.name} 전적을 0부터 다시 집계할까요?\n(게임 기록은 지워지지 않아요)`)) setReset(Date.now()); };
     const undo = $app.querySelector('[data-act="undo"]');
     if (undo) undo.onclick = () => setReset(null);
+    const edit = (key) => openStatPrune({ sessions, g, since, activeIds, only, key });
+    $app.querySelector('[data-act="prune"]').onclick = () => edit(null);
+    $app.querySelectorAll('[data-person]').forEach((b) => { b.onclick = () => edit(b.dataset.person); });
   }
+}
+
+// 전적 골라 지우기: 사람 고르기 → 그 사람이 참가한 판 목록에서 잘못 넣은 판을 골라 지우기/되살리기
+//  지운 자리는 게임 기록 문서의 statsHidden(자리 번호 목록)에 적음 → 점수·기록은 그대로, 언제든 되살릴 수 있음
+//  게임 기록에 적기 때문에 그 게임을 함께 보는 다른 계정·기기에서도 똑같이 빠짐 (내 설정에만 적으면 남의 기기에선 그대로 잘못 계산됨)
+//  저장은 다른 점수 입력과 같은 rev 검사를 거침(SYNC.md) → 다른 기기가 먼저 고쳤으면 최신 기록을 받아 다시 적용
+function openStatPrune({ sessions, g, since, activeIds, only, key: startKey }) {
+  const map = {}; // 게임 기록 id → 지운 자리 번호들 (화면에서 쓰는 사본)
+  let key = startKey;
+  let changed = false;
+  const list = rankedSessions(sessions, { gameId: g.id, sinceMap: { [g.id]: since } }).reverse(); // 최근 판부터
+  list.forEach((s) => { map[s.id] = s.statsHidden || []; });
+  const isHid = (s, i) => map[s.id].includes(i);
+  // 사람별 참가 기록 (지우기 전 원래 등수·점수)
+  const people = new Map();
+  for (const s of list) {
+    for (const x of seats({ ...s, statsHidden: null }, activeIds, only)) {
+      const pe = people.get(x.key) || { key: x.key, name: x.name, rows: [] };
+      pe.rows.push({ s, x });
+      people.set(x.key, pe);
+    }
+  }
+  const box = document.createElement('div');
+  box.className = 'modal-back';
+  const render = () => {
+    const pe = key && people.get(key);
+    if (!pe) {
+      const ps = [...people.values()];
+      box.innerHTML = `<div class="modal prune" role="dialog" aria-modal="true">
+        <h2>전적 골라 지우기</h2>
+        <p class="meta">${esc(g.name)} · 전적을 고칠 사람을 고르세요</p>
+        ${ps.length ? `<ul class="prune-list">${ps.map((p) => {
+          const h = p.rows.filter((r) => isHid(r.s, r.x.i)).length;
+          return `<li><button type="button" class="prune-person" data-pick="${esc(p.key)}"><b>${esc(p.name)}</b><span class="muted">${p.rows.length - h}판${h ? ` · 지운 판 ${h}` : ''}</span><span aria-hidden="true">›</span></button></li>`;
+        }).join('')}</ul>` : '<p class="muted">완료된 게임이 없어요.</p>'}
+        <div class="modal-actions one"><button type="button" class="btn primary" data-close>닫기</button></div>
+      </div>`;
+      return;
+    }
+    const live = pe.rows.filter((r) => !isHid(r.s, r.x.i));
+    const gone = pe.rows.filter((r) => isHid(r.s, r.x.i));
+    const row = (r, off) => {
+      const others = r.s.players.filter((_, j) => j !== r.x.i).map((p) => p.name).join(', ');
+      return `<li class="${off ? 'off' : ''}"><label>
+        ${off ? '' : `<input type="checkbox" data-sel="${esc(r.s.id)}:${r.x.i}">`}
+        <span class="pr-main"><b>${fmtDate(r.s.finishedAt || r.s.createdAt)}</b>
+          <small class="muted">${r.s.players.length}명 중 ${r.x.rank}등 · ${r.x.total}점${others ? ` · 함께: ${esc(others)}` : ''}</small></span>
+        ${off ? `<button type="button" class="btn small" data-restore="${esc(r.s.id)}:${r.x.i}">되살리기</button>` : `<a class="btn small ghost" href="#/play/${esc(r.s.id)}" data-close>보기</a>`}
+      </label></li>`;
+    };
+    box.innerHTML = `<div class="modal prune" role="dialog" aria-modal="true">
+      <h2>${esc(pe.name)}의 전적</h2>
+      <p class="meta">${esc(g.name)} · 잘못 넣은 판을 골라 지우세요</p>
+      ${live.length ? `<label class="prune-all"><input type="checkbox" data-all> 모두 고르기 <span class="muted">(${live.length}판)</span></label>
+        <ul class="prune-list">${live.map((r) => row(r, false)).join('')}</ul>` : '<p class="muted">전적에 남은 판이 없어요.</p>'}
+      ${gone.length ? `<h3 class="sub-h">지운 판 ${gone.length}</h3><ul class="prune-list">${gone.map((r) => row(r, true)).join('')}</ul>` : ''}
+      <p class="muted small-note">지우면 ${esc(pe.name)}만 그 판에서 빠지고, 남은 사람끼리 등수를 다시 매겨요. 게임 기록은 '기록' 탭에 그대로 남고, 이 게임을 함께 보는 다른 계정·기기의 전적에도 똑같이 반영돼요.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-back>${startKey ? '닫기' : '‹ 사람 목록'}</button>
+        <button type="button" class="btn danger" data-del disabled>고른 판 지우기</button>
+      </div>
+    </div>`;
+  };
+  // 한 게임 기록의 지운 자리를 바꿈. 다른 기기가 먼저 고쳤으면(rev 충돌) 최신 기록을 받아 한 번 더 시도
+  const setSeats = async (sid, add, del) => {
+    for (let k = 0; k < 2; k++) {
+      const cur = await store.getSession(sid);
+      if (!cur) throw new Error('게임 기록을 찾지 못했어요');
+      const set = new Set(cur.statsHidden || []);
+      add.forEach((i) => set.add(i)); del.forEach((i) => set.delete(i));
+      const next = [...set].sort((x, y) => x - y);
+      try { await store.updateSession(sid, { statsHidden: next }, Number.isInteger(cur.rev) ? cur.rev : 0); map[sid] = next; return; }
+      catch (e) { if (e.code !== 'conflict' || k) throw e; }
+    }
+  };
+  // changes: [[게임 기록 id, 자리 번호]], on: 지우기(true) / 되살리기(false)
+  const apply = async (changes, on, msg) => {
+    const by = new Map();
+    changes.forEach(([sid, i]) => by.set(sid, [...(by.get(sid) || []), i]));
+    let fail = 0;
+    for (const [sid, is] of by) {
+      try { await setSeats(sid, on ? is : [], on ? [] : is); changed = true; }
+      catch (e) { console.error(e); fail++; }
+    }
+    toast(fail ? `${fail}개 게임 기록은 바꾸지 못했어요. ${e403()}` : msg);
+    render(); syncBtn();
+  };
+  const e403 = () => (store.mode === 'firebase' ? '인터넷 연결이나 권한을 확인해 주세요' : '다시 해 주세요');
+  const close = () => { box.remove(); removeEventListener('keydown', onKey); removeEventListener('hashchange', close); if (changed && location.hash.startsWith('#/stats')) viewStats(); };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  const sel = () => [...box.querySelectorAll('[data-sel]:checked')];
+  const syncBtn = () => {
+    const n = sel().length;
+    const del = box.querySelector('[data-del]');
+    if (del) { del.disabled = !n; del.textContent = n ? `고른 ${n}판 지우기` : '고른 판 지우기'; }
+    const all = box.querySelector('[data-all]');
+    if (all) { const t = box.querySelectorAll('[data-sel]').length; all.checked = n === t; all.indeterminate = n > 0 && n < t; }
+  };
+  box.addEventListener('change', (e) => {
+    if (e.target.matches('[data-all]')) box.querySelectorAll('[data-sel]').forEach((c) => { c.checked = e.target.checked; });
+    syncBtn();
+  });
+  box.onclick = async (e) => {
+    const t = e.target;
+    if (t === box || t.closest('[data-close]')) return close();
+    const pick = t.closest('[data-pick]');
+    if (pick) { key = pick.dataset.pick; render(); return; }
+    if (t.closest('[data-back]')) { if (startKey) return close(); key = null; render(); return; }
+    const rs = t.closest('[data-restore]');
+    if (rs) {
+      e.preventDefault();
+      const [sid, i] = rs.dataset.restore.split(':');
+      await apply([[sid, Number(i)]], false, '되살렸어요');
+      return;
+    }
+    if (t.closest('[data-del]')) {
+      const picks = sel().map((c) => c.dataset.sel.split(':'));
+      if (!picks.length) return;
+      const name = people.get(key)?.name || '';
+      if (!confirm(`${name}의 전적에서 ${picks.length}판을 지울까요?\n게임 기록은 남고, 이 화면에서 다시 되살릴 수 있어요.`)) return;
+      await apply(picks.map(([sid, i]) => [sid, Number(i)]), true, `${picks.length}판을 전적에서 지웠어요`);
+    }
+  };
+  addEventListener('keydown', onKey);
+  addEventListener('hashchange', close);
+  render();
+  document.body.appendChild(box);
 }
 
 // '친구만'일 때 위에 붙는 안내: 친구가 없거나, 이메일이 연결 안 돼 순위에 안 나오는 사람

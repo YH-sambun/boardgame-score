@@ -4,8 +4,8 @@
 //  내 타일이 모두 공개되면 탈락, 마지막까지 남은 사람이 승리. 조커(-)를 켜면 원하는 자리에 끼워 넣음
 //  한 기기를 돌려 가며(차례마다 가림막), 혼자면 컴퓨터와
 // session.data = { pile:[타일], hands:[[{ id, v, c, open }]], turn, drawn:id|null, phase:'draw'|'joker'|'guess'|'after'|'reveal', out:[자리], log:[], winner }
-import { curtainHtml } from './curtain.js?v=202612171703';
-import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612171703';
+import { curtainHtml } from './curtain.js?v=202612190147';
+import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612190147';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };

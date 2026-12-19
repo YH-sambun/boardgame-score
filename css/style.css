@@ -1749,3 +1749,18 @@ html:not(.work) .sand-pic.run .art{animation:sandWob 2s ease-in-out infinite}
 @keyframes sandWob{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg)}}
 html.work .sand-pic{display:none}
 @media (prefers-reduced-motion:reduce){.sand-pic.run .art{animation:none}}
+
+/* 전적 골라 지우기 */
+.name-btn{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left;text-decoration:underline dotted;text-underline-offset:3px}
+.modal.prune{text-align:left}
+.modal.prune h2,.modal.prune .meta{text-align:center}
+.prune-list{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
+.prune-list li label{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line,#ddd);border-radius:12px;cursor:pointer}
+.prune-list li.off label{opacity:.6;cursor:default}
+.prune-list input[type=checkbox],.prune-all input{width:20px;height:20px;flex:none}
+.pr-main{flex:1;min-width:0;display:grid;gap:2px}
+.pr-main small{overflow-wrap:anywhere}
+.prune-person{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line,#ddd);border-radius:12px;background:none;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.prune-person b{flex:1}
+.prune-all{display:flex;align-items:center;gap:8px;margin:6px 2px}
+.btn.danger[disabled]{opacity:.45}
