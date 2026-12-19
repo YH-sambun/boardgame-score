@@ -1,5 +1,5 @@
 // 저장소: Firebase 설정이 있으면 Firestore, 없으면 localStorage
-import { firebaseConfig } from './firebase-config.js?v=202612190147';
+import { firebaseConfig } from './firebase-config.js?v=202612190557';
 
 const FB = 'https://www.gstatic.com/firebasejs/10.12.2';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -100,12 +100,16 @@ function firestoreStore() {
   // 예전 위치 (sessions/{id}/notes/{uid}): 별도 규칙이 게시돼 있어야 해서 옮김. 읽기만 시도
   const oldNref = (id) => fs.doc(db, 'sessions', id, 'notes', s.user.uid);
   // pending: 이 기기에서 바꿨지만 아직 서버에 올라가지 않은 기록 (오프라인 등) → 다른 기기에서는 아직 안 보임
-  const withFlags = (d) => ({ id: d.id, ...fsUnpack(d.data()), shared: d.data().ownerUid !== s.user.uid, pending: !!d.metadata?.hasPendingWrites });
+  // 같은 문서 스냅샷은 한 번만 풀어 둠 (전적 화면처럼 기록 전체를 자주 훑을 때 빨라짐)
+  const unpacked = new WeakMap();
+  const dataOf = (d) => { let x = unpacked.get(d); if (!x) { x = fsUnpack(d.data()); unpacked.set(d, x); } return x; };
+  const withFlags = (d) => { const x = dataOf(d); return { id: d.id, ...x, shared: x.ownerUid !== s.user.uid, pending: !!d.metadata?.hasPendingWrites }; };
   const ownSessions = async () => (await fs.getDocs(fs.query(fs.collection(db, 'sessions'), fs.where('ownerUid', '==', s.user.uid)))).docs;
 
   // 실시간 동기화: 로그인 후 내 기록·공유받은 기록·참가자를 한 번 받아 두고, 바뀐 것만 계속 받아 옴.
   //  → 메뉴를 옮길 때마다 서버에서 다시 받지 않아 빠르고, 다른 기기에서 바꾼 내용도 바로 반영됨
   let live = null;
+  let friendMemo = null; // 친구 목록은 자주 안 바뀌어 잠깐 기억해 둠
   function stopLive() { if (live) { live.unsubs.forEach((u) => u()); live = null; } }
   function startLive() {
     if (live || !s.user) return;
@@ -121,6 +125,8 @@ function firestoreStore() {
       watch(fs.query(sessCol, fs.where('ownerUid', '==', uidNow)), (snap) => { L.own = new Map(snap.docs.map((d) => [d.id, d])); }),
       email ? watch(fs.query(sessCol, fs.where('viewerEmails', 'array-contains', email)), (snap) => { L.shared = new Map(snap.docs.map((d) => [d.id, d])); }) : null,
       watch(col('players'), (snap) => { L.players = snap.docs.map((d) => ({ id: d.id, ...d.data() })); }),
+      // 설정(전적 초기화 시점 등)도 같이 받아 둬서 전적 화면이 서버를 따로 기다리지 않게
+      watch(ref('meta', 'settings'), (d) => { L.meta = d.exists() ? d.data() : {}; }),
     ]);
     live = L;
   }
@@ -286,6 +292,12 @@ function firestoreStore() {
       throw new Error('친구 코드를 만들지 못했어요. 잠시 후 다시 해 주세요.');
     },
     async listFriends() {
+      if (friendMemo && friendMemo.uid === s.user.uid && Date.now() - friendMemo.at < 5 * 60e3) return friendMemo.list;
+      const list = await s._listFriends();
+      friendMemo = { uid: s.user.uid, at: Date.now(), list };
+      return list;
+    },
+    async _listFriends() {
       const snap = await fs.getDocs(fs.query(fs.collection(db, 'friendships'), fs.where('members', 'array-contains', s.user.uid)));
       return snap.docs.map((d) => {
         const x = d.data();
@@ -307,9 +319,10 @@ function firestoreStore() {
         members, code, createdAt: Date.now(),
         people: { [s.user.uid]: { name: s.user.displayName || '', email: normEmail(s.user.email) }, [f.uid]: { name: f.name || '', email: f.email || '' } },
       });
+      friendMemo = null;
       return { ok: true, friend: f };
     },
-    async removeFriend(uid) { await fs.deleteDoc(fs.doc(db, 'friendships', [s.user.uid, uid].sort().join('_'))); },
+    async removeFriend(uid) { friendMemo = null; await fs.deleteDoc(fs.doc(db, 'friendships', [s.user.uid, uid].sort().join('_'))); },
     // 내 오늘의 문제 결과 올리기 (같은 칸은 점수가 더 좋을 때만 덮어씀)
     async publishDaily(items) {
       const ic = fs.collection(db, 'dailyScores', s.user.uid, 'items');
@@ -321,14 +334,14 @@ function firestoreStore() {
         .map(({ key, ...x }) => fs.setDoc(fs.doc(ic, key), { ...x, owner: s.user.displayName || '' })));
     },
     // 그 날짜의 나와 친구 결과. 친구 결과를 못 읽으면(규칙 미게시 등) 건너뜀
-    async dailyBoard(date, friends) {
+    async dailyBoard(date, friends, { me = true } = {}) {
       const one = async (uid, who) => {
         try {
           const snap = await fs.getDocs(fs.query(fs.collection(db, 'dailyScores', uid, 'items'), fs.where('daily', '==', date)));
           return snap.docs.map((d) => ({ ...d.data(), uid, who }));
         } catch (e) { console.error('dailyBoard', uid, e); return []; }
       };
-      return (await Promise.all([one(s.user.uid, 'me'), ...friends.map((f) => one(f.uid, 'friend'))])).flat();
+      return (await Promise.all([me ? one(s.user.uid, 'me') : [], ...friends.map((f) => one(f.uid, 'friend'))])).flat();
     },
     async listSessions() {
       const L = await liveData();
