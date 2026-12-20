@@ -3,7 +3,7 @@
 //  숨긴 수식은 반드시 성립해야 하고, 추측하는 식은 성립하지 않아도 됨. 길이는 모두 같음
 //  혼자면 컴퓨터가 낸 수식을 맞히고(적게 시도할수록 높은 점수), 둘이면 각자 수식을 숨기고 같은 라운드에 번갈아 추측
 // session.data = { len, cb, secrets:[str|null, str|null], guesses:[[str],[str]], winner, draw, solo:{ tries, solved, gaveUp } }
-import { curtainHtml } from './curtain.js?v=202612200129';
+import { curtainHtml } from './curtain.js?v=202612200150';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const SYMS = ['+', '-', '×', '÷', '^', '='];
