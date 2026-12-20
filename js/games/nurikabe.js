@@ -2,7 +2,7 @@
 //  숫자 = 그 숫자가 속한 섬의 칸 수, 섬마다 숫자 1개, 바다는 하나로 이어짐, 바다 2×2 덩어리 금지
 //  문제는 바다를 이어 둔 채 섬을 키워 만들고, 섬마다 칸 하나에 크기를 적음. 조건만 맞으면 다른 답도 정답
 // session.data = { size, clues:[숫자 또는 0], cells:'0 빈칸 1 바다 2 점', sol:'0 섬 1 바다', elapsed, solved, gaveUp, hints }
-import { withSeed, dailyField, dailyOf, dailyTag } from './daily.js?v=202612200235';
+import { withSeed, dailyField, dailyOf, dailyTag } from './daily.js?v=202612201231';
 const fmtTime = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const D4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
