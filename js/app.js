@@ -1,12 +1,12 @@
-import { store, deviceId } from './store.js?v=202612200149';
-import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames, rememberGame, SHOWS, showsOf, showLines } from './games/index.js?v=202612200149';
-import { ranks, computeStats, headToHead, eloRatings, rankedSessions, seats } from './stats.js?v=202612200149';
-import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612200149';
-import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612200149';
-import { viewTools } from './tools.js?v=202612200149';
-import { art, hasArt } from './art.js?v=202612200149';
-import { isCpu, levelOf } from './games/cpu.js?v=202612200149';
-import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612200149';
+import { store, deviceId } from './store.js?v=202612200156';
+import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames, rememberGame, SHOWS, showsOf, showLines } from './games/index.js?v=202612200156';
+import { ranks, computeStats, headToHead, eloRatings, rankedSessions, seats } from './stats.js?v=202612200156';
+import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612200156';
+import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612200156';
+import { viewTools } from './tools.js?v=202612200156';
+import { art, hasArt } from './art.js?v=202612200156';
+import { isCpu, levelOf } from './games/cpu.js?v=202612200156';
+import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612200156';
 
 const $app = document.getElementById('app');
 const $user = document.getElementById('user');
@@ -611,9 +611,23 @@ async function friendScope(players) {
   const friends = await store.listFriends().catch((e) => { console.error(e); return null; });
   if (!friends) return null;
   const myEmail = (store.user?.email || '').toLowerCase();
-  const keys = new Set([myEmail, ...friends.map((f) => f.email)].filter(Boolean).map((e) => 'e:' + e.toLowerCase()));
-  const linked = new Set(players.map((p) => (p.email || '').toLowerCase()).filter(Boolean));
-  return { keys, friends, meLinked: linked.has(myEmail), unlinked: friends.filter((f) => !f.email || !linked.has(f.email.toLowerCase())) };
+  const lc = (e) => String(e || '').trim().toLowerCase();
+  const emails = new Set([myEmail, ...friends.map((f) => lc(f.email))].filter(Boolean));
+  const linked = new Set(players.map((p) => lc(p.email)).filter(Boolean));
+  // 내 참가자 id → 지금 연결된 이메일 (게임 기록에 이메일이 안 남아 있어도 지금 연결 기준으로 알아봄)
+  const emailOfId = new Map(players.filter((p) => p.email).map((p) => [p.id, lc(p.email)]));
+  // 남이 만든 게임에서 이메일 없는 자리는 이름으로 알아봄: 내가 친구에게 연결한 참가자 이름, 친구 계정 이름, 내 이름
+  const emailOfName = new Map();
+  const addName = (n, e) => { n = String(n || '').trim(); if (n && e && emails.has(e) && !emailOfName.has(n)) emailOfName.set(n, e); };
+  players.forEach((p) => addName(p.name, lc(p.email)));
+  friends.forEach((f) => addName(f.name, lc(f.email)));
+  addName(store.user?.displayName, myEmail);
+  const resolve = (s, p) => {
+    let e = !s.shared && emailOfId.has(p.id) ? emailOfId.get(p.id) : lc(p.email);
+    if (!e && s.shared) e = emailOfName.get(String(p.name || '').trim()) || '';
+    return e && emails.has(e) ? 'e:' + e : null;
+  };
+  return { keys: resolve, friends, meLinked: linked.has(myEmail), unlinked: friends.filter((f) => !f.email || !linked.has(lc(f.email))) };
 }
 
 async function viewStats() {

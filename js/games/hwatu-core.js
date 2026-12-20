@@ -15,8 +15,8 @@
 //  data = { mode, scores:[누적 점수], no, dealer, carry(나가리 배수), r:{ 이번 판 }, log:[] }
 //   Firestore 는 배열 속 배열을 못 저장해서 자리마다 { cs:[카드 번호] } 로 감쌈
 
-import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES, wait } from './cpu.js?v=202612200149';
-import { curtainHtml } from './curtain.js?v=202612200149';
+import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES, wait } from './cpu.js?v=202612200156';
+import { curtainHtml } from './curtain.js?v=202612200156';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };

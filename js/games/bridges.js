@@ -2,7 +2,7 @@
 //  섬의 숫자 = 그 섬에 닿는 다리 수. 두 섬 사이 다리는 최대 2개, 다리끼리 교차하거나 섬을 지나갈 수 없음, 모든 섬이 하나로 이어져야 함
 //  문제는 섬을 하나씩 뻗어 나가며(나무 모양 + 고리 약간) 만들고, 그 다리 수로 숫자를 정함. 조건만 맞으면 다른 답도 정답
 // session.data = { size, isl:[[x, y, n]], pairs:[[a, b]], br:'쌍마다 0~2', sol:'쌍마다 0~2', elapsed, solved, gaveUp, hints }
-import { withSeed, dailyField, dailyOf, dailyTag } from './daily.js?v=202612200149';
+import { withSeed, dailyField, dailyOf, dailyTag } from './daily.js?v=202612200156';
 const fmtTime = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
 // 섬마다 상하좌우로 가장 가까운 섬과 짝 (사이에 다른 섬 없음)

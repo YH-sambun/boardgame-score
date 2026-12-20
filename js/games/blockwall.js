@@ -3,8 +3,8 @@
 //  앞에 상대 말이 있으면 뛰어넘고, 그 뒤가 벽·판 끝이면 상대 말의 양옆 대각선으로 갈 수 있음
 //  2명: 벽 10개씩, 4명: 5개씩. 1명이면 컴퓨터와
 // session.data = { n, pos:[칸], goal:['N'|'S'|'E'|'W'], walls:{ h:[ 'r,c' ], v:[ 'r,c' ] }, left:[남은 벽], turn, winner, moves, last }
-import { art } from '../art.js?v=202612200149';
-import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612200149';
+import { art } from '../art.js?v=202612200156';
+import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612200156';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const N = 9;
