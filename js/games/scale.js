@@ -1,7 +1,7 @@
 // 저울 추리: 무게를 모르는 색깔 큐브들을 양팔 저울로 비교해서, 가벼운 순서대로 맞히는 퍼즐
 //  저울을 적게 쓸수록 점수가 높음. 한쪽 접시에 여러 개를 올려 합을 비교해도 됨
 // session.data = { n, w:[무게], logs:[{ L:[큐브], R:[큐브], res:-1|0|1 }], tries, solved, gaveUp, elapsed }
-import { withSeed, dailyField, dailyOf, dailyTag } from './daily.js?v=202612200156';
+import { withSeed, dailyField, dailyOf, dailyTag } from './daily.js?v=202612200222';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const CUBES = [

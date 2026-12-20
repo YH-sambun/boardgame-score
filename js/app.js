@@ -1,12 +1,12 @@
-import { store, deviceId } from './store.js?v=202612200156';
-import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames, rememberGame, SHOWS, showsOf, showLines } from './games/index.js?v=202612200156';
-import { ranks, computeStats, headToHead, eloRatings, rankedSessions, seats } from './stats.js?v=202612200156';
-import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612200156';
-import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612200156';
-import { viewTools } from './tools.js?v=202612200156';
-import { art, hasArt } from './art.js?v=202612200156';
-import { isCpu, levelOf } from './games/cpu.js?v=202612200156';
-import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612200156';
+import { store, deviceId } from './store.js?v=202612200222';
+import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames, rememberGame, SHOWS, showsOf, showLines } from './games/index.js?v=202612200222';
+import { ranks, computeStats, headToHead, eloRatings, rankedSessions, seats } from './stats.js?v=202612200222';
+import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612200222';
+import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612200222';
+import { viewTools } from './tools.js?v=202612200222';
+import { art, hasArt } from './art.js?v=202612200222';
+import { isCpu, levelOf } from './games/cpu.js?v=202612200222';
+import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612200222';
 
 const $app = document.getElementById('app');
 const $user = document.getElementById('user');
@@ -866,7 +866,7 @@ function scopeNote(fs) {
 // ───────── 오늘의 문제: 나와 친구 결과 비교 ─────────
 // 각 게임은 설정에 'daily'(오늘의 문제)를 두고 session.data 에 daily·level·elapsed 를 남김
 //  levelLabel(level): 단계 이름, dailyCol: [표의 네 번째 칸 이름, (data) => 값], dailySolved(data): 다 풀었는지 (없으면 data.solved)
-const DAILY_GAMES = ['chessquiz', 'sudoku', 'carpark', 'fence', 'nurikabe', 'bridges', 'eqguess', 'scale', 'symmetry', 'cubes'];
+const DAILY_GAMES = ['chessquiz', 'sudoku', 'carpark', 'fence', 'nurikabe', 'bridges', 'eqguess', 'scale', 'symmetry', 'cubes', 'wordtemp'];
 const dailyCol = (g) => g?.dailyCol || (g?.id === 'carpark' ? ['이동', (d) => d.moves] : ['실수', (d) => d.mistakes]);
 const dayStr = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const fmtClock = (ms) => { const t = Math.floor((ms || 0) / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
@@ -926,7 +926,7 @@ async function viewDailyBoard(sessions) {
   });
   $app.innerHTML = `<section class="card">
     <h2>전적 ${tipBtn()}</h2>
-    ${tipBody('<p>체스 퀴즈·스도쿠·러시아 워·슬리더링크·누리카베·다리 잇기·수식 신호등·저울 추리·대칭 퍼즐·큐브 세기에서 <b>오늘의 문제</b>(혼자 하기)로 푼 결과를 나와 친구끼리 비교해요. 같은 날 같은 단계를 고르면 모두 같은 문제가 나와요.</p><p>점수가 높은 순, 같으면 빨리 푼 순이에요. 같은 문제를 여러 번 풀면 가장 좋은 결과만 올라가요. 친구는 계정 메뉴 → 친구에서 맺을 수 있어요.</p>')}
+    ${tipBody('<p>체스 퀴즈·스도쿠·러시아 워·슬리더링크·누리카베·다리 잇기·수식 신호등·저울 추리·대칭 퍼즐·큐브 세기·단어 온도에서 <b>오늘의 문제</b>(혼자 하기)로 푼 결과를 나와 친구끼리 비교해요. 같은 날 같은 단계를 고르면 모두 같은 문제가 나와요.</p><p>점수가 높은 순, 같으면 빨리 푼 순이에요. 같은 문제를 여러 번 풀면 가장 좋은 결과만 올라가요. 친구는 계정 메뉴 → 친구에서 맺을 수 있어요.</p>')}
     <div class="seg">${statTabs().map(([k, l]) => `<a class="${k === 'daily' ? 'on' : ''}" href="#/stats?tab=${k}">${l}</a>`).join('')}</div>
     <div class="toolbar daynav">
       <a class="btn small ghost" href="#/stats?tab=daily&date=${shift(-1)}" aria-label="전날">‹</a>

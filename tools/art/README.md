@@ -5,7 +5,7 @@
 
 | 파일 | 내용 | 쓰는 곳 |
 |---|---|---|
-| `img/games/icons.webp` | 게임 아이콘 59종 + 앱 아이콘 (64px, 8열) | `js/games/index.js` 의 `SPRITE` 순서 |
+| `img/games/icons.webp` | 게임 아이콘 60종 + 앱 아이콘 (64px, 8열) | `js/games/index.js` 의 `SPRITE` 순서 |
 | `img/art-play.webp` | 하이브 조각, 컴퓨터 얼굴, 결과 리액션, 카드 장기·십이장기 동물, 로스트 시티 탐험지, 포커 J·Q·K | `js/art.js` |
 | `img/art-piece.webp` | 판 위의 말: 체스(상아·흑단 조각), 장기(손때 묻은 나무 조각), 카드 장기·오니타마, 4색 말(쿼리도·산토리니·윷놀이) | `js/art.js` |
 | `img/mb-w.webp`, `img/mb-b.webp` | 체스판 대리석 칸 | CSS |
