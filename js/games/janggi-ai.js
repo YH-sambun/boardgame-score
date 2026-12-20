@@ -2,7 +2,7 @@
 //  실력 0 쉬움(1수 + 흔들기) / 1 보통(2수) / 2 어려움(3수, 잡는 수 연장) / 3 최강(시간 안에서 최대 6수)
 //  각 실력의 기본 수(min)까지는 끝까지 보고, 그보다 깊은 수는 정해진 시간(timeMs) 안에서만 더 봄
 //  화면이 멈추지 않도록 janggi-worker.js(웹 워커)에서 돌립니다.
-import { pseudoMoves, applyMove, legalMovesFrom, other, VALUE, xy } from './janggi-rules.js?v=202612200114';
+import { pseudoMoves, applyMove, legalMovesFrom, other, VALUE, xy } from './janggi-rules.js?v=202612200129';
 
 const KING = 1000;
 function evaluate(b, s) {
