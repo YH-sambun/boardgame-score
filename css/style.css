@@ -375,10 +375,22 @@ table.h2h td.self{background:var(--chip)}
 .coin.c-t{background:#c9ccd1;border-color:#80868f;color:#3b4048}
 .coin.rolling{transform:scaleX(.2)}
 /* 셀레스티아 */
-.cel-row .cel-in{display:flex;gap:8px;align-items:center}
-.cel-row .bonus-box{flex:1;max-width:160px}
-.cel-row .chip{margin-left:auto}
-@media (min-width:600px){.prow.cel-row{grid-template-columns:130px 1fr}}
+.cel-list{display:flex;flex-direction:column;gap:6px}
+.cel-p{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.cel-p.sel{border-color:var(--accent);background:var(--hi)}
+.cel-p .pname{flex:1;min-width:0}
+.cel-g{min-width:2.2em;text-align:right;font-size:1.25em}
+.cel-g.empty{opacity:.35}
+.cel-pad{margin-top:10px}
+.cel-pad-h{font-size:.85em;margin-bottom:6px}
+.cel-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cel-keys .btn{min-height:44px;padding:0}
+.cel-row2{display:flex;gap:8px;margin-top:8px;justify-content:space-between}
+.cel-spy{margin-top:10px}
+.cel-spy summary{cursor:pointer;font-size:.9em}
+.cel-spy-r{display:flex;align-items:center;gap:8px;margin-top:6px}
+.cel-spy-r span{flex:1}
+.cel-spy-r b{min-width:1.5em;text-align:center}
 /* 다빈치 코드 */
 .dv-order{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:10px 0}
 .dv-p{display:grid;grid-template-columns:1fr auto;gap:2px 8px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
@@ -1755,12 +1767,12 @@ html.work .sand-pic{display:none}
 .modal.prune{text-align:left}
 .modal.prune h2,.modal.prune .meta{text-align:center}
 .prune-list{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
-.prune-list li label{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line,#ddd);border-radius:12px;cursor:pointer}
+.prune-list li label{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
 .prune-list li.off label{opacity:.6;cursor:default}
 .prune-list input[type=checkbox],.prune-all input{width:20px;height:20px;flex:none}
 .pr-main{flex:1;min-width:0;display:grid;gap:2px}
 .pr-main small{overflow-wrap:anywhere}
-.prune-person{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line,#ddd);border-radius:12px;background:none;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.prune-person{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:none;font:inherit;color:inherit;cursor:pointer;text-align:left}
 .prune-person b{flex:1}
 .prune-all{display:flex;align-items:center;gap:8px;margin:6px 2px}
 .btn.danger[disabled]{opacity:.45}
