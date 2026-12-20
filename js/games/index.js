@@ -118,6 +118,7 @@ export const GAME_META = [
   { id: 'cornerblock', name: '블로커스', pl: [1, 4], isNew: true, icon: '🟦', modes: ['play'], color: '#2f6fd6', load: () => import('./cornerblock.js?v=202612200235') },
   { id: 'bridges', name: '다리 잇기', pl: [1, 1], isNew: true, icon: '🌉', modes: ['play'], color: '#2a6f8a', load: () => import('./bridges.js?v=202612200235') },
   { id: 'nurikabe', name: '누리카베', pl: [1, 1], isNew: true, gesture: '칸을 길게 누르거나 오른쪽 클릭하면 섬 점(•)을 찍을 수 있어요.', icon: '🏝️', modes: ['play'], color: '#24384f', load: () => import('./nurikabe.js?v=202612200235') },
+  { id: 'wordtemp', name: '단어 온도', like: '꼬맨틀', pl: [1, 1], isNew: true, icon: '🌡️', modes: ['play'], color: '#c2452d', load: () => import('./wordtemp.js?v=202612200235') },
   { id: 'towerup', name: '산토리니', pl: [1, 2], isNew: true, icon: '🏛️', modes: ['play'], color: '#5c8a4a', load: () => import('./towerup.js?v=202612200235') },
   { id: 'expedition', name: '로스트 시티', pl: [1, 2], isNew: true, icon: '🧭', modes: ['play'], color: '#b07a2a', load: () => import('./expedition.js?v=202612200235') },
   { id: 'secretletter', name: '러브 레터', pl: [1, 4], isNew: true, icon: '💌', modes: ['play'], color: '#c2417a', load: () => import('./secretletter.js?v=202612200235') },
@@ -191,7 +192,7 @@ export const SPRITE = ['skullking', 'rummikub', 'yacht', 'sparrow', 'celestia', 
   'sudoku', 'carpark', 'seotda', 'indianpoker', 'sevenpoker', 'holdem', 'hapgyeol', 'blackwhite', 'samok4', 'morris', 'janggi12', 'montage',
   'scale', 'magic', 'equation', 'betomok', 'eqguess', 'over13', 'rectsum', 'seccode', 'hitstay', 'fence', 'wallgo', 'cardjanggi', 'mempoker',
   'blockwall', 'cardpass', 'numtile', 'cornerblock', 'bridges', 'nurikabe', 'towerup', 'expedition', 'secretletter', 'tileshop', 'hexbugs', 'app',
-  'baghchal', 'knightour', 'hexagon', 'eqtower', 'timeauction', 'piggybank', 'symmetry', 'colorlink', 'flags', 'cubes', 'ninedragon'];
+  'baghchal', 'knightour', 'hexagon', 'eqtower', 'timeauction', 'piggybank', 'symmetry', 'colorlink', 'flags', 'cubes', 'ninedragon', 'wordtemp'];
 const SPRITE_COLS = 8, SPRITE_ROWS = Math.ceil(SPRITE.length / SPRITE_COLS);
 export const spriteIcon = (id, cls = '') => {
   const i = SPRITE.indexOf(id);

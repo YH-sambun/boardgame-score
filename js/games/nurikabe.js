@@ -2,6 +2,7 @@
 //  숫자 = 그 숫자가 속한 섬의 칸 수, 섬마다 숫자 1개, 바다는 하나로 이어짐, 바다 2×2 덩어리 금지
 //  문제는 바다를 이어 둔 채 섬을 키워 만들고, 섬마다 칸 하나에 크기를 적음. 조건만 맞으면 다른 답도 정답
 // session.data = { size, clues:[숫자 또는 0], cells:'0 빈칸 1 바다 2 점', sol:'0 섬 1 바다', elapsed, solved, gaveUp, hints }
+import { withSeed, dailyField, dailyOf, dailyTag } from './daily.js?v=202612200235';
 const fmtTime = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const D4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
@@ -130,13 +131,17 @@ export default {
   maxPlayers: 1,
   settingsFields: [
     { key: 'size', label: '판 크기', default: 5, options: [{ value: 5, label: '5×5 (쉬움)' }, { value: 7, label: '7×7 (보통)' }, { value: 10, label: '10×10 (어려움)' }] },
+    dailyField(),
   ],
   roundLabel: '문제',
+  levelLabel: (lv) => `${lv}×${lv}`,
+  dailyCol: ['힌트', (d) => d.hints || 0],
 
   initData(players, settings) {
     const N = Number(settings?.size ?? 5);
-    const p = makePuzzle(N);
-    return { size: N, clues: p.clues, sol: p.sol, cells: '0'.repeat(N * N), elapsed: 0, solved: false, gaveUp: false, hints: 0 };
+    const daily = dailyOf(players, settings);
+    const p = withSeed(daily && `nurikabe-${daily}-${N}`, () => makePuzzle(N));
+    return { daily, level: N, size: N, clues: p.clues, sol: p.sol, cells: '0'.repeat(N * N), elapsed: 0, solved: false, gaveUp: false, hints: 0 };
   },
   computeTotals(session) {
     const d = session.data;
@@ -173,7 +178,7 @@ export default {
 
     const draw = () => {
       root.innerHTML = `<section class="card nk-card">
-        <div class="quiz-head"><b>누리카베 ${N}×${N}</b><span class="muted">힌트 ${d.hints || 0} · <span id="nk-time">${fmtTime(d.elapsed)}</span></span></div>
+        <div class="quiz-head"><b>누리카베 ${N}×${N}${dailyTag(d.daily)}</b><span class="muted">힌트 ${d.hints || 0} · <span id="nk-time">${fmtTime(d.elapsed)}</span></span></div>
         ${d.solved ? `<div class="chess-status done ok">완성! ${fmtTime(d.elapsed)}</div>` : d.gaveUp ? '<div class="chess-status">포기했어요. 답 하나를 보여 드려요.</div>' : ''}
         <div class="nk-wrap">${gridHtml()}</div>
         <p class="quiz-msg ${ok ? 'ok' : 'no'}">${msg}</p>

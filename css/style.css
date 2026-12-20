@@ -1386,7 +1386,7 @@ html.work .nk-cell.num{background:var(--card)}
 
 /* ═════════ 도트 SD 그림 · 한 손 조작 개선 ═════════ */
 /* 게임 아이콘: 한 장짜리 도트 그림(64px 칸 8열)에서 잘라 씀 → 그림 파일 1개만 받음 */
-.gmark.px{background:url(../img/games/icons.webp?v=3) var(--px) var(--py)/800% calc(var(--pr) * 100%) no-repeat;image-rendering:pixelated;border-radius:0;width:48px;height:48px}
+.gmark.px{background:url(../img/games/icons.webp?v=4) var(--px) var(--py)/800% calc(var(--pr) * 100%) no-repeat;image-rendering:pixelated;border-radius:0;width:48px;height:48px}
 .gmark.px.sm{width:26px;height:26px;border-radius:0}
 .gmark.px.sm2{width:36px;height:36px}
 .gmark.px.big{width:80px;height:80px;border-radius:0}
@@ -1819,3 +1819,17 @@ html.work .sand-pic{display:none}
 /* 업적 얻은 날짜 */
 .medal-chip .mc-txt{display:inline-flex;flex-direction:column;line-height:1.2}
 .medal-chip .mc-txt small{font-size:11px;color:var(--muted);font-weight:400}
+/* 단어 온도 */
+.wt-form{display:flex;gap:8px;margin:8px 0}
+.wt-form input{flex:1;min-width:0;font-size:18px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.wt-form input:focus{outline:none;border-color:var(--ink)}
+.wt-table td,.wt-table th{white-space:nowrap}
+.wt-table td:nth-child(2){width:40%}
+.wt-table tr.wt-now td{background:var(--hi)}
+.wt-table tr.wt-last td{font-weight:700}
+.wt-deg{font-variant-numeric:tabular-nums}
+.wt-deg.hot{color:#c62f28;font-weight:800}
+.wt-deg.warm{color:#d97a1c;font-weight:700}
+.wt-deg.cold{color:#3a6fb0}
+.wt-bar{display:inline-block;width:64px;height:8px;border-radius:4px;background:var(--line);vertical-align:middle;margin-right:6px;overflow:hidden}
+.wt-bar i{display:block;height:100%;background:linear-gradient(90deg,#f2c200,#c62f28)}

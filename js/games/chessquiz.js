@@ -8,6 +8,10 @@ import { art, artSvg } from '../art.js?v=202612200235';
 import { Chess, createBoard, engine, mirrorFen, mirrorUci, uciObj, gameOverInfo } from './chess-board.js?v=202612200235';
 import { randomEndgame, Q, R, B } from './chess-engine.js?v=202612200235';
 import { MATE_PUZZLES } from './chess-puzzles.js?v=202612200235';
+import { withSeed, dailyField, dailyOf, dailyTag } from './daily.js?v=202612200235';
+
+// 오늘의 문제: 단계마다 같은 날이면 누구에게나 같은 5문제
+const DAILY_COUNT = 5;
 
 export const TYPES = {
   m1: { label: '1수 메이트', pts: 1, n: 1 },
@@ -85,11 +89,17 @@ export default {
   },
   minPlayers: 1,
   maxPlayers: 4,
-  settingsFields: [{ key: 'count', label: '1인당 문제 수', default: 5, min: 1, max: 20 }],
+  settingsFields: [
+    dailyField(),
+    { key: 'count', label: '1인당 문제 수', default: 5, min: 1, max: 20, show: ({ settings, count }) => !(settings.daily && count === 1) },
+  ],
   roundLabel: '문제',
+  levelLabel: (lv) => (LEVELS[lv - 1] ? `${lv}단계 · ${LEVELS[lv - 1].name}` : '직접 고르기'),
+  dailyCol: ['맞힘', (d) => `${(d.problems || []).filter((p) => p.status === 'ok').length}/${(d.problems || []).length}`],
+  dailySolved: (d) => !!d.problems?.length && d.problems.every((p) => p.status),
 
-  initData() {
-    return { level: 2, types: ['m1', 'm2', 'kq'], started: false, cur: 0, problems: [] };
+  initData(players, settings) {
+    return { daily: dailyOf(players, settings), level: 2, types: ['m1', 'm2', 'kq'], started: false, cur: 0, problems: [], elapsed: 0 };
   },
 
   computeTotals(session) {
@@ -110,6 +120,12 @@ export default {
     let hintSq = [];
     let marks = {};
 
+    // 걸린 시간 (오늘의 문제 비교용): 저장할 때마다 지난 시간을 더함. 화면을 떠나 있던 시간은 세지 않음
+    let last = Date.now();
+    const timing = () => d.started && !readonly && d.problems.some((x) => !x.status);
+    const addTime = () => { const now = Date.now(); if (timing()) d.elapsed = (d.elapsed || 0) + now - last; last = now; };
+    const save = () => { addTime(); ctx.save(); };
+
     const board = createBoard(document.createElement('div'), { onMove: (m) => onMove(m) });
     const P = () => d.problems[d.cur];
     const say = (text, cls = '') => { msg = text; msgCls = cls; };
@@ -126,9 +142,10 @@ export default {
     const gain = (p) => { const pts = scoreOf({ ...p, status: 'ok' }); return pts === spec(p).pts ? `(+${pts}점)` : `(힌트·실수가 있어 +${pts}점)`; };
     const finishProblem = (status, text) => {
       const p = P();
+      addTime();
       p.status = status; p.points = scoreOf(p);
       say(text, status === 'ok' ? 'ok' : 'no');
-      ctx.save();
+      save();
     };
 
     async function onMove(m) {
@@ -158,7 +175,7 @@ export default {
             await new Promise((r) => setTimeout(r, 900));
             if (my !== token) return;
             p.moves.pop(); chess.undo(); marks = {};
-            ctx.save(); return;
+            save(); return;
           }
           marks = { [res.to]: 'good' };
           say('좋아요! 상대가 응수합니다…', 'ok'); draw();
@@ -168,7 +185,7 @@ export default {
           const rr = chess.move(uciObj(reply)); p.moves.push(reply);
           marks = {};
           say(`상대: ${rr.san} · 남은 수 ${left - 1}`);
-          ctx.save();
+          save();
         } else {
           const over = gameOverInfo(chess);
           if (over?.winner) { finishProblem('ok', `체크메이트! 성공 🎉 ${gain(p)}`); return; }
@@ -181,7 +198,7 @@ export default {
           const over2 = gameOverInfo(chess);
           if (over2) { finishProblem('fail', `${over2.reason}! 상대가 ${rr.san}(으)로 버텨서 실패 😢`); return; }
           say(`상대: ${rr.san} · 남은 수 ${t.limit - myMovesMade(p)}`);
-          ctx.save();
+          save();
         }
       } catch (err) { console.error(err); say('계산 오류: ' + err.message, 'no'); } finally { if (my === token) { busy = false; draw(); } }
     }
@@ -190,7 +207,7 @@ export default {
       const p = P();
       if (busy || p.status || p.noHint) return;
       const t = spec(p);
-      p.hint = true; ctx.save();
+      p.hint = true; save();
       const my = ++token; busy = true; say('힌트 계산 중…'); draw();
       try {
         let u;
@@ -226,13 +243,14 @@ export default {
         <h3>🧩 난이도</h3>
         <div class="quiz-levels">
           ${LEVELS.map((l, i) => `<button class="quiz-level ${d.level === i + 1 ? 'on' : ''}" data-level="${i + 1}"><b>${art(`cq-${i}`)} ${i + 1}단계 · ${l.name}</b><small>${esc(l.desc)} · 문제당 ${[...new Set(l.items.map((x) => x.pts))].join('~')}점</small></button>`).join('')}
-          <button class="quiz-level ${!d.level ? 'on' : ''}" data-level="0"><b>🛠️ 직접 고르기</b><small>문제 종류를 마음대로 섞기</small></button>
+          ${d.daily ? '' : `<button class="quiz-level ${!d.level ? 'on' : ''}" data-level="0"><b>🛠️ 직접 고르기</b><small>문제 종류를 마음대로 섞기</small></button>`}
         </div>
+        ${d.daily ? `<p class="note">📅 <b>${dailyTag(d.daily).slice(3)}</b>: 같은 날 같은 단계를 고르면 누구나 같은 ${DAILY_COUNT}문제가 나와요. 전적 → 오늘의 문제에서 친구와 점수·시간을 비교할 수 있어요.</p>` : ''}
         ${!d.level ? `<div class="chips">${Object.entries(TYPES).map(([k, t]) => `<button class="chip ${d.types.includes(k) ? 'on' : ''}" data-type="${k}">${t.label} <small>${t.pts}점</small></button>`).join('')}</div>` : ''}
         <p class="muted">메이트 퍼즐: 정해진 수 안에 체크메이트. 첫 수 정답은 하나뿐이고, 상대는 가장 오래 버티는 수로 막아요.<br>
         몰아 잡기: 킹만 남은 컴퓨터를 제한 수 안에 메이트. 스테일메이트나 기물을 빼앗기면 실패.<br>
         힌트를 쓰거나 틀린 수를 두면 그 문제 점수는 절반(내림)이에요. 9단계부터는 힌트가 없고, 10단계는 한 번 틀리면 실패예요.</p>
-        <p class="muted">${players.length > 1 ? `${players.map((p) => esc(p.name)).join(' → ')} 순서로 번갈아 풀어요. ` : ''}1인당 ${session.settings.count}문제, 모두 ${session.settings.count * players.length}문제.</p>
+        ${d.daily ? '' : `<p class="muted">${players.length > 1 ? `${players.map((p) => esc(p.name)).join(' → ')} 순서로 번갈아 풀어요. ` : ''}1인당 ${session.settings.count}문제, 모두 ${session.settings.count * players.length}문제.</p>`}
         <button class="btn primary block" data-act="start" ${d.level || d.types.length ? '' : 'disabled'}>퀴즈 시작</button>
       </section>`;
 
@@ -257,7 +275,7 @@ export default {
       const anyLeft = d.problems.findIndex((x) => !x.status);
       root.innerHTML = `
         <section class="card chess-card">
-          <div class="quiz-head"><b>${LEVELS[d.level - 1] ? `${art(`cq-${d.level - 1}`, 'art-sm')} ${d.level}단계 · ` : ''}문제 ${d.cur + 1} / ${d.problems.length} · ${t.label}</b>${players.length > 1 ? `<span class="badge">${esc(players[p.player].name)} 차례</span>` : ''}</div>
+          <div class="quiz-head"><b>${LEVELS[d.level - 1] ? `${art(`cq-${d.level - 1}`, 'art-sm')} ${d.level}단계 · ` : ''}문제 ${d.cur + 1} / ${d.problems.length} · ${t.label}${dailyTag(d.daily)}</b>${players.length > 1 ? `<span class="badge">${esc(players[p.player].name)} 차례</span>` : ''}</div>
           ${dotsHtml()}
           <div class="quiz-goal">${goal}</div>
           <div id="cb"></div>
@@ -277,18 +295,19 @@ export default {
       const ds = t.dataset;
       if (ds.level != null) { d.level = Number(ds.level); return draw(); }
       if (ds.type) { const i = d.types.indexOf(ds.type); if (i >= 0) d.types.splice(i, 1); else d.types.push(ds.type); return draw(); }
-      if (ds.go != null) { token++; busy = false; d.cur = Number(ds.go); load(); say(''); ctx.save(); return draw(); }
+      if (ds.go != null) { token++; busy = false; d.cur = Number(ds.go); load(); say(''); save(); return draw(); }
       if (ds.act === 'start') {
+        if (d.daily && !d.level) d.level = 1;
         const used = new Set();
-        const n = session.settings.count * players.length;
+        const n = d.daily ? DAILY_COUNT : session.settings.count * players.length;
         const lv = LEVELS[d.level - 1];
         const pool = lv ? lv.items.map((x) => ({ ...x, noHint: lv.noHint, oneShot: lv.oneShot })) : d.types;
-        d.problems = Array.from({ length: n }, (_, k) => makeProblem(pool[Math.floor(Math.random() * pool.length)], k % players.length, used));
-        d.started = true; d.cur = 0; load(); ctx.save(); return draw();
+        d.problems = withSeed(d.daily && `chessquiz-${d.daily}-${d.level}`, () => Array.from({ length: n }, (_, k) => makeProblem(pool[Math.floor(Math.random() * pool.length)], k % players.length, used)));
+        d.started = true; d.cur = 0; last = Date.now(); load(); save(); return draw();
       }
       if (ds.act === 'hint') return hint();
       if (ds.act === 'answer') return showAnswer();
-      if (ds.act === 'reset') { token++; busy = false; P().moves = []; load(); say('처음 위치로 돌렸어요'); ctx.save(); return draw(); }
+      if (ds.act === 'reset') { token++; busy = false; P().moves = []; load(); say('처음 위치로 돌렸어요'); save(); return draw(); }
       if (ds.act === 'giveup') { if (confirm('이 문제를 포기할까요?')) { token++; busy = false; finishProblem('fail', '포기했어요'); draw(); } return; }
       if (ds.act === 'finish') ctx.finish({ ask: false });
     };

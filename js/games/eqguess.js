@@ -4,6 +4,7 @@
 //  혼자면 컴퓨터가 낸 수식을 맞히고(적게 시도할수록 높은 점수), 둘이면 각자 수식을 숨기고 같은 라운드에 번갈아 추측
 // session.data = { len, cb, secrets:[str|null, str|null], guesses:[[str],[str]], winner, draw, solo:{ tries, solved, gaveUp } }
 import { curtainHtml } from './curtain.js?v=202612200235';
+import { withSeed, dailyField, dailyOf, dailyTag } from './daily.js?v=202612200235';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const SYMS = ['+', '-', '×', '÷', '^', '='];
@@ -135,13 +136,18 @@ export default {
   settingsFields: [
     { key: 'len', label: '수식 칸 수', default: 7, options: [6, 7, 8].map((v) => ({ value: v, label: `${v}칸${v === 7 ? ' (기본)' : v === 6 ? ' (쉬움)' : ' (어려움)'}` })) },
     { key: 'cb', label: '색 힌트', default: false, options: [{ value: false, label: '초록·노랑·빨강' }, { value: true, label: '색약 모드 (파랑·주황·회색)' }] },
+    dailyField(),
   ],
   roundLabel: '대결',
+  levelLabel: (lv) => `${lv}칸`,
+  dailyCol: ['시도', (d) => d.guesses?.[0]?.length ?? 0],
+  dailySolved: (d) => !!d.solo?.solved,
 
   initData(players, settings) {
     const len = Number(settings?.len ?? 7);
     const solo = players.length === 1;
-    return { len, cb: !!settings?.cb, secrets: solo ? [null, makeSecret(len)] : [null, null], guesses: [[], []], winner: null, draw: false, solo: solo ? { solved: false, gaveUp: false } : null };
+    const daily = dailyOf(players, settings);
+    return { daily, level: len, len, cb: !!settings?.cb, secrets: solo ? [null, withSeed(daily && `eqguess-${daily}-${len}`, () => makeSecret(len))] : [null, null], guesses: [[], []], winner: null, draw: false, solo: solo ? { solved: false, gaveUp: false } : null, elapsed: 0 };
   },
   computeTotals(session) {
     const d = session.data;
@@ -159,6 +165,9 @@ export default {
     let input = '';
     let open = solo;
     let msg = ''; let ok = false;
+    // 혼자 할 때 걸린 시간 (오늘의 문제 비교용): 입력할 때마다 지난 시간을 더함
+    let last = Date.now();
+    const addTime = () => { const now = Date.now(); if (solo && !over()) d.elapsed = (d.elapsed || 0) + now - last; last = now; };
     const over = () => session.status === 'finished' || (solo ? d.solo.solved || d.solo.gaveUp : d.winner != null || d.draw);
     // 둘이 할 때 단계: 수식 숨기기 → 추측
     const setupSeat = () => (solo ? null : d.secrets[0] == null ? 0 : d.secrets[1] == null ? 1 : null);
@@ -201,7 +210,7 @@ export default {
       }
       const setup = setupSeat() != null;
       return `<div class="eg-input">
-        <p class="center">${setup ? `<b>${esc(players[s].name)}</b>님, 상대가 맞힐 <b>${L}칸</b> 수식을 만드세요. 반드시 성립해야 해요.` : solo ? `컴퓨터가 숨긴 <b>${L}칸</b> 수식을 맞혀 보세요.` : `<b>${esc(players[s].name)}</b>님, ${esc(players[1 - s].name)}님의 수식을 추측하세요.`}</p>
+        <p class="center">${setup ? `<b>${esc(players[s].name)}</b>님, 상대가 맞힐 <b>${L}칸</b> 수식을 만드세요. 반드시 성립해야 해요.` : solo ? `${d.daily ? `<b>${dailyTag(d.daily).slice(3)}</b> · ` : ''}컴퓨터가 숨긴 <b>${L}칸</b> 수식을 맞혀 보세요.` : `<b>${esc(players[s].name)}</b>님, ${esc(players[1 - s].name)}님의 수식을 추측하세요.`}</p>
         ${!setup && !solo ? boardOf(s) : ''}
         ${emptyRow(input)}
         ${padHtml(s)}
@@ -246,6 +255,7 @@ export default {
         d.secrets[s] = input; input = ''; open = false; msg = '수식을 숨겼어요. 기기를 넘겨 주세요.'; ok = true;
         ctx.save(); return draw();
       }
+      addTime();
       d.guesses[s].push(input); input = '';
       if (solo) {
         if (d.guesses[0][d.guesses[0].length - 1] === d.secrets[1]) { d.solo.solved = true; msg = ''; }
@@ -269,7 +279,7 @@ export default {
       if (act === 'finish') return ctx.finish({ ask: false });
       if (over()) return;
       if (act === 'open') { open = true; msg = ''; return draw(); }
-      if (act === 'giveup') { if (!confirm('포기하고 정답을 볼까요? 0점이에요.')) return; d.solo.gaveUp = true; ctx.save(); draw(); return ctx.finish({ ask: false }); }
+      if (act === 'giveup') { if (!confirm('포기하고 정답을 볼까요? 0점이에요.')) return; addTime(); d.solo.gaveUp = true; ctx.save(); draw(); return ctx.finish({ ask: false }); }
       if (b.dataset.k != null) { if (input.length < L) input += b.dataset.k; msg = ''; return draw(); }
       if (act === 'del') { input = input.slice(0, -1); return draw(); }
       if (act === 'enter') return enter();
