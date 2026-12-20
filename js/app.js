@@ -1,12 +1,12 @@
-import { store, deviceId } from './store.js?v=202612200234';
-import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames, rememberGame, SHOWS, showsOf, showLines } from './games/index.js?v=202612200234';
-import { ranks, computeStats, headToHead, eloRatings, rankedSessions, seats } from './stats.js?v=202612200234';
-import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612200234';
-import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612200234';
-import { viewTools } from './tools.js?v=202612200234';
-import { art, hasArt } from './art.js?v=202612200234';
-import { isCpu, levelOf } from './games/cpu.js?v=202612200234';
-import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612200234';
+import { store, deviceId } from './store.js?v=202612200235';
+import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames, rememberGame, SHOWS, showsOf, showLines } from './games/index.js?v=202612200235';
+import { ranks, computeStats, headToHead, eloRatings, rankedSessions, seats } from './stats.js?v=202612200235';
+import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612200235';
+import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612200235';
+import { viewTools } from './tools.js?v=202612200235';
+import { art, hasArt } from './art.js?v=202612200235';
+import { isCpu, levelOf } from './games/cpu.js?v=202612200235';
+import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612200235';
 
 const $app = document.getElementById('app');
 const $user = document.getElementById('user');
@@ -694,11 +694,11 @@ async function viewStats() {
     const ach = computeAchievements(sessions, { activeIds });
     const people = [...ach.values()].sort((x, y) => y.earned.size - x.earned.size);
     const visible = ACHIEVEMENTS.filter((x) => !gameId || x.game === gameId);
-    tip = '<p>끝난 게임 기록으로 자동으로 매겨져요. 게임을 끝낼 때 새로 얻은 업적이 있으면 알려 드려요.</p>';
+    tip = '<p>끝난 게임 기록으로 자동으로 매겨져요. 게임을 끝낼 때 새로 얻은 업적이 있으면 알려 드려요. 업적 아래 날짜는 그 업적을 얻은 날이에요.</p>';
     body = `${people.length ? people.map((p) => {
       const got = visible.filter((x) => p.earned.has(x.id));
       return `<div class="badge-person"><div class="bp-head"><b>${esc(p.name)}</b><span class="muted">${got.length}/${visible.length}</span></div>
-        <div class="badge-row">${got.map((x) => `<span class="medal-chip got" title="${esc(x.desc)} · ${fmtDay(p.earned.get(x.id))}">${medalHtml(x, 'art-sm')}${esc(x.name)}</span>`).join('') || '<span class="muted">아직 없어요</span>'}</div></div>`;
+        <div class="badge-row">${got.map((x) => `<span class="medal-chip got" title="${esc(x.desc)} · ${fmtDay(p.earned.get(x.id))}">${medalHtml(x, 'art-sm')}<span class="mc-txt">${esc(x.name)}<small>${fmtDay(p.earned.get(x.id))}</small></span></span>`).join('') || '<span class="muted">아직 없어요</span>'}</div></div>`;
     }).join('') : '<p class="muted">완료된 게임이 생기면 여기 쌓여요.</p>'}
     <h3 class="sub-h">업적 목록</h3>
     <ul class="badge-list">${visible.map((x) => `<li>${medalHtml(x, 'art-md')}<div><b>${esc(x.name)}</b>${x.game ? ` <span class="tag">${esc(getGame(x.game)?.name)}</span>` : ''}<small class="muted">${esc(x.desc)}</small></div></li>`).join('')}</ul>`;
