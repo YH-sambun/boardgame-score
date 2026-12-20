@@ -3,7 +3,7 @@
 //  단어 사전과 뜻 벡터는 data/words/ 에 미리 만들어 둠 (tools/wordtemp/ 참고. Gemini 임베딩을 256차원 int8 로 줄인 것)
 //  유사도: 코사인 값을 정답마다 다시 맞춤 — 가장 가까운 단어 = 70°, 사전 전체의 중간 = 0°. 순위는 사전 전체에서 정답과 가까운 순서
 // session.data = { daily, level:0, target, guesses:[단어], hints, hintWords:[단어], elapsed, solved, gaveUp }
-import { rng, dailyField, dailyOf, dailyTag } from './daily.js?v=202612200222';
+import { rng, dailyField, dailyOf, dailyTag } from './daily.js?v=202612200235';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtTime = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };

@@ -4,11 +4,11 @@
 // 여러 명이면 문제를 번갈아 풀고, 푼 문제 점수 합계로 순위를 매깁니다. 힌트를 쓰거나 틀리면 점수 절반(내림).
 // session.data = { level(1~10, 0이면 직접 고르기), types:[종류], started, cur,
 //   problems:[{ type, grade, pts, limit, noHint, oneShot, fen, color, first, player, moves:[uci], status:null|'ok'|'fail', hint, mistakes, points }] }
-import { art, artSvg } from '../art.js?v=202612200222';
-import { Chess, createBoard, engine, mirrorFen, mirrorUci, uciObj, gameOverInfo } from './chess-board.js?v=202612200222';
-import { randomEndgame, Q, R, B } from './chess-engine.js?v=202612200222';
-import { MATE_PUZZLES } from './chess-puzzles.js?v=202612200222';
-import { withSeed, dailyField, dailyOf, dailyTag } from './daily.js?v=202612200222';
+import { art, artSvg } from '../art.js?v=202612200235';
+import { Chess, createBoard, engine, mirrorFen, mirrorUci, uciObj, gameOverInfo } from './chess-board.js?v=202612200235';
+import { randomEndgame, Q, R, B } from './chess-engine.js?v=202612200235';
+import { MATE_PUZZLES } from './chess-puzzles.js?v=202612200235';
+import { withSeed, dailyField, dailyOf, dailyTag } from './daily.js?v=202612200235';
 
 // 오늘의 문제: 단계마다 같은 날이면 누구에게나 같은 5문제
 const DAILY_COUNT = 5;

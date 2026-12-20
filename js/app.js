@@ -1,12 +1,12 @@
-import { store, deviceId } from './store.js?v=202612200222';
-import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames, rememberGame, SHOWS, showsOf, showLines } from './games/index.js?v=202612200222';
-import { ranks, computeStats, headToHead, eloRatings, rankedSessions, seats } from './stats.js?v=202612200222';
-import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612200222';
-import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612200222';
-import { viewTools } from './tools.js?v=202612200222';
-import { art, hasArt } from './art.js?v=202612200222';
-import { isCpu, levelOf } from './games/cpu.js?v=202612200222';
-import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612200222';
+import { store, deviceId } from './store.js?v=202612200235';
+import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames, rememberGame, SHOWS, showsOf, showLines } from './games/index.js?v=202612200235';
+import { ranks, computeStats, headToHead, eloRatings, rankedSessions, seats } from './stats.js?v=202612200235';
+import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612200235';
+import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612200235';
+import { viewTools } from './tools.js?v=202612200235';
+import { art, hasArt } from './art.js?v=202612200235';
+import { isCpu, levelOf } from './games/cpu.js?v=202612200235';
+import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612200235';
 
 const $app = document.getElementById('app');
 const $user = document.getElementById('user');
@@ -694,11 +694,11 @@ async function viewStats() {
     const ach = computeAchievements(sessions, { activeIds });
     const people = [...ach.values()].sort((x, y) => y.earned.size - x.earned.size);
     const visible = ACHIEVEMENTS.filter((x) => !gameId || x.game === gameId);
-    tip = '<p>끝난 게임 기록으로 자동으로 매겨져요. 게임을 끝낼 때 새로 얻은 업적이 있으면 알려 드려요.</p>';
+    tip = '<p>끝난 게임 기록으로 자동으로 매겨져요. 게임을 끝낼 때 새로 얻은 업적이 있으면 알려 드려요. 업적 아래 날짜는 그 업적을 얻은 날이에요.</p>';
     body = `${people.length ? people.map((p) => {
       const got = visible.filter((x) => p.earned.has(x.id));
       return `<div class="badge-person"><div class="bp-head"><b>${esc(p.name)}</b><span class="muted">${got.length}/${visible.length}</span></div>
-        <div class="badge-row">${got.map((x) => `<span class="medal-chip got" title="${esc(x.desc)} · ${fmtDay(p.earned.get(x.id))}">${medalHtml(x, 'art-sm')}${esc(x.name)}</span>`).join('') || '<span class="muted">아직 없어요</span>'}</div></div>`;
+        <div class="badge-row">${got.map((x) => `<span class="medal-chip got" title="${esc(x.desc)} · ${fmtDay(p.earned.get(x.id))}">${medalHtml(x, 'art-sm')}<span class="mc-txt">${esc(x.name)}<small>${fmtDay(p.earned.get(x.id))}</small></span></span>`).join('') || '<span class="muted">아직 없어요</span>'}</div></div>`;
     }).join('') : '<p class="muted">완료된 게임이 생기면 여기 쌓여요.</p>'}
     <h3 class="sub-h">업적 목록</h3>
     <ul class="badge-list">${visible.map((x) => `<li>${medalHtml(x, 'art-md')}<div><b>${esc(x.name)}</b>${x.game ? ` <span class="tag">${esc(getGame(x.game)?.name)}</span>` : ''}<small class="muted">${esc(x.desc)}</small></div></li>`).join('')}</ul>`;
@@ -941,6 +941,59 @@ async function viewDailyBoard(sessions) {
 }
 
 // ───────── 친구 ─────────
+// 친구 코드 QR: 초대 링크(#/friends?add=코드)를 담음 → 폰 기본 카메라로 찍어도 바로 친구 추가 화면이 열림
+//  QR 만드는 코드(56KB)는 친구 화면을 열 때만 받음. 버전 번호는 이 파일(app.js?v=…)과 같게
+async function drawQr(el, text) {
+  if (!el) return;
+  try {
+    const { default: qrcode } = await import(new URL('./vendor/qrcode.js' + new URL(import.meta.url).search, import.meta.url).href);
+    const qr = qrcode(0, 'M'); qr.addData(text); qr.make();
+    const n = qr.getModuleCount(); const q = 3; // 가장자리 여백(quiet zone)
+    let d = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c + q} ${r + q}h1v1h-1z`;
+    el.innerHTML = `<svg viewBox="0 0 ${n + q * 2} ${n + q * 2}" shape-rendering="crispEdges" aria-hidden="true"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+  } catch (e) { console.error('qr', e); el.remove(); }
+}
+// 앱 안에서 QR 찍기: 브라우저가 QR 읽기(BarcodeDetector)를 지원할 때만 (안드로이드 크롬 등). 아이폰은 기본 카메라로 찍으면 됨
+const canScanQr = () => 'BarcodeDetector' in window && !!navigator.mediaDevices?.getUserMedia;
+const codeFromQr = (raw) => {
+  const s = String(raw || '').trim();
+  const m = s.match(/[?&]add=([A-Za-z0-9]{6})/) || s.match(/^([A-Za-z0-9]{6})$/);
+  return m ? m[1].toUpperCase() : null;
+};
+function scanFriendQr() {
+  return new Promise((done) => {
+    const box = document.createElement('div');
+    box.className = 'modal-back';
+    box.innerHTML = `<div class="modal qr-scan" role="dialog" aria-modal="true"><h2>친구 QR 찍기</h2>
+      <video playsinline muted></video><p class="meta">친구 화면의 QR을 네모 안에 맞춰 주세요</p>
+      <div class="modal-actions one"><button type="button" class="btn" data-close>취소</button></div></div>`;
+    document.body.appendChild(box);
+    const video = box.querySelector('video');
+    let stream = null; let alive = true;
+    const finish = (v) => {
+      if (!alive) return; alive = false;
+      stream?.getTracks().forEach((t) => t.stop());
+      box.remove(); removeEventListener('hashchange', cancel); done(v);
+    };
+    const cancel = () => finish(null);
+    box.onclick = (e) => { if (e.target === box || e.target.closest('[data-close]')) cancel(); };
+    addEventListener('hashchange', cancel);
+    (async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        if (!alive) { stream.getTracks().forEach((t) => t.stop()); return; }
+        video.srcObject = stream; await video.play();
+        const det = new window.BarcodeDetector({ formats: ['qr_code'] });
+        while (alive) {
+          const hits = await det.detect(video).catch(() => []);
+          for (const h of hits) { const c = codeFromQr(h.rawValue); if (c) return finish(c); }
+          await new Promise((r) => setTimeout(r, 250));
+        }
+      } catch (e) { console.error('scan', e); toast('카메라를 열 수 없어요. 폰 기본 카메라로 QR을 찍어 보세요'); cancel(); }
+    })();
+  });
+}
 async function viewFriends() {
   if (!canFriends()) {
     $app.innerHTML = `<section class="card"><h2>친구</h2><p>친구 기능은 Google로 로그인해야 쓸 수 있어요.</p>${store.guest ? '<button class="btn primary" id="flogin">Google로 로그인</button>' : ''}</section>`;
@@ -969,13 +1022,16 @@ async function viewFriends() {
   $app.innerHTML = `<section class="card">
     <h2>친구 ${tipBtn()}</h2>
     ${tipBody('<p>친구를 맺으면 서로의 <b>오늘의 문제</b>(체스 퀴즈·스도쿠 등) 결과를 볼 수 있고, 전적에서 <b>친구만</b>을 고르면 나와 친구끼리만 순위·상대 전적·레이팅을 계산해요.</p><p>친구가 볼 수 있는 건 오늘의 문제 결과(이름·점수·시간)뿐이에요. 다른 게임 기록은 지금처럼 참가자에 이메일을 연결해 공유한 것만 보여요.</p><p>순위표에서 친구를 알아보려면 그 사람의 참가자에 계정 이메일이 연결돼 있어야 해요. 아래에서 바로 연결할 수 있어요.</p>')}
-    <div class="friend-code"><span class="muted">내 친구 코드</span><b>${esc(code)}</b></div>
+    <div class="friend-top">
+      <div class="friend-qr" id="fqr" role="img" aria-label="내 친구 코드 QR"></div>
+      <div class="friend-code"><span class="muted">내 친구 코드</span><b>${esc(code)}</b><small class="muted">친구가 폰 카메라로 QR을 찍으면 바로 친구 추가 화면이 열려요.</small></div>
+    </div>
     <div class="btn-row">
       <button class="btn primary" data-act="share">초대 링크 보내기</button>
       <button class="btn" data-act="copy">코드 복사</button>
       ${menuHtml([{ act: 'renew', label: '새 코드 받기' }], { cls: 'right' })}
     </div>
-    <form class="inline" id="addf"><input name="c" placeholder="친구 코드 6자리" maxlength="6" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase"><button class="btn">친구 추가</button></form>
+    <form class="inline" id="addf"><input name="c" placeholder="친구 코드 6자리" maxlength="6" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase"><button class="btn">친구 추가</button>${canScanQr() ? '<button type="button" class="btn" data-act="scan">QR 찍기</button>' : ''}</form>
   </section>
   <section class="card">
     <h2>내 친구 <small class="muted">${friends.length}명</small></h2>
@@ -986,13 +1042,17 @@ async function viewFriends() {
       </div>`).join('') : '<p class="muted">아직 친구가 없어요. 초대 링크를 보내거나 친구 코드를 입력해 보세요.</p>'}
     ${myEmail ? `<div class="player-row me-row"><div class="pinfo"><b>나</b> <span class="muted">(${esc(store.user.displayName || '')})</span><div class="muted email">${esc(myEmail)}</div></div>${linkSel(myEmail, '나')}</div>` : ''}
   </section>`;
+  drawQr(document.getElementById('fqr'), linkUrl);
+  const addByCode = async (c) => {
+    const r = await store.addFriend(c).catch((err) => ({ error: err.message }));
+    toast(r.ok ? `${r.friend.name || '친구'}님과 친구가 됐어요` : r.error);
+    if (r.ok) viewFriends();
+  };
   $app.onsubmit = async (e) => {
     e.preventDefault();
     const c = e.target.c.value.trim().toUpperCase();
     if (c.length !== 6) { toast('친구 코드는 6자리예요'); return; }
-    const r = await store.addFriend(c).catch((err) => ({ error: err.message }));
-    toast(r.ok ? `${r.friend.name || '친구'}님과 친구가 됐어요` : r.error);
-    if (r.ok) viewFriends();
+    addByCode(c);
   };
   $app.onchange = async (e) => {
     const sel = e.target.closest('select[data-link]');
@@ -1009,6 +1069,12 @@ async function viewFriends() {
     if (!b) return;
     const act = b.dataset.act;
     if (act === 'copy') { await navigator.clipboard?.writeText(code).catch(() => {}); toast('코드를 복사했어요'); }
+    else if (act === 'scan') {
+      const c = await scanFriendQr();
+      if (!c) return;
+      if (c === code) { toast('내 코드예요'); return; }
+      if (confirm(`친구 코드 ${c} 로 친구를 맺을까요?`)) addByCode(c);
+    }
     else if (act === 'share') {
       const text = `보드게임 앱에서 친구 해요! 링크를 누르거나 친구 코드 ${code} 를 입력해 주세요.`;
       if (navigator.share) { navigator.share({ title: '보드게임 친구 초대', text, url: linkUrl }).catch(() => {}); }

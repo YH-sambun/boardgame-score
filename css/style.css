@@ -1800,6 +1800,25 @@ html.work .sand-pic{display:none}
 .sk-sum{font-size:13px}
 @media (min-width:600px){.prow.sk-row{display:block}.prow.sk-row .pname{flex-direction:row;font-size:16px}}
 
+/* 친구 코드 QR */
+.friend-top{display:flex;align-items:center;gap:16px;margin:8px 0 12px;flex-wrap:wrap}
+.friend-top .friend-code{flex-direction:column;align-items:flex-start;gap:4px;margin:0;flex:1;min-width:180px}
+.friend-top .friend-code small{line-height:1.5}
+.friend-qr{width:150px;height:150px;flex:none;border-radius:10px;overflow:hidden;background:#fff}
+.friend-qr svg{display:block;width:100%;height:100%}
+.qr-scan video{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#000;margin:8px 0}
+#addf{flex-wrap:wrap}
+#addf input{min-width:0;flex:1 1 140px}
+
+/* 폰: 전적 탭·표 글씨가 잘리지 않게 */
+@media (max-width:520px){
+  .seg a{flex:1 1 auto;font-size:12.5px;padding:8px 3px;white-space:nowrap;letter-spacing:-.3px}
+  table.stats th,table.stats td{padding:6px 3px;font-size:13px}
+  table.stats th{white-space:normal;word-break:keep-all;line-height:1.25;font-size:11.5px}
+}
+/* 업적 얻은 날짜 */
+.medal-chip .mc-txt{display:inline-flex;flex-direction:column;line-height:1.2}
+.medal-chip .mc-txt small{font-size:11px;color:var(--muted);font-weight:400}
 /* 단어 온도 */
 .wt-form{display:flex;gap:8px;margin:8px 0}
 .wt-form input{flex:1;min-width:0;font-size:18px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
