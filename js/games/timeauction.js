@@ -5,7 +5,7 @@
 //  공개되는 건 낙찰자와 낙찰 시간, 입찰한 사람 수뿐. 토큰이 가장 많은 사람이 승리, 같으면 남은 시간이 많은 사람
 //  1명만 고르면 컴퓨터 3명과 함
 // session.data = { quick, rounds, round, left:[ms], tokens:[], bids:[ms | -1 불참 | null 아직], seat, log:[{ round, winner, bid, n }], done }
-import { isCpu, cpuPlayers } from './cpu.js?v=202612200129';
+import { isCpu, cpuPlayers } from './cpu.js?v=202612200149';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = (ms) => { const t = Math.max(0, Math.round(ms / 100)); const s = Math.floor(t / 10); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}.${t % 10}`; };

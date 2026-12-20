@@ -2,6 +2,7 @@
 //  칸의 숫자(0~3) = 그 칸 네 변 중 선이 그어진 변의 수. 모든 점에 닿는 선은 0개 또는 2개(갈라짐·교차 없음)
 //  문제는 무작위 덩어리(구멍·대각선 접촉 없음)의 테두리를 답으로 삼아 만들고, 숫자 일부만 보여 줌. 숫자 조건 + 고리 하나면 정답으로 인정
 // session.data = { size, clues:'숫자 또는 .', h:'가로 변 상태', v:'세로 변 상태' (0 없음, 1 선, 2 ×), elapsed, solved, gaveUp, sol:{ h, v } }
+import { withSeed, dailyField, dailyOf, dailyTag } from './daily.js?v=202612200149';
 const fmtTime = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
 // 가로 변 (y: 0..N, x: 0..N-1) → y*N+x / 세로 변 (y: 0..N-1, x: 0..N) → y*(N+1)+x
@@ -113,13 +114,17 @@ export default {
   maxPlayers: 1,
   settingsFields: [
     { key: 'size', label: '판 크기', default: 5, options: [{ value: 5, label: '5×5 (쉬움)' }, { value: 7, label: '7×7 (보통)' }, { value: 10, label: '10×10 (어려움)' }] },
+    dailyField(),
   ],
   roundLabel: '문제',
+  levelLabel: (lv) => `${lv}×${lv}`,
+  dailyCol: ['힌트', (d) => d.hints || 0],
 
   initData(players, settings) {
     const N = Number(settings?.size ?? 5);
-    const p = makePuzzle(N);
-    return { size: N, clues: p.clues, sol: p.sol, h: '0'.repeat((N + 1) * N), v: '0'.repeat(N * (N + 1)), elapsed: 0, solved: false, gaveUp: false, hints: 0 };
+    const daily = dailyOf(players, settings);
+    const p = withSeed(daily && `fence-${daily}-${N}`, () => makePuzzle(N));
+    return { daily, level: N, size: N, clues: p.clues, sol: p.sol, h: '0'.repeat((N + 1) * N), v: '0'.repeat(N * (N + 1)), elapsed: 0, solved: false, gaveUp: false, hints: 0 };
   },
   computeTotals(session) {
     const d = session.data;
@@ -172,7 +177,7 @@ export default {
 
     const draw = () => {
       root.innerHTML = `<section class="card fc-card">
-        <div class="quiz-head"><b>울타리 치기 ${N}×${N}</b><span class="muted">힌트 ${d.hints || 0} · <span id="fc-time">${fmtTime(d.elapsed)}</span></span></div>
+        <div class="quiz-head"><b>울타리 치기 ${N}×${N}${dailyTag(d.daily)}</b><span class="muted">힌트 ${d.hints || 0} · <span id="fc-time">${fmtTime(d.elapsed)}</span></span></div>
         ${d.solved ? `<div class="chess-status done ok">완성! ${fmtTime(d.elapsed)}</div>` : d.gaveUp ? '<div class="chess-status">포기했어요. 답 하나를 보여 드려요.</div>' : ''}
         <div class="fc-wrap">${svg()}</div>
         <p class="quiz-msg ${ok ? 'ok' : 'no'}">${msg}</p>
