@@ -1764,3 +1764,26 @@ html.work .sand-pic{display:none}
 .prune-person b{flex:1}
 .prune-all{display:flex;align-items:center;gap:8px;margin:6px 2px}
 .btn.danger[disabled]{opacity:.45}
+/* 스컬킹: 숫자 바로 누르기 · 보너스 항목 */
+.sk-row .pname{align-items:baseline}
+.sk-row .ptotal{display:flex;gap:8px;align-items:baseline}
+.sk-row .rscore{font-size:16px;padding:0}
+.sk-lead{font-style:normal;font-size:11px;font-weight:800;color:#fff;background:#8a5a2b;border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:2px}
+.sk-lab{font-size:12px;font-weight:700;margin:2px 0 4px}
+.sk-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:5px}
+.sk-keys .key{height:40px;font-size:17px;padding:0}
+.sk-status{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:6px;padding:7px 10px;border:1px dashed var(--line);border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:left}
+.sk-status.ok{border-style:solid;border-color:#3d7a4a;color:#2f6b3d;background:rgba(61,122,74,.08)}
+.sk-status.miss{border-style:solid;border-color:var(--neg);color:var(--neg);background:rgba(192,57,43,.06)}
+.sk-bx{display:grid;grid-template-columns:1fr;gap:5px;margin-top:6px}
+@media (min-width:600px){.sk-bx{grid-template-columns:1fr 1fr}}
+.sk-ct{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.55);font-size:13px;line-height:1.25}
+.sk-ct.on{border-color:var(--accent);background:rgba(255,236,200,.75)}
+.sk-step{display:flex;align-items:center;gap:4px}.sk-step span{min-width:16px;text-align:center;font-weight:800}
+.sk-step .mini{width:30px;height:30px}
+.sk-abil{grid-column:1/-1;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.55)}
+.sk-abil small{display:block;margin:1px 0 4px}
+.sk-seg{display:flex;gap:5px;flex-wrap:wrap}.sk-seg .chip{min-height:32px}
+.sk-old{grid-column:1/-1;margin:0;font-size:12px}
+.sk-sum{font-size:13px}
+@media (min-width:600px){.prow.sk-row{display:block}.prow.sk-row .pname{flex-direction:row;font-size:16px}}
