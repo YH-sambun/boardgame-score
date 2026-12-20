@@ -1833,3 +1833,7 @@ html.work .sand-pic{display:none}
 .wt-deg.cold{color:#3a6fb0}
 .wt-bar{display:inline-block;width:64px;height:8px;border-radius:4px;background:var(--line);vertical-align:middle;margin-right:6px;overflow:hidden}
 .wt-bar i{display:block;height:100%;background:linear-gradient(90deg,#f2c200,#c62f28)}
+/* 전적 기준(누가 한 판만) */
+.toolbar:has(.who-pick){flex-wrap:wrap}
+.who-pick{order:5;flex-basis:100%}
+.who-pick select{max-width:100%}

@@ -1,12 +1,12 @@
-import { store, deviceId } from './store.js?v=202612200235';
-import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames, rememberGame, SHOWS, showsOf, showLines } from './games/index.js?v=202612200235';
-import { ranks, computeStats, headToHead, eloRatings, rankedSessions, seats } from './stats.js?v=202612200235';
-import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612200235';
-import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612200235';
-import { viewTools } from './tools.js?v=202612200235';
-import { art, hasArt } from './art.js?v=202612200235';
-import { isCpu, levelOf } from './games/cpu.js?v=202612200235';
-import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612200235';
+import { store, deviceId } from './store.js?v=202612201231';
+import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames, rememberGame, SHOWS, showsOf, showLines } from './games/index.js?v=202612201231';
+import { ranks, computeStats, headToHead, eloRatings, rankedSessions, seats } from './stats.js?v=202612201231';
+import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612201231';
+import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612201231';
+import { viewTools } from './tools.js?v=202612201231';
+import { art, hasArt } from './art.js?v=202612201231';
+import { isCpu, levelOf } from './games/cpu.js?v=202612201231';
+import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612201231';
 
 const $app = document.getElementById('app');
 const $user = document.getElementById('user');
@@ -630,12 +630,26 @@ async function friendScope(players) {
   return { keys: resolve, friends, meLinked: linked.has(myEmail), unlinked: friends.filter((f) => !f.email || !linked.has(lc(f.email))) };
 }
 
+// 전적 '기준'으로 고를 수 있는 사람: 이 게임(또는 모든 게임) 완료 판에 참가한 사람. 내 계정 이메일이 연결된 참가자는 '나'
+const WHO_KEY = 'bgscore:statsWho';
+function whoChoices(sessions, gameId, activeIds) {
+  const myKey = store.user?.email ? 'e:' + store.user.email.toLowerCase() : null;
+  const m = new Map();
+  for (const s of rankedSessions(sessions, { gameId: gameId || null })) {
+    for (const x of seats(s, activeIds)) {
+      const o = m.get(x.key) || { key: x.key, name: x.name, n: 0, me: x.key === myKey };
+      o.name = x.name; o.n++; m.set(x.key, o);
+    }
+  }
+  return [...m.values()].sort((a, b) => b.me - a.me || b.n - a.n);
+}
+
 async function viewStats() {
   const q = query();
   const tab = statTabs().some(([k]) => k === q.get('tab')) ? q.get('tab') : 'table';
   // 전적 계산은 목록 정보(이름·무승부 규칙)만 쓰므로 게임 모듈을 받지 않음
   if (tab === 'daily') return viewDailyBoard(await store.listSessions());
-  const [sessions, players, meta] = await Promise.all([store.listSessions(), store.listPlayers(), store.getMeta()]);
+  const [allSessions, players, meta] = await Promise.all([store.listSessions(), store.listPlayers(), store.getMeta()]);
   const allowAll = tab === 'h2h' || tab === 'badges';
   let gameId = q.get('game') || (allowAll ? '' : GAMES[0].id);
   if (!allowAll && !gameId) gameId = GAMES[0].id;
@@ -648,6 +662,12 @@ async function viewStats() {
   const fsc = scoped ? await friendScope(players) : null;
   const only = fsc ? fsc.keys : null;
   const scopeQ = scoped ? '&scope=friends' : '';
+  // 기준: 이 사람이 참가한 판만 집계 (예: 아이패드에 내 계정으로 남의 게임을 기록해 둔 경우 '나'를 고르면 내가 한 판만)
+  //  이 기기에 기억해 둠. 업적 탭은 사람별로 따로 보여 주므로 적용하지 않음
+  const whoAll = tab === 'badges' ? [] : whoChoices(allSessions, gameId, activeIds);
+  const whoSaved = localStorage.getItem(WHO_KEY) || '';
+  const who = whoAll.some((x) => x.key === whoSaved) ? whoSaved : '';
+  const sessions = who ? allSessions.filter((s) => s.status === 'finished' && Array.isArray(s.totals) && seats(s, activeIds).some((x) => x.key === who)) : allSessions;
   const link = (o) => { const p = new URLSearchParams({ tab, ...(gameId ? { game: gameId } : {}), ...(scoped ? { scope: 'friends' } : {}), ...o }); [...p.entries()].forEach(([k, v]) => { if (!v) p.delete(k); }); return '#/stats?' + p; };
 
   let body = '';
@@ -664,7 +684,7 @@ async function viewStats() {
       <tbody>${stats.map((st, i) => `<tr><td>${i + 1}</td><td><button type="button" class="name-btn" data-person="${esc(st.key)}" title="이 사람의 전적 보기·지우기"><b>${esc(st.name)}</b></button></td><td>${st.played}</td><td>${st.wins}</td><td>${Math.round(st.winRate * 100)}%</td><td>${Math.round(st.avg)}</td><td>${st.best}</td><td>${st.avgRank.toFixed(1)}</td></tr>`).join('')}</tbody>
     </table></div>`) : '<p class="muted">완료된 게임이 생기면 여기 쌓여요.</p>'}
 `;
-    tip = '<p>게임별로 끝난 판을 모아 순위를 매겨요. ⋯ 메뉴에서 전적을 초기화할 수 있어요.</p><p>이름을 누르면(또는 ⋯ → 전적 골라 지우기) 그 사람이 참가한 판이 나와요. 잘못 넣은 판을 골라 지우면 그 사람만 그 판에서 빠지고, 남은 사람끼리 등수를 다시 매겨요. 게임 기록은 그대로 남고, 같은 화면에서 언제든 되살릴 수 있어요.</p><p>지운 표시는 게임 기록에 함께 저장돼서, 그 게임을 공유받은 사람의 기기에서도 똑같이 빠져요. 다른 기기에서 아직 서버에 올라가지 않은 기록(오프라인·게스트 모드)은 이 기기에서 보이지 않으니, 그 기기에서 직접 지우거나 먼저 올라가게 해 주세요.</p><p>초기화해도 게임 기록은 \'기록\' 탭에 남아 있고, 초기화 이후 게임부터 다시 집계해요. 기록 탭에서 게임을 삭제하면 전적에서도 빠져요.</p>';
+    tip = '<p>게임별로 끝난 판을 모아 순위를 매겨요. ⋯ 메뉴에서 전적을 초기화할 수 있어요.</p><p><b>기준</b>에서 사람을 고르면 그 사람이 참가한 판만 모아서 계산해요. 예를 들어 내 계정으로 다른 사람들 게임을 기록해 둔 기기에서는 \'나 참가 판\'을 고르면 내가 한 판만 보여요. 고른 기준은 이 기기에 기억돼요.</p><p>이름을 누르면(또는 ⋯ → 전적 골라 지우기) 그 사람이 참가한 판이 나와요. 잘못 넣은 판을 골라 지우면 그 사람만 그 판에서 빠지고, 남은 사람끼리 등수를 다시 매겨요. 게임 기록은 그대로 남고, 같은 화면에서 언제든 되살릴 수 있어요.</p><p>지운 표시는 게임 기록에 함께 저장돼서, 그 게임을 공유받은 사람의 기기에서도 똑같이 빠져요. 다른 기기에서 아직 서버에 올라가지 않은 기록(오프라인·게스트 모드)은 이 기기에서 보이지 않으니, 그 기기에서 직접 지우거나 먼저 올라가게 해 주세요.</p><p>초기화해도 게임 기록은 \'기록\' 탭에 남아 있고, 초기화 이후 게임부터 다시 집계해요. 기록 탭에서 게임을 삭제하면 전적에서도 빠져요.</p>';
   } else if (tab === 'h2h') {
     const { people, cell } = headToHead(sessions, { gameId: gameId || null, sinceMap: resetMap, activeIds, only });
     const a = q.get('a'); const b = q.get('b');
@@ -711,11 +731,18 @@ async function viewStats() {
     <div class="toolbar">
       ${navSelect([...(allowAll ? [[`#/stats?tab=${tab}${scopeQ}`, '모든 게임']] : []), ...GAMES.map((x) => [`#/stats?tab=${tab}&game=${x.id}${scopeQ}`, x.name])], gameId ? `#/stats?tab=${tab}&game=${gameId}${scopeQ}` : `#/stats?tab=${tab}${scopeQ}`)}
       ${canFriends() && tab !== 'badges' ? `<div class="seg mini">${[['', '전체'], ['friends', '친구만']].map(([v, l]) => { const p = new URLSearchParams({ tab, ...(gameId ? { game: gameId } : {}), ...(v ? { scope: v } : {}) }); return `<a class="${(v === 'friends') === scoped ? 'on' : ''}" href="#/stats?${p}">${l}</a>`; }).join('')}</div>` : ''}
+      ${whoAll.length > 1 ? `<label class="pick who-pick"><span>기준</span>${selectHtml('data-who aria-label="누가 참가한 판만 볼지"', [['', '모든 판'], ...whoAll.map((x) => [x.key, x.me ? `나(${x.name}) 참가 판` : `${x.name} 참가 판`])], who)}</label>` : ''}
       ${tab === 'table' ? menuHtml([{ act: 'prune', label: '전적 골라 지우기' }, { act: 'reset', label: `${g.name} 전적 초기화`, danger: true }, since && { act: 'undo', label: '초기화 취소' }], { cls: 'right' }) : ''}
     </div>
     ${fsc ? scopeNote(fsc) : ''}
+    ${who ? `<p class="muted small-note"><b>${esc(whoAll.find((x) => x.key === who).name)}</b> 님이 참가한 판만 집계해요. <a href="#" data-who-clear>모든 판 보기</a></p>` : ''}
     ${body}
   </section>`;
+  const setWho = (v) => { if (v) localStorage.setItem(WHO_KEY, v); else localStorage.removeItem(WHO_KEY); viewStats(); };
+  const whoSel = $app.querySelector('select[data-who]');
+  if (whoSel) whoSel.onchange = () => setWho(whoSel.value);
+  const whoClear = $app.querySelector('[data-who-clear]');
+  if (whoClear) whoClear.onclick = (e) => { e.preventDefault(); setWho(''); };
   if (tab === 'table') {
     const setReset = async (v) => { await store.setMeta({ statsResetAt: { ...resetMap, [gameId]: v } }); viewStats(); };
     $app.querySelector('[data-act="reset"]').onclick = () => { if (confirm(`${g.name} 전적을 0부터 다시 집계할까요?\n(게임 기록은 지워지지 않아요)`)) setReset(Date.now()); };
