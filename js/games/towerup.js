@@ -3,8 +3,8 @@
 //  건설: 방금 움직인 일꾼의 주변 8칸 중 빈칸에 1층 쌓기 (3층 위에 쌓으면 돔). 움직여서 3층에 오르면 즉시 승리
 //  자기 차례에 이동+건설을 할 수 없으면 패배
 // session.data = { h:[25칸 높이 0~4], w:[[칸,칸],[칸,칸]] (-1 아직 안 놓음), turn, phase:'setup'|'move'|'build', moved, winner, moves, last:{ from, to, build } }
-import { art } from '../art.js?v=202612200150';
-import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612200150';
+import { art } from '../art.js?v=202612200234';
+import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612200234';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const N = 5;
