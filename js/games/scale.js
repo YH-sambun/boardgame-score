@@ -1,6 +1,7 @@
 // 저울 추리: 무게를 모르는 색깔 큐브들을 양팔 저울로 비교해서, 가벼운 순서대로 맞히는 퍼즐
 //  저울을 적게 쓸수록 점수가 높음. 한쪽 접시에 여러 개를 올려 합을 비교해도 됨
 // session.data = { n, w:[무게], logs:[{ L:[큐브], R:[큐브], res:-1|0|1 }], tries, solved, gaveUp, elapsed }
+import { withSeed, dailyField, dailyOf, dailyTag } from './daily.js?v=202612200222';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const CUBES = [
@@ -38,14 +39,18 @@ export default {
   pickHint: '혼자 푸는 퍼즐이에요. 푸는 사람 1명을 고르세요.',
   settingsFields: [
     { key: 'n', label: '큐브 수', default: 5, options: [{ value: 4, label: '4개 (쉬움)' }, { value: 5, label: '5개 (보통)' }, { value: 6, label: '6개 (어려움)' }] },
+    dailyField(),
   ],
   roundLabel: '퍼즐',
+  levelLabel: (lv) => `큐브 ${lv}개`,
+  dailyCol: ['저울', (d) => d.logs?.length ?? 0],
 
   initData(players, settings) {
     const n = Number(settings?.n ?? 5);
+    const daily = dailyOf(players, settings);
     const pool = [...Array(12).keys()].map((x) => x + 1);
-    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-    return { n, w: pool.slice(0, n), logs: [], tries: 0, solved: false, gaveUp: false, elapsed: 0 };
+    withSeed(daily && `scale-${daily}-${n}`, () => { for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; } });
+    return { daily, level: n, n, w: pool.slice(0, n), logs: [], tries: 0, solved: false, gaveUp: false, elapsed: 0 };
   },
   computeTotals(session) { return [scoreOf(session.data)]; },
   incompleteCount(session) { return session.data.solved || session.data.gaveUp ? 0 : 1; },
@@ -77,7 +82,7 @@ export default {
       const tilt = lastLog ? lastLog.res : 0;
       const sorted = [...Array(d.n).keys()].sort((a, b) => d.w[a] - d.w[b]);
       root.innerHTML = `<section class="card sc-card">
-        <div class="quiz-head"><b>큐브 ${d.n}개</b><span class="muted">저울 ${d.logs.length}번 (최소 ${PAR[d.n]}번) · 제출 ${d.tries}번 · <span id="sc-time">${fmtTime(d.elapsed)}</span></span></div>
+        <div class="quiz-head"><b>큐브 ${d.n}개${dailyTag(d.daily)}</b><span class="muted">저울 ${d.logs.length}번 (최소 ${PAR[d.n]}번) · 제출 ${d.tries}번 · <span id="sc-time">${fmtTime(d.elapsed)}</span></span></div>
         ${d.solved ? `<div class="chess-status done ok">정답! ${scoreOf(d)}점</div>` : d.gaveUp ? '<div class="chess-status">포기했어요. 정답을 보여 드려요.</div>' : ''}
         <div class="sc-scale tilt${tilt}"><div class="sc-beam"></div>
           <div class="sc-pan l">${lastLog ? side(lastLog.L) : ''}</div><div class="sc-pan r">${lastLog ? side(lastLog.R) : ''}</div></div>

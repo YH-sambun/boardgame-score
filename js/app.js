@@ -1,12 +1,12 @@
-import { store, deviceId } from './store.js?v=202612200150';
-import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames, rememberGame, SHOWS, showsOf, showLines } from './games/index.js?v=202612200150';
-import { ranks, computeStats, headToHead, eloRatings, rankedSessions, seats } from './stats.js?v=202612200150';
-import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612200150';
-import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612200150';
-import { viewTools } from './tools.js?v=202612200150';
-import { art, hasArt } from './art.js?v=202612200150';
-import { isCpu, levelOf } from './games/cpu.js?v=202612200150';
-import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612200150';
+import { store, deviceId } from './store.js?v=202612200222';
+import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames, rememberGame, SHOWS, showsOf, showLines } from './games/index.js?v=202612200222';
+import { ranks, computeStats, headToHead, eloRatings, rankedSessions, seats } from './stats.js?v=202612200222';
+import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612200222';
+import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612200222';
+import { viewTools } from './tools.js?v=202612200222';
+import { art, hasArt } from './art.js?v=202612200222';
+import { isCpu, levelOf } from './games/cpu.js?v=202612200222';
+import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612200222';
 
 const $app = document.getElementById('app');
 const $user = document.getElementById('user');
@@ -864,7 +864,10 @@ function scopeNote(fs) {
 }
 
 // ───────── 오늘의 문제: 나와 친구 결과 비교 ─────────
-const DAILY_GAMES = ['sudoku', 'carpark'];
+// 각 게임은 설정에 'daily'(오늘의 문제)를 두고 session.data 에 daily·level·elapsed 를 남김
+//  levelLabel(level): 단계 이름, dailyCol: [표의 네 번째 칸 이름, (data) => 값], dailySolved(data): 다 풀었는지 (없으면 data.solved)
+const DAILY_GAMES = ['chessquiz', 'sudoku', 'carpark', 'fence', 'nurikabe', 'bridges', 'eqguess', 'scale', 'symmetry', 'cubes', 'wordtemp'];
+const dailyCol = (g) => g?.dailyCol || (g?.id === 'carpark' ? ['이동', (d) => d.moves] : ['실수', (d) => d.mistakes]);
 const dayStr = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const fmtClock = (ms) => { const t = Math.floor((ms || 0) / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 
@@ -875,8 +878,10 @@ function dailyItems(sessions, date = null) {
     if (s.shared || !DAILY_GAMES.includes(s.gameId) || s.status !== 'finished' || !s.data?.daily || (date && s.data.daily !== date)) continue;
     const p = s.players?.[0] || {};
     const d = s.data;
-    const x = { key: `${s.gameId}_${d.daily}_${d.level}_${p.id || 'p'}`, gameId: s.gameId, daily: d.daily, level: d.level, name: p.name || '', score: s.totals?.[0] ?? 0,
-      elapsed: d.elapsed || 0, solved: !!d.solved, moves: d.moves ?? null, mistakes: d.mistakes ?? null, hints: d.hints || 0, sessionId: s.id, finishedAt: s.finishedAt || s.createdAt };
+    const g = getGame(s.gameId);
+    let stat = null; try { stat = dailyCol(g)[1](d) ?? null; } catch { /* 옛 기록 */ }
+    const x = { key: `${s.gameId}_${d.daily}_${d.level}_${p.id || 'p'}`, gameId: s.gameId, daily: d.daily, level: d.level ?? 0, name: p.name || '', score: s.totals?.[0] ?? 0,
+      elapsed: d.elapsed || 0, solved: !!(g?.dailySolved ? g.dailySolved(d) : d.solved), moves: d.moves ?? null, mistakes: d.mistakes ?? null, hints: d.hints || 0, stat, sessionId: s.id, finishedAt: s.finishedAt || s.createdAt };
     const o = out.get(x.key);
     if (!o || x.score > o.score || (x.score === o.score && x.elapsed < o.elapsed)) out.set(x.key, x);
   }
@@ -884,6 +889,7 @@ function dailyItems(sessions, date = null) {
 }
 async function publishDaily(sessions, date) {
   if (!canFriends()) return;
+  await loadGames(DAILY_GAMES).catch(() => {});
   const items = dailyItems(sessions, date);
   if (items.length) await store.publishDaily(items).catch((e) => console.error('publishDaily', e));
 }
@@ -893,33 +899,34 @@ async function viewDailyBoard(sessions) {
   const date = /^\d{4}-\d{2}-\d{2}$/.test(q.get('date') || '') ? q.get('date') : dayStr(new Date());
   const shift = (n) => { const d = new Date(date + 'T12:00:00'); d.setDate(d.getDate() + n); return dayStr(d); };
   const isToday = date === dayStr(new Date());
+  const [friends] = await Promise.all([store.listFriends().catch(() => []), loadGames(DAILY_GAMES)]);
   publishDaily(sessions, date); // 예전에 푼 것도 친구에게 보이도록 (기다리지 않고 뒤에서 올림)
   // 내 결과는 이 기기 기록에서 바로, 서버에서는 친구 결과만 받음
   const mine = dailyItems(sessions, date).map((x) => ({ ...x, uid: store.user?.uid, who: 'me' }));
-  const [friends] = await Promise.all([store.listFriends().catch(() => []), loadGames(DAILY_GAMES)]);
   const rows = [...mine, ...(await store.dailyBoard(date, friends, { me: false }))];
   const friendName = new Map(friends.map((f) => [f.uid, f.name || f.email || '친구']));
   const sections = DAILY_GAMES.flatMap((gid) => {
     const g = getGame(gid);
+    const [colName] = dailyCol(g);
     const levels = [...new Set(rows.filter((r) => r.gameId === gid).map((r) => r.level))].sort((a, b) => a - b);
     return levels.map((lv) => {
       const list = rows.filter((r) => r.gameId === gid && r.level === lv)
         .sort((a, b) => (b.solved - a.solved) || b.score - a.score || a.elapsed - b.elapsed);
       let rank = 0; let prev = null;
       return `<h3 class="sub-h">${gameIcon(g, 'sm')} ${esc(g.name)} · ${esc(g.levelLabel?.(lv) || g.settingsFields?.find((f) => f.key === 'level')?.options?.find((o) => o.value === lv)?.label || `${lv + 1}단계`)}</h3>
-        <div class="table-wrap"><table class="stats daily"><thead><tr><th>#</th><th>이름</th><th>점수</th><th>시간</th><th>${gid === 'carpark' ? '이동' : '실수'}</th></tr></thead>
+        <div class="table-wrap"><table class="stats daily"><thead><tr><th>#</th><th>이름</th><th>점수</th><th>시간</th><th>${esc(colName)}</th></tr></thead>
         <tbody>${list.map((r, i) => {
           const k = `${r.solved}|${r.score}|${r.elapsed}`;
           if (k !== prev) rank = i + 1; prev = k;
           const acct = r.who === 'me' ? '' : friendName.get(r.uid) || r.owner || '';
           return `<tr class="${r.who === 'me' ? 'me' : ''}"><td>${r.solved ? rank : '-'}</td><td><b>${esc(r.name)}</b>${acct && acct !== r.name ? ` <small class="muted">${esc(acct)}</small>` : ''}</td>
-            <td>${r.solved ? r.score : '<span class="muted">포기</span>'}</td><td>${fmtClock(r.elapsed)}</td><td>${(gid === 'carpark' ? r.moves : r.mistakes) ?? '-'}</td></tr>`;
+            <td>${r.solved ? r.score : '<span class="muted">포기</span>'}</td><td>${fmtClock(r.elapsed)}</td><td>${esc(r.stat ?? (gid === 'carpark' ? r.moves : r.mistakes) ?? '-')}</td></tr>`;
         }).join('')}</tbody></table></div>`;
     });
   });
   $app.innerHTML = `<section class="card">
     <h2>전적 ${tipBtn()}</h2>
-    ${tipBody('<p>스도쿠·러시아 워에서 <b>오늘의 문제</b>로 푼 결과를 나와 친구끼리 비교해요. 같은 날 같은 단계를 고르면 모두 같은 문제가 나와요.</p><p>점수가 높은 순, 같으면 빨리 푼 순이에요. 같은 문제를 여러 번 풀면 가장 좋은 결과만 올라가요. 친구는 계정 메뉴 → 친구에서 맺을 수 있어요.</p>')}
+    ${tipBody('<p>체스 퀴즈·스도쿠·러시아 워·슬리더링크·누리카베·다리 잇기·수식 신호등·저울 추리·대칭 퍼즐·큐브 세기·단어 온도에서 <b>오늘의 문제</b>(혼자 하기)로 푼 결과를 나와 친구끼리 비교해요. 같은 날 같은 단계를 고르면 모두 같은 문제가 나와요.</p><p>점수가 높은 순, 같으면 빨리 푼 순이에요. 같은 문제를 여러 번 풀면 가장 좋은 결과만 올라가요. 친구는 계정 메뉴 → 친구에서 맺을 수 있어요.</p>')}
     <div class="seg">${statTabs().map(([k, l]) => `<a class="${k === 'daily' ? 'on' : ''}" href="#/stats?tab=${k}">${l}</a>`).join('')}</div>
     <div class="toolbar daynav">
       <a class="btn small ghost" href="#/stats?tab=daily&date=${shift(-1)}" aria-label="전날">‹</a>
@@ -961,7 +968,7 @@ async function viewFriends() {
   };
   $app.innerHTML = `<section class="card">
     <h2>친구 ${tipBtn()}</h2>
-    ${tipBody('<p>친구를 맺으면 서로의 <b>오늘의 문제</b>(스도쿠·러시아 워) 결과를 볼 수 있고, 전적에서 <b>친구만</b>을 고르면 나와 친구끼리만 순위·상대 전적·레이팅을 계산해요.</p><p>친구가 볼 수 있는 건 오늘의 문제 결과(이름·점수·시간)뿐이에요. 다른 게임 기록은 지금처럼 참가자에 이메일을 연결해 공유한 것만 보여요.</p><p>순위표에서 친구를 알아보려면 그 사람의 참가자에 계정 이메일이 연결돼 있어야 해요. 아래에서 바로 연결할 수 있어요.</p>')}
+    ${tipBody('<p>친구를 맺으면 서로의 <b>오늘의 문제</b>(체스 퀴즈·스도쿠 등) 결과를 볼 수 있고, 전적에서 <b>친구만</b>을 고르면 나와 친구끼리만 순위·상대 전적·레이팅을 계산해요.</p><p>친구가 볼 수 있는 건 오늘의 문제 결과(이름·점수·시간)뿐이에요. 다른 게임 기록은 지금처럼 참가자에 이메일을 연결해 공유한 것만 보여요.</p><p>순위표에서 친구를 알아보려면 그 사람의 참가자에 계정 이메일이 연결돼 있어야 해요. 아래에서 바로 연결할 수 있어요.</p>')}
     <div class="friend-code"><span class="muted">내 친구 코드</span><b>${esc(code)}</b></div>
     <div class="btn-row">
       <button class="btn primary" data-act="share">초대 링크 보내기</button>
