@@ -1,12 +1,12 @@
-import { store, deviceId } from './store.js?v=202612201433';
-import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames, rememberGame, SHOWS, showsOf, showLines } from './games/index.js?v=202612201433';
-import { ranks, computeStats, headToHead, eloRatings, rankedSessions, seats } from './stats.js?v=202612201433';
-import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612201433';
-import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612201433';
-import { viewTools } from './tools.js?v=202612201433';
-import { art, hasArt } from './art.js?v=202612201433';
-import { isCpu, levelOf } from './games/cpu.js?v=202612201433';
-import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612201433';
+import { store, deviceId } from './store.js?v=202612202327';
+import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames, rememberGame, SHOWS, showsOf, showLines } from './games/index.js?v=202612202327';
+import { ranks, computeStats, headToHead, eloRatings, rankedSessions, seats } from './stats.js?v=202612202327';
+import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612202327';
+import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612202327';
+import { viewTools } from './tools.js?v=202612202327';
+import { art, hasArt } from './art.js?v=202612202327';
+import { isCpu, levelOf } from './games/cpu.js?v=202612202327';
+import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612202327';
 
 const $app = document.getElementById('app');
 const $user = document.getElementById('user');
@@ -89,7 +89,7 @@ async function viewGames(mode) {
   const recentHtml = () => (recentIds.length && !term ? `<div class="recent-row" aria-label="최근에 한 게임">${recentIds.map((id) => { const g = getGame(id); return `<button type="button" class="recent-tile" data-intro="${id}" data-mode="${mode}">${gameIcon(g, 'sm2')}<span>${esc(g.name)}</span></button>`; }).join('')}</div>` : '');
   // 인원 필터는 버튼, 예능별 필터는 드롭다운 하나로 (줄이 넘쳐 잘리지 않게)
   const showKeys = Object.keys(SHOWS).filter(shown);
-  const filterHtml = () => `<div class="gfilter${term ? ' off' : ''}" role="tablist">${FILTERS.filter(([k]) => !SHOWS[k] && shown(k)).map(([k, l]) => `<button type="button" class="pill ${filter === k ? 'active' : ''}" data-gfilter="${k}" role="tab" aria-selected="${filter === k}">${l} <small>${list.filter((g) => fits(g, k)).length}</small></button>`).join('')}${showKeys.length ? `<select class="pill gshow ${SHOWS[filter] ? 'active' : ''}" id="gshow" aria-label="예능별 보기"><option value="">📺 예능별</option>${showKeys.map((k) => `<option value="${k}" ${filter === k ? 'selected' : ''}>${esc(SHOWS[k].name)} (${list.filter((g) => fits(g, k)).length})</option>`).join('')}</select>` : ''}</div>`;
+  const filterHtml = () => `<div class="gfilter${term ? ' off' : ''}" role="tablist">${FILTERS.filter(([k]) => !SHOWS[k] && shown(k)).map(([k, l]) => `<button type="button" class="pill ${filter === k ? 'active' : ''}" data-gfilter="${k}" role="tab" aria-selected="${filter === k}">${l} <small>${list.filter((g) => fits(g, k)).length}</small></button>`).join('')}${showKeys.length ? `<select class="pill gshow ${SHOWS[filter] ? 'active' : ''}" id="gshow" aria-label="예능별 보기"><option value="">${isWork() ? '' : '📺 '}예능별</option>${showKeys.map((k) => `<option value="${k}" ${filter === k ? 'selected' : ''}>${esc(SHOWS[k].name)} (${list.filter((g) => fits(g, k)).length})</option>`).join('')}</select>` : ''}</div>`;
   const side = `${playing.length ? `<section class="card"><h2>진행 중</h2>${playing.map(sessionRow).join('')}</section>` : ''}
     ${recent.length ? `<section class="card"><h2>최근 기록 <a class="more" href="#/history">전체 보기</a></h2>${recent.map(sessionRow).join('')}</section>` : ''}`;
   $app.innerHTML = `<div class="seg mode-seg">${MODES.map((x) => `<a class="${x.id === mode ? 'on' : ''}" href="#/games/${x.id}">${x.name}</a>`).join('')}</div>
@@ -148,7 +148,7 @@ async function showIntro(id, mode, { onFav, rulesOnly = false } = {}) {
           ${rulesOnly ? '<button type="button" class="btn primary" data-close>닫기</button>' : '<button type="button" class="btn primary" data-go>시작</button>'}
         </div>`
         : `<p class="meta">${pl}${gd.time ? ` · ${esc(gd.time)}` : ''}</p>
-        ${showLines(g.id).map((x) => `<p class="like-note show-note">📺 ${esc(x)}</p>`).join('')}
+        ${showLines(g.id).map((x) => `<p class="like-note show-note"><span class="emo">📺 </span>${esc(x)}</p>`).join('')}
         ${gd.intro ? `<p class="intro">${esc(gd.intro)}</p>` : ''}
         <div class="modal-actions">
           <button type="button" class="btn" data-close>취소</button>
@@ -193,7 +193,7 @@ async function viewHelp(gameId) {
     <div class="card-head"><h2>도움말</h2>${navSelect(GAMES.map((x) => [`#/help/${x.id}`, x.name]), `#/help/${g.id}`)}</div>
     <div class="help-head">
       ${gameIcon(g, 'big')}
-      <div><h3>${g.name}</h3><p class="muted">${esc(gd.players || `${g.minPlayers}~${g.maxPlayers}명`)}${gd.time ? ` · ${esc(gd.time)}` : ''}</p>${showLines(g.id).map((x) => `<p class="like-note show-note">📺 ${esc(x)}</p>`).join('')}</div>
+      <div><h3>${g.name}</h3><p class="muted">${esc(gd.players || `${g.minPlayers}~${g.maxPlayers}명`)}${gd.time ? ` · ${esc(gd.time)}` : ''}</p>${showLines(g.id).map((x) => `<p class="like-note show-note"><span class="emo">📺 </span>${esc(x)}</p>`).join('')}</div>
     </div>
     ${gd.intro ? `<p class="intro">${esc(gd.intro)}</p>` : ''}
     ${gd.rules?.length ? `<h3>진행 방법</h3>${list(gd.rules)}` : ''}
