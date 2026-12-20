@@ -5,7 +5,7 @@
 //  2명: 각자 동그라미 2개(고정 자리) + 네모 2개(1→2→2→1 순으로 놓기). 3명: 각자 네모 1개 + 동그라미 1개(1→2→3→3→2→1)
 //  1 방식(settings.ver = 1): 말은 한 종류(t:'m'), 상하좌우 0~2칸(곧게·한 번 꺾기, 되돌아오기 안 됨, 제자리도 됨). 동점은 칸 수로만 (ver)
 // session.data = { n, pieces:[{ p, t:'s'|'c', i }], hw:'세로 방향 칸 사이 벽(6×7)', vw:'가로 방향 칸 사이 벽(7×6)', setup:[{ p, t }], turn, moved, phase:'setup'|'move'|'wall'|'over', scores, log }
-import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612201231';
+import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612201303';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const N = 7;
