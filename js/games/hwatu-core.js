@@ -15,8 +15,8 @@
 //  data = { mode, scores:[누적 점수], no, dealer, carry(나가리 배수), r:{ 이번 판 }, log:[] }
 //   Firestore 는 배열 속 배열을 못 저장해서 자리마다 { cs:[카드 번호] } 로 감쌈
 
-import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES, wait } from './cpu.js?v=202612201303';
-import { curtainHtml } from './curtain.js?v=202612201303';
+import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES, wait } from './cpu.js?v=202612201433';
+import { curtainHtml } from './curtain.js?v=202612201433';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -434,7 +434,7 @@ function want(r, s, id) {
 }
 const worth = (r, s, id, level) => want(r, s, id) + (level ? 0.5 * Math.max(...r.act.filter((o) => o !== s).map((o) => want(r, o, id))) : 0);
 
-export function cpuMove(d, level) {
+export function cpuMove(d, level, quiet = false) {
   const r = d.r; const s = r.turn;
   const h = hand(r, s);
   if (r.pass[s] && (!h.length || level > 0 || Math.random() < 0.7)) return { pass: true };
@@ -454,7 +454,7 @@ export function cpuMove(d, level) {
     } else if (B.length === 1) v = worth(r, s, id, level) + worth(r, s, B[0], level);
     else if (B.length === 2) v = worth(r, s, id, level) + Math.max(...B.map((x) => worth(r, s, x, level))) + 0.3;
     else v = [id, ...B].reduce((a, x) => a + worth(r, s, x, level), 0) + 3;
-    v += (Math.random() - 0.5) * [5, 1.6, 0.4][level];
+    if (!quiet) v += (Math.random() - 0.5) * [5, 1.6, 0.4][level];
     if (v > bestV) { bestV = v; best = { card: id, bomb: o.bomb && level > 0 ? true : o.bomb && Math.random() < 0.6, shake: o.shake && (level > 0 || Math.random() < 0.5) }; }
   }
   return best;
@@ -516,7 +516,12 @@ const CSS = `
 .hw-stack .pp{position:absolute;right:-4px;top:-6px;background:#e8463a;color:#fff;font-size:10px;border-radius:999px;padding:0 4px;font-weight:800}
 .hw-msg{font-size:13px;min-height:1.3em;text-align:center}
 .hw-mine .hw-hand{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
-.hw-hbtn{padding:0;border:0;background:none;cursor:pointer;border-radius:6px}
+.hw-hbtn{padding:0;border:0;background:none;cursor:pointer;border-radius:6px;position:relative;display:inline-flex;flex-direction:column;align-items:center}
+.hw-tips{display:flex;gap:2px;justify-content:center;margin-top:2px;min-height:14px}
+.hw-tip{font-size:10px;line-height:14px;padding:0 4px;border-radius:999px;background:rgba(255,255,255,.18);color:var(--ink);font-weight:700;white-space:nowrap}
+.hw-tip.ok{background:#2f8a5b;color:#fff}
+.hw-tip.rec{background:#f2c230;color:#3a2f1e}
+html.work .hw-tip{background:#eee;color:#222;border:1px solid #bbb}
 .hw-hbtn .hw{--w:46px}
 .hw-hbtn.dim .hw{filter:saturate(.75) brightness(.92)}
 .hw-hbtn:disabled{cursor:default}
@@ -532,7 +537,9 @@ const CSS = `
 .hw-log{font-size:12px;color:var(--muted);margin:6px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hw-score{font-variant-numeric:tabular-nums}
 @media (min-width:900px){.hw-wrap{max-width:900px;margin-left:auto!important;margin-right:auto!important}.hw-hbtn .hw{--w:56px}.hw{--w:46px}.hw.mini{--w:28px}}
-@media (max-width:420px){.hw{--w:34px}.hw-hbtn .hw{--w:40px}.hw.mini{--w:22px}.hw-grp .hw+.hw{margin-left:-13px}}
+@media (max-width:420px){.hw{--w:34px}.hw-hbtn .hw{--w:46px}.hw.mini{--w:22px}.hw-grp .hw+.hw{margin-left:-13px}
+  .hw-board .hw{--w:50px}.hw-board{gap:8px 6px}.hw-board .hw-stack .hw+.hw{margin-left:calc(var(--w)*-.3)}
+  .hw-mid{align-items:flex-start}.hw-deck .hw{--w:30px}}
 html.work .hw-wrap{--felt:#f2f2f2;--ink:#222}
 html.work .hw i,html.work .hw-art{display:none}
 html.work .hw{justify-content:center}
@@ -573,6 +580,7 @@ export function makeHwatuGame({ mode, id, name, guide }) {
       { key: 'cpuLevel', label: '컴퓨터 실력', default: 1, show: ({ count, settings }) => (matgo ? count === 1 : count < 3 || settings.cpus > 0), options: LEVEL_NAMES.map((label, value) => ({ value, label })) },
       { key: 'rounds', label: '판 수', default: 5, options: [3, 5, 10, 20].map((v) => ({ value: v, label: `${v}판` })) },
       { key: 'bonus', label: '보너스 피', default: true, options: [{ value: true, label: '넣기 (2장)' }, { value: false, label: '빼기' }] },
+      { key: 'hints', label: '내 패 힌트', default: true, options: [{ value: true, label: '보이기 (짝·초출·추천)' }, { value: false, label: '숨기기' }] },
       { key: 'nagari', label: '나가리 다음 판', default: true, options: [{ value: true, label: '점수 ×2' }, { value: false, label: '그대로' }] },
     ],
     preparePlayers(ps, settings) {
@@ -692,6 +700,28 @@ export function makeHwatuGame({ mode, id, name, guide }) {
         const sitters = r.sitters?.length ? `<div class="hw-sit">쉬는 사람: ${r.sitters.map((x) => `<b>${esc(players[x.s].name)}</b> ${x.g ? `광 ${x.g}장 팔기 +${x.g * r.act.length}점 ${x.cs.filter((c) => CARDS[c].t === 'g').map((c) => cardHtml(c)).join('')}` : '광 없음'}`).join(' · ')}</div>` : '';
         const rounds = Number(settings.rounds) || 0;
         const myHand = hand(r, me);
+        // 내 패 힌트: 짝(바닥에 같은 달) · 초출(이 달이 아직 한 장도 안 나옴) · 안전(나머지 같은 달이 다 나와서 남이 못 먹음) · 추천
+        const myPlay = humanTurn && r.phase === 'play' && viewer === turn;
+        const hints = settings.hints !== false && myPlay && !cpu[me];
+        let hintOf = () => '';
+        if (hints) {
+          const seenOut = new Set([...r.board, ...r.act.flatMap((o) => caps(r, o))]);
+          const mineSet = new Set(myHand);
+          const rec = cpuMove(d, 2, true)?.card;
+          hintOf = (x) => {
+            if (isBonus(x)) return '<span class="hw-tip ok">보너스</span>';
+            const m = M(x);
+            const same = CARDS.map((c, k) => (c.m === m ? k : -1)).filter((k) => k >= 0);
+            const out = same.filter((k) => seenOut.has(k)).length;
+            const hidden = same.filter((k) => !seenOut.has(k) && !mineSet.has(k)).length;
+            const tags = [];
+            if (x === rec) tags.push('<span class="hw-tip rec">추천</span>');
+            if (r.board.some((y) => M(y) === m)) tags.push('<span class="hw-tip ok">짝</span>');
+            else if (!out) tags.push('<span class="hw-tip">초출</span>');
+            else if (!hidden) tags.push('<span class="hw-tip">안전</span>');
+            return tags.length ? `<span class="hw-tips">${tags.join('')}</span>` : '';
+          };
+        }
         root.innerHTML = `<section class="card hw-wrap">
           <div class="hw-head">
             <span><b>${d.no}${rounds ? `/${rounds}` : ''}판</b> · ${matgo ? '7점' : '3점'} 나기${d.carry > 1 && r.phase !== 'done' ? ` · <b>×${d.carry}</b>` : ''}</span>
@@ -709,7 +739,8 @@ export function makeHwatuGame({ mode, id, name, guide }) {
             ${res}
             ${seatHtml(me, true, showHand ? `<div class="hw-hand">${myHand.map((x) => {
                 const onB = r.board.some((y) => M(y) === M(x));
-                return `<button class="hw-hbtn ${onB || isBonus(x) ? '' : 'dim'}" data-card="${x}" ${humanTurn && r.phase === 'play' && viewer === turn ? '' : 'disabled'} aria-label="${cardName(x)}">${cardHtml(x, sel === x ? 'sel' : '')}</button>`;
+                const tip = hints ? hintOf(x) : '';
+                return `<button class="hw-hbtn ${onB || isBonus(x) ? '' : 'dim'}" data-card="${x}" ${myPlay ? '' : 'disabled'} aria-label="${cardName(x)}${tip ? ` (${tip.replace(/<\/span><span[^>]*>/g, ', ').replace(/<[^>]+>/g, '')})` : ''}">${cardHtml(x, sel === x ? 'sel' : '')}${tip}</button>`;
               }).join('')}</div>` : !readonly && r.phase !== 'done' && r.act.includes(me) ? `<div class="hw-backs">${myHand.map(() => BACK).join('')}</div>` : '')}
           </div>
           ${bottom}

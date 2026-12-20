@@ -4,7 +4,7 @@
 //  호랑이가 염소 5마리를 잡으면 호랑이 승, 호랑이 4마리가 모두 갇히면 염소 승. 잡지 못한 채 60수가 지나면 무승부
 //  1명만 고르면 컴퓨터와 둠 (settings.cpuSide: 내 편, cpuLevel: 실력)
 // session.data = { board:[25칸, -1 빈칸 / 0 염소 / 1 호랑이], placed, captured, turn(0 염소 / 1 호랑이), moves, quiet, winner, draw }
-import { isCpu, levelField, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612201303';
+import { isCpu, levelField, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612201433';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const GOATS = 20, WIN_CAP = 5, MAX_QUIET = 60;
