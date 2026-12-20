@@ -1,5 +1,5 @@
 // 전적 계산 (완료된 게임 기록만으로 계산, 따로 저장하지 않음)
-import { getGame } from './games/index.js?v=202612200129';
+import { getGame } from './games/index.js?v=202612200150';
 
 // 동점은 같은 등수 (1, 1, 3 ...)
 export function ranks(totals) {
@@ -24,7 +24,7 @@ export function rankedSessions(sessions, { gameId = null, sinceMap = {} } = {}) 
 }
 
 // 한 게임의 참가자별 결과. 삭제한 참가자(내가 만든 게임 한정)와 컴퓨터는 뺌
-// only: 이 사람(personKey)들만 남김 → '친구만' 보기에서 친구끼리만 계산
+// only: '친구만' 보기용 판별 함수 (게임, 참가자) → 그 사람 키 또는 null. null 인 사람은 빼고 친구끼리만 계산
 // s.statsHidden: 전적에서 지운 자리(참가자 순서 번호). 게임 기록 문서에 저장돼 모든 기기·계정에서 같게 계산됨. 그 사람은 그 판에 없던 것으로 보고 남은 사람끼리 등수를 다시 매김
 export function seats(s, activeIds, only = null) {
   const hid = s.statsHidden?.length ? new Set(s.statsHidden) : null;
@@ -35,7 +35,7 @@ export function seats(s, activeIds, only = null) {
   const all = idx.map((i) => { const p = s.players[i]; return { p, i, key: personKey(s, p), name: p.name, rank: rk[i], total: s.totals[i], win: !tie && rk[i] === 1, draw: tie }; })
     .filter((x) => x.p.id !== CPU_ID && !(!s.shared && activeIds && x.p.id && !activeIds.has(x.p.id)));
   if (!only) return all;
-  const xs = all.filter((x) => only.has(x.key));
+  const xs = all.map((x) => { const k = only(s, x.p); return k ? { ...x, key: k } : null; }).filter(Boolean);
   if (xs.length === all.length) return xs; // 모두 친구(혼자 한 게임·컴퓨터 상대 포함)면 그대로
   if (xs.length < 2) return []; // 친구가 한 명뿐인 게임은 친구끼리 겨룬 게 아니라서 뺌
   // 친구만: 남은 사람끼리 등수를 다시 매김 (빠진 사람보다 낮았던 건 따지지 않음)
