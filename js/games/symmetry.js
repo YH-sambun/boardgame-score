@@ -4,7 +4,7 @@
 //  한 라운드는 세 세트, 모두 풀면 끝. 걸린 시간이 기록 (문제는 대칭 모양을 잘라 만들어서 반드시 풀림. 다른 대칭 모양도 정답)
 // session.data = { level, set, sets, pieces:[{ tris:[[x,y,k]...], ox, oy }], elapsed, solved, gaveUp }
 //  삼각형 [x, y, k]: 칸 (x, y) 의 k 쪽 삼각형 (0 위, 1 오른쪽, 2 아래, 3 왼쪽)
-import { withSeed, dailyField, dailyOf, dailyTag } from './daily.js?v=202612202327';
+import { withSeed, dailyField, dailyOf, dailyTag } from './daily.js?v=202612210001';
 const fmtTime = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const LEVELS = [{ name: '쉬움', n: 3 }, { name: '보통', n: 4 }, { name: '어려움', n: 5, flip: true }];
 const COLS = 10, ROWS = 9; // 판 크기 (칸)
