@@ -4,7 +4,7 @@
 //  10문제. 혼자면 걸린 시간을 겨루고(틀려도 바로 다시 답할 수 있고 시간은 계속 감)
 //  여럿이면 먼저 맞힌 사람이 1점 (자기 이름을 누르고 답함. 틀리면 5초 동안 못 답함)
 // session.data = { size, q, total, heights:[], scores:[], elapsed, wrong, done }
-import { withSeed, dailyField, dailyOf, dailyTag } from './daily.js?v=202612210001';
+import { withSeed, dailyField, dailyOf, dailyTag } from './daily.js?v=202612210753';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtTime = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const TOTAL = 10;
