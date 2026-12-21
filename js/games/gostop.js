@@ -1,5 +1,5 @@
 // 고스톱: 화투로 3명이 하는 고스톱 (3점 나기), 4~5명이면 판마다 3명만 치고 나머지는 광을 팔고 쉼. 규칙·화면은 hwatu-core.js
-import { makeHwatuGame } from './hwatu-core.js?v=202612210001';
+import { makeHwatuGame } from './hwatu-core.js?v=202612210753';
 
 export default makeHwatuGame({
   mode: 'gostop',

@@ -4,8 +4,8 @@
 //  한계를 넘으면 최하위. 안 넘은 사람 중 합이 크면 승, 같으면 카드가 많은 쪽, 그래도 같으면(또는 모두 넘으면) 나눠 가짐
 //  한 판에 걸 수 있는 칩은 그 판을 시작할 때 칩이 가장 적은 사람의 칩까지. 한 기기를 돌려 가며(가림막), 혼자면 컴퓨터와
 // session.data = { chips:[], no, maxRounds, start, h:{ deck, limit, cards:[[{ v, up }]], folded:[], put:[], bet, cap, toAct, acted:[], stayed:[], phase, res, pot }, log:[] }
-import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612210001';
-import { ensureStyle } from './poker-core.js?v=202612210001';
+import { isCpu, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612210753';
+import { ensureStyle } from './poker-core.js?v=202612210753';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const DECK = [7, 6, 6, 5, 5, 5, 4, 4, 4, 4, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1];

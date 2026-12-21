@@ -1,9 +1,10 @@
 // 단어 온도: 숨은 단어를 맞히는 혼자 하는 추리 게임 (꼬맨틀·Semantle 과 비슷한 방식)
 //  아무 단어나 넣으면 숨은 단어와 뜻이 얼마나 가까운지 '온도'(유사도)와 순위로 알려 줌. 점점 가까운 단어로 좁혀 가서 정답을 맞힘
 //  단어 사전과 뜻 벡터는 data/words/ 에 미리 만들어 둠 (tools/wordtemp/ 참고. Gemini 임베딩을 256차원 int8 로 줄인 것)
-//  유사도: 코사인 값을 정답마다 다시 맞춤 — 가장 가까운 단어 = 70°, 사전 전체의 중간 = 0°. 순위는 사전 전체에서 정답과 가까운 순서
+//  온도: 코사인 값을 정답마다 다시 맞춤 — 정답 = 100°, 사전 전체의 중간 = 0° (1위 온도는 문제마다 다름). 순위는 사전 전체에서 정답과 가까운 순서
+//  시작할 때 1위·10위·1000위 단어의 온도만 숫자로 알려 줌 (단어는 숨김)
 // session.data = { daily, level:0, target, guesses:[단어], hints, hintWords:[단어], elapsed, solved, gaveUp }
-import { rng, dailyField, dailyOf, dailyTag } from './daily.js?v=202612210001';
+import { rng, dailyField, dailyOf, dailyTag } from './daily.js?v=202612210753';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtTime = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -14,8 +15,8 @@ let dictP = null;
 export function loadDict() {
   if (!dictP) {
     dictP = Promise.all([
-      fetch('data/words/ko-words.json?v=1').then((r) => { if (!r.ok) throw new Error('단어 사전을 받지 못했어요'); return r.json(); }),
-      fetch('data/words/ko-vec.bin?v=1').then((r) => { if (!r.ok) throw new Error('단어 사전을 받지 못했어요'); return r.arrayBuffer(); }),
+      fetch('data/words/ko-words.json?v=2').then((r) => { if (!r.ok) throw new Error('단어 사전을 받지 못했어요'); return r.json(); }),
+      fetch('data/words/ko-vec.bin?v=2').then((r) => { if (!r.ok) throw new Error('단어 사전을 받지 못했어요'); return r.arrayBuffer(); }),
     ]).then(([meta, buf]) => {
       const vec = new Int8Array(buf);
       const dim = meta.dim;
@@ -40,8 +41,8 @@ export function scoreTable(dict, target) {
   order.forEach((i, r) => { rank[i] = r + 1; });
   rank[t] = 0;
   const sorted = order.map((i) => cos[i]);
-  const top1 = sorted[0]; const mid = sorted[Math.floor(sorted.length / 2)];
-  const temp = (i) => (i === t ? 100 : Math.round(((cos[i] - mid) / (top1 - mid || 1)) * 7000) / 100);
+  const mid = sorted[Math.floor(sorted.length / 2)];
+  const temp = (i) => (i === t ? 100 : Math.round(((cos[i] - mid) / (1 - mid || 1)) * 10000) / 100);
   return { t, order, rank, temp, at: (r) => order[r - 1] };
 }
 
@@ -55,7 +56,9 @@ export default {
     intro: '숨은 단어 하나를 맞히는 추리 게임이에요. 아무 단어나 넣으면 숨은 단어와 뜻이 얼마나 가까운지 온도와 순위로 알려 줘요. 점점 뜨거운 단어로 좁혀 가세요.',
     rules: [
       '숨은 단어는 흔한 일상 명사예요. 생각나는 명사를 한 단어씩 넣어 보세요. 사전에 없는 단어는 횟수에 들어가지 않아요.',
-      '온도는 숨은 단어와 뜻이 가까운 정도예요. 가장 가까운 단어가 70° 정도이고, 상관없는 단어는 0° 근처나 영하로 나와요. 정답은 100°예요.',
+      '온도는 숨은 단어와 뜻이 가까운 정도예요. 정답은 100°이고, 상관없는 단어는 0° 근처나 영하로 나와요.',
+      '시작할 때 정답과 가장 가까운 단어(1위), 10위, 1000위 단어의 온도를 알려 줘요. 단어는 숨겨져 있어요. 넣은 단어의 온도를 이 숫자와 비교하면 얼마나 가까운지 감을 잡을 수 있어요.',
+      '1위 단어는 정답과 가장 가깝지만 정답의 동의어라는 보장은 없어요. 인형 → 인형극처럼 정답의 일부이거나 함께 쓰이는 말일 수도 있으니, 가까운 단어 여러 개를 함께 보고 좁혀 가세요.',
       `순위는 사전의 모든 단어 중에서 숨은 단어와 몇 번째로 가까운지예요. ${TOP}위 안에 들면 순위와 막대가 보여요.`,
       '뜻이 비슷하거나, 같은 상황에서 자주 함께 쓰이는 단어일수록 온도가 높아요. 글자 모양은 상관없어요.',
       '💡 힌트를 누르면 지금까지 가장 가까운 단어보다 더 가까운 단어 하나를 알려 줘요.',
@@ -112,6 +115,7 @@ export default {
         <div class="quiz-head"><b>🌡️ 단어 온도${dailyTag(d.daily)}</b><span class="muted">${d.guesses.length}번 · 힌트 ${d.hints} · <span id="wt-time">${fmtTime(d.elapsed)}</span></span></div>
         ${d.solved ? `<div class="chess-status done ok">정답! <b>${esc(d.target)}</b> · ${d.guesses.length}번 만에 (${scoreOf(d)}점)</div>` : d.gaveUp ? `<div class="chess-status">포기했어요. 정답은 <b>${esc(d.target)}</b></div>` : ''}
         ${!done() ? `<form class="wt-form" autocomplete="off"><input id="wt-in" maxlength="12" placeholder="단어를 넣어 보세요" value="${esc(typed)}" enterkeyhint="go" autocapitalize="off" spellcheck="false"><button class="btn primary">넣기</button></form>` : ''}
+        <p class="wt-ref muted">🌡️ 정답과 가장 가까운 단어 <b>${tab.temp(tab.at(1)).toFixed(2)}°</b> · 10위 <b>${tab.temp(tab.at(10)).toFixed(2)}°</b> · 1000위 <b>${tab.temp(tab.at(TOP)).toFixed(2)}°</b></p>
         <p class="quiz-msg ${ok ? 'ok' : 'no'}">${esc(msg)}</p>
         ${lastWord && !done() ? `<div class="table-wrap"><table class="stats wt-table"><tbody>${row(lastWord, 'wt-now')}</tbody></table></div>` : ''}
         ${all.length ? `<div class="table-wrap"><table class="stats wt-table"><thead><tr><th>#</th><th>단어</th><th>온도</th><th>순위</th></tr></thead><tbody>${sorted.map((w) => row(w)).join('')}</tbody></table></div>` : '<p class="muted center">아직 넣은 단어가 없어요. 아무 명사나 넣어 시작하세요.</p>'}

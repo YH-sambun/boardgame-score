@@ -4,8 +4,8 @@
 //  블라인드(settings.blind): 돌에 흑백 대신 일곱 가지 색·모양만 보이고, 누가 오목을 완성하면 한꺼번에 흑백이 드러남. 금수·무르기 없음
 //   컴퓨터는 백일 때 흑이 방금 쓴 색으로 응수
 // session.data = { moves:[칸 번호], colors:[색 번호] (블라인드만), winner:자리|null, draw:bool }
-import { isCpu, levelField, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612210001';
-import { pickMove } from './omok-ai.js?v=202612210001';
+import { isCpu, levelField, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612210753';
+import { pickMove } from './omok-ai.js?v=202612210753';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const N = 15;
 const DIRS = [[1, 0], [0, 1], [1, 1], [1, -1]];
