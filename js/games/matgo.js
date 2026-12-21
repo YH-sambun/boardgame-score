@@ -1,5 +1,5 @@
 // 맞고: 화투로 둘이 하는 고스톱 (7점 나기). 규칙·화면은 hwatu-core.js 에 있음
-import { makeHwatuGame } from './hwatu-core.js?v=202612202342';
+import { makeHwatuGame } from './hwatu-core.js?v=202612210001';
 
 const SCORING = [
   '광: 3장 3점(비광이 끼면 2점), 4장 4점, 5장 15점',
