@@ -4,8 +4,8 @@
 //  한 판: 9라운드를 다 하거나, 남은 라운드를 다 져도 이기는 쪽이 정해지면 끝. 승수가 같으면 그 판은 무효로 다시 함
 //  먼저 2판을 이긴 사람이 최종 승리. 한 기기로 할 때는 가림막을 열고 고름. 혼자면 컴퓨터와 대결
 // session.data = { rounds:[{ lead, t:[자리0|null, 자리1|null], win:0|1|null }], game, gw:[0,0], past:[{ w:[승수], winner }], lead0, winner }
-import { curtainHtml } from './curtain.js?v=202612210753';
-import { isCpu, levelField, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612210753';
+import { curtainHtml } from './curtain.js?v=202612220449';
+import { isCpu, levelField, cpuPlayers, levelOf, LEVEL_NAMES } from './cpu.js?v=202612220449';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const TILES = [1, 2, 3, 4, 5, 6, 7, 8, 9];

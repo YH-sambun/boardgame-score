@@ -4,11 +4,11 @@
 // 여러 명이면 문제를 번갈아 풀고, 푼 문제 점수 합계로 순위를 매깁니다. 힌트를 쓰거나 틀리면 점수 절반(내림).
 // session.data = { level(1~10, 0이면 직접 고르기), types:[종류], started, cur,
 //   problems:[{ type, grade, pts, limit, noHint, oneShot, fen, color, first, player, moves:[uci], status:null|'ok'|'fail', hint, mistakes, points }] }
-import { art, artSvg } from '../art.js?v=202612210753';
-import { Chess, createBoard, engine, mirrorFen, mirrorUci, uciObj, gameOverInfo } from './chess-board.js?v=202612210753';
-import { randomEndgame, Q, R, B } from './chess-engine.js?v=202612210753';
-import { MATE_PUZZLES } from './chess-puzzles.js?v=202612210753';
-import { withSeed, dailyField, dailyOf, dailyTag } from './daily.js?v=202612210753';
+import { art, artSvg } from '../art.js?v=202612220449';
+import { Chess, createBoard, engine, mirrorFen, mirrorUci, uciObj, gameOverInfo } from './chess-board.js?v=202612220449';
+import { randomEndgame, Q, R, B } from './chess-engine.js?v=202612220449';
+import { MATE_PUZZLES } from './chess-puzzles.js?v=202612220449';
+import { withSeed, dailyField, dailyOf, dailyTag } from './daily.js?v=202612220449';
 
 // 오늘의 문제: 단계마다 같은 날이면 누구에게나 같은 5문제
 const DAILY_COUNT = 5;
@@ -97,6 +97,7 @@ export default {
   levelLabel: (lv) => (LEVELS[lv - 1] ? `${lv}단계 · ${LEVELS[lv - 1].name}` : '직접 고르기'),
   dailyCol: ['맞힘', (d) => `${(d.problems || []).filter((p) => p.status === 'ok').length}/${(d.problems || []).length}`],
   dailySolved: (d) => !!d.problems?.length && d.problems.every((p) => p.status),
+  dailyStarted: (d) => !!d.started, // 단계를 고르고 시작해야 문제가 보임
 
   initData(players, settings) {
     return { daily: dailyOf(players, settings), level: 2, types: ['m1', 'm2', 'kq'], started: false, cur: 0, problems: [], elapsed: 0 };
@@ -245,7 +246,7 @@ export default {
           ${LEVELS.map((l, i) => `<button class="quiz-level ${d.level === i + 1 ? 'on' : ''}" data-level="${i + 1}"><b>${art(`cq-${i}`)} ${i + 1}단계 · ${l.name}</b><small>${esc(l.desc)} · 문제당 ${[...new Set(l.items.map((x) => x.pts))].join('~')}점</small></button>`).join('')}
           ${d.daily ? '' : `<button class="quiz-level ${!d.level ? 'on' : ''}" data-level="0"><b>🛠️ 직접 고르기</b><small>문제 종류를 마음대로 섞기</small></button>`}
         </div>
-        ${d.daily ? `<p class="note">📅 <b>${dailyTag(d.daily).slice(3)}</b>: 같은 날 같은 단계를 고르면 누구나 같은 ${DAILY_COUNT}문제가 나와요. 전적 → 오늘의 문제에서 친구와 점수·시간을 비교할 수 있어요.</p>` : ''}
+        ${d.daily ? `<p class="note">📅 <b>${dailyTag(d.daily, d.practice).slice(3)}</b>: 같은 날 같은 단계를 고르면 누구나 같은 ${DAILY_COUNT}문제가 나와요. 전적 → 오늘의 문제에서 친구와 점수·시간을 비교할 수 있어요.</p>` : ''}
         ${!d.level ? `<div class="chips">${Object.entries(TYPES).map(([k, t]) => `<button class="chip ${d.types.includes(k) ? 'on' : ''}" data-type="${k}">${t.label} <small>${t.pts}점</small></button>`).join('')}</div>` : ''}
         <p class="muted">메이트 퍼즐: 정해진 수 안에 체크메이트. 첫 수 정답은 하나뿐이고, 상대는 가장 오래 버티는 수로 막아요.<br>
         몰아 잡기: 킹만 남은 컴퓨터를 제한 수 안에 메이트. 스테일메이트나 기물을 빼앗기면 실패.<br>
@@ -275,7 +276,7 @@ export default {
       const anyLeft = d.problems.findIndex((x) => !x.status);
       root.innerHTML = `
         <section class="card chess-card">
-          <div class="quiz-head"><b>${LEVELS[d.level - 1] ? `${art(`cq-${d.level - 1}`, 'art-sm')} ${d.level}단계 · ` : ''}문제 ${d.cur + 1} / ${d.problems.length} · ${t.label}${dailyTag(d.daily)}</b>${players.length > 1 ? `<span class="badge">${esc(players[p.player].name)} 차례</span>` : ''}</div>
+          <div class="quiz-head"><b>${LEVELS[d.level - 1] ? `${art(`cq-${d.level - 1}`, 'art-sm')} ${d.level}단계 · ` : ''}문제 ${d.cur + 1} / ${d.problems.length} · ${t.label}${dailyTag(d.daily, d.practice)}</b>${players.length > 1 ? `<span class="badge">${esc(players[p.player].name)} 차례</span>` : ''}</div>
           ${dotsHtml()}
           <div class="quiz-goal">${goal}</div>
           <div id="cb"></div>

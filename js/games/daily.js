@@ -31,4 +31,5 @@ export const dailyField = () => ({
 export const dailyOf = (players, settings) => (settings?.daily && (players?.length ?? 1) === 1 ? today() : null);
 
 // 화면 머리에 붙이는 표시
-export const dailyTag = (daily) => (daily ? ` · 오늘의 문제 (${daily.slice(5).replace('-', '/')})` : '');
+//  practice: 이미 도전한 문제를 다시 푸는 판 (순위에 안 올라감, app.js claimDaily)
+export const dailyTag = (daily, practice = false) => (daily ? ` · 오늘의 문제 (${daily.slice(5).replace('-', '/')})${practice ? ' · 연습' : ''}` : '');
