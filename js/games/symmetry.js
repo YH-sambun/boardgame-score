@@ -4,7 +4,7 @@
 //  한 라운드는 세 세트, 모두 풀면 끝. 걸린 시간이 기록 (문제는 대칭 모양을 잘라 만들어서 반드시 풀림. 다른 대칭 모양도 정답)
 // session.data = { level, set, sets, pieces:[{ tris:[[x,y,k]...], ox, oy }], elapsed, solved, gaveUp }
 //  삼각형 [x, y, k]: 칸 (x, y) 의 k 쪽 삼각형 (0 위, 1 오른쪽, 2 아래, 3 왼쪽)
-import { withSeed, dailyField, dailyOf, dailyTag } from './daily.js?v=202612210753';
+import { withSeed, dailyField, dailyOf, dailyTag } from './daily.js?v=202612220449';
 const fmtTime = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const LEVELS = [{ name: '쉬움', n: 3 }, { name: '보통', n: 4 }, { name: '어려움', n: 5, flip: true }];
 const COLS = 10, ROWS = 9; // 판 크기 (칸)
@@ -190,7 +190,7 @@ export default {
       for (let x = 0; x <= COLS; x++) grid.push(`<line x1="${x * S}" y1="0" x2="${x * S}" y2="${ROWS * S}"/>`);
       for (let y = 0; y <= ROWS; y++) grid.push(`<line x1="0" y1="${y * S}" x2="${COLS * S}" y2="${y * S}"/>`);
       root.innerHTML = `<section class="card sy-card">
-        <div class="quiz-head"><b>세트 ${Math.min(d.set, d.sets)}/${d.sets} · ${L.name}${dailyTag(d.daily)}</b><span class="muted"><span id="sy-time">${fmtTime(d.elapsed)}</span></span></div>
+        <div class="quiz-head"><b>세트 ${Math.min(d.set, d.sets)}/${d.sets} · ${L.name}${dailyTag(d.daily, d.practice)}</b><span class="muted"><span id="sy-time">${fmtTime(d.elapsed)}</span></span></div>
         ${d.solved ? `<div class="chess-status done ok">완성! ${fmtTime(d.elapsed)}</div>` : d.gaveUp ? '<div class="chess-status">포기했어요</div>' : ''}
         <svg class="sy-board" viewBox="-2 -2 ${COLS * S + 4} ${ROWS * S + 4}"><g class="sy-grid">${grid.join('')}</g>${d.pieces.map(pieceSvg).join('')}</svg>
         <p class="quiz-msg ${ok ? 'ok' : 'no'}">${msg}</p>

@@ -211,7 +211,7 @@ export default {
       }).join('');
       const L = LEVELS[d.level] || LEVELS[1];
       root.innerHTML = `<section class="card sd-card ${N === 6 ? 'sd6' : ''}" style="--sdn:${N}">
-        <div class="quiz-head"><b>${L.name}${d.daily ? ` · 오늘의 문제 (${d.daily.slice(5).replace('-', '/')})` : ''}</b>
+        <div class="quiz-head"><b>${L.name}${d.daily ? ` · 오늘의 문제 (${d.daily.slice(5).replace('-', '/')})${d.practice ? ' · 연습' : ''}` : ''}</b>
           <span class="muted">${instant ? '바로 표시 · ' : ''}실수 ${d.mistakes} · 힌트 ${d.hints} · <span id="sd-time">${fmtTime(d.elapsed)}</span></span></div>
         ${d.solved ? `<div class="chess-status done ok">다 풀었어요 · ${scoreOf(d, instant)}점 · ${fmtTime(d.elapsed)}</div>` : d.gaveUp ? '<div class="chess-status">포기했어요. 정답을 보여 드려요.</div>' : ''}
         <div class="sd-grid">${grid}</div>

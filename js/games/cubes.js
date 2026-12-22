@@ -4,7 +4,7 @@
 //  10문제. 혼자면 걸린 시간을 겨루고(틀려도 바로 다시 답할 수 있고 시간은 계속 감)
 //  여럿이면 먼저 맞힌 사람이 1점 (자기 이름을 누르고 답함. 틀리면 5초 동안 못 답함)
 // session.data = { size, q, total, heights:[], scores:[], elapsed, wrong, done }
-import { withSeed, dailyField, dailyOf, dailyTag } from './daily.js?v=202612210753';
+import { withSeed, dailyField, dailyOf, dailyTag } from './daily.js?v=202612220449';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtTime = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const TOTAL = 10;
@@ -123,7 +123,7 @@ export default {
     const draw = () => {
       const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '지움', '0', '확인'];
       root.innerHTML = `<section class="card cb-card">
-        <div class="quiz-head"><b>${over() ? '끝' : `문제 ${d.q}/${d.total}`} · ${d.size}×${d.size}${dailyTag(d.daily)}</b><span class="muted">${multi ? '' : `틀림 ${d.wrong} · `}<span id="cb-time">${fmtTime(d.elapsed)}</span></span></div>
+        <div class="quiz-head"><b>${over() ? '끝' : `문제 ${d.q}/${d.total}`} · ${d.size}×${d.size}${dailyTag(d.daily, d.practice)}</b><span class="muted">${multi ? '' : `틀림 ${d.wrong} · `}<span id="cb-time">${fmtTime(d.elapsed)}</span></span></div>
         ${multi ? `<div class="omok-players">${players.map((p, i) => `<button class="hx-seat ${seat === i ? 'on' : ''}" data-seat="${i}">${esc(p.name)} <b>${d.scores[i]}</b></button>`).join('')}</div>` : ''}
         ${over() ? `<div class="chess-status done">${multi ? `끝! ${players.filter((_, i) => d.scores[i] === Math.max(...d.scores)).map((p) => esc(p.name)).join(', ')} 승리` : `완료! ${fmtTime(d.elapsed)} (틀림 ${d.wrong})`}</div>` : ''}
         <div class="cb-view">${cubeSvg(d.heights, d.size, rot)}</div>

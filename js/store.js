@@ -1,5 +1,5 @@
 // 저장소: Firebase 설정이 있으면 Firestore, 없으면 localStorage
-import { firebaseConfig } from './firebase-config.js?v=202612210753';
+import { firebaseConfig } from './firebase-config.js?v=202612220449';
 
 const FB = 'https://www.gstatic.com/firebasejs/10.12.2';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -323,17 +323,26 @@ function firestoreStore() {
       return { ok: true, friend: f };
     },
     async removeFriend(uid) { friendMemo = null; await fs.deleteDoc(fs.doc(db, 'friendships', [s.user.uid, uid].sort().join('_'))); },
-    // 내 오늘의 문제 결과 올리기 (같은 칸은 점수가 더 좋을 때만 덮어씀)
+    // 내 오늘의 문제 결과 올리기 (첫 도전 칸만 결과로 덮어씀)
     async publishDaily(items) {
       const ic = fs.collection(db, 'dailyScores', s.user.uid, 'items');
       const dates = [...new Set(items.map((x) => x.daily))];
       const have = new Map();
       for (const d of dates) (await fs.getDocs(fs.query(ic, fs.where('daily', '==', d)))).docs.forEach((x) => have.set(x.id, x.data()));
-      const better = (a, b) => !b || a.score > b.score || (a.score === b.score && a.elapsed < b.elapsed);
-      await Promise.all(items.filter((x) => better(x, have.get(x.key)))
+      // 첫 도전만: 칸이 없거나(옛 기록) 같은 판이 만든 칸일 때만 덮어씀
+      const mine = (x, h) => !h || h.sessionId === x.sessionId;
+      await Promise.all(items.filter((x) => mine(x, have.get(x.key)))
         .map(({ key, ...x }) => fs.setDoc(fs.doc(ic, key), { ...x, owner: s.user.displayName || '' })));
     },
     // 그 날짜의 나와 친구 결과. 친구 결과를 못 읽으면(규칙 미게시 등) 건너뜀
+    // 오늘의 문제 첫 도전 남기기: 칸이 이미 있으면 그 칸의 판 id, 없으면 '진행 중' 칸을 만들고 이 판 id
+    async claimDaily({ key, ...x }) {
+      const ref = fs.doc(db, 'dailyScores', s.user.uid, 'items', key);
+      const cur = await fs.getDoc(ref);
+      if (cur.exists()) return cur.data().sessionId || x.sessionId;
+      await fs.setDoc(ref, { ...x, score: 0, elapsed: 0, solved: false, status: 'playing', startedAt: Date.now(), owner: s.user.displayName || '' });
+      return x.sessionId;
+    },
     async dailyBoard(date, friends, { me = true } = {}) {
       const one = async (uid, who) => {
         try {
@@ -428,7 +437,7 @@ function hybridStore() {
     h[k] = (...a) => active()[k](...a);
   }
   // 친구 기능은 로그인했을 때만 (게스트·이 기기 모드에는 없음)
-  for (const k of ['myFriendCode', 'listFriends', 'addFriend', 'removeFriend', 'publishDaily', 'dailyBoard']) {
+  for (const k of ['myFriendCode', 'listFriends', 'addFriend', 'removeFriend', 'publishDaily', 'dailyBoard', 'claimDaily']) {
     h[k] = (...a) => { if (guest) throw new Error('친구 기능은 로그인해야 쓸 수 있어요'); return fb[k](...a); };
   }
   h.canFriends = () => !guest && !!fb.user;

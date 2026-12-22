@@ -2,7 +2,7 @@
 //  섬의 숫자 = 그 섬에 닿는 다리 수. 두 섬 사이 다리는 최대 2개, 다리끼리 교차하거나 섬을 지나갈 수 없음, 모든 섬이 하나로 이어져야 함
 //  문제는 섬을 하나씩 뻗어 나가며(나무 모양 + 고리 약간) 만들고, 그 다리 수로 숫자를 정함. 조건만 맞으면 다른 답도 정답
 // session.data = { size, isl:[[x, y, n]], pairs:[[a, b]], br:'쌍마다 0~2', sol:'쌍마다 0~2', elapsed, solved, gaveUp, hints }
-import { withSeed, dailyField, dailyOf, dailyTag } from './daily.js?v=202612210753';
+import { withSeed, dailyField, dailyOf, dailyTag } from './daily.js?v=202612220449';
 const fmtTime = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
 // 섬마다 상하좌우로 가장 가까운 섬과 짝 (사이에 다른 섬 없음)
@@ -181,7 +181,7 @@ export default {
 
     const draw = () => {
       root.innerHTML = `<section class="card hb-card">
-        <div class="quiz-head"><b>다리 잇기 ${N}×${N}${dailyTag(d.daily)}</b><span class="muted">힌트 ${d.hints || 0} · <span id="hb-time">${fmtTime(d.elapsed)}</span></span></div>
+        <div class="quiz-head"><b>다리 잇기 ${N}×${N}${dailyTag(d.daily, d.practice)}</b><span class="muted">힌트 ${d.hints || 0} · <span id="hb-time">${fmtTime(d.elapsed)}</span></span></div>
         ${d.solved ? `<div class="chess-status done ok">완성! ${fmtTime(d.elapsed)}</div>` : d.gaveUp ? '<div class="chess-status">포기했어요. 답 하나를 보여 드려요.</div>' : ''}
         <div class="hb-wrap">${svg()}</div>
         <p class="quiz-msg ${ok ? 'ok' : 'no'}">${msg}</p>

@@ -1,12 +1,12 @@
-import { store, deviceId } from './store.js?v=202612210753';
-import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames, rememberGame, SHOWS, showsOf, showLines } from './games/index.js?v=202612210753';
-import { ranks, computeStats, headToHead, eloRatings, rankedSessions, seats } from './stats.js?v=202612210753';
-import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612210753';
-import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612210753';
-import { viewTools } from './tools.js?v=202612210753';
-import { art, hasArt } from './art.js?v=202612210753';
-import { isCpu, levelOf } from './games/cpu.js?v=202612210753';
-import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612210753';
+import { store, deviceId } from './store.js?v=202612220449';
+import { GAMES, getGame, loadGame, loadGames, gameIcon, prefetchGames, rememberGame, SHOWS, showsOf, showLines } from './games/index.js?v=202612220449';
+import { ranks, computeStats, headToHead, eloRatings, rankedSessions, seats } from './stats.js?v=202612220449';
+import { ACHIEVEMENTS, computeAchievements, newlyEarned } from './achievements.js?v=202612220449';
+import { watchForUpdate, appInfoHtml, bindAppInfo } from './update.js?v=202612220449';
+import { viewTools } from './tools.js?v=202612220449';
+import { art, hasArt } from './art.js?v=202612220449';
+import { isCpu, levelOf } from './games/cpu.js?v=202612220449';
+import { tipBtn, tipBody, selectHtml, navSelect, menuHtml, bindUi } from './ui.js?v=202612220449';
 
 const $app = document.getElementById('app');
 const $user = document.getElementById('user');
@@ -407,13 +407,16 @@ async function viewPlay(id) {
   }, 500);
   const note = { load: () => store.getNote(s.id), save: saveNote, private: store.mode === 'firebase' };
 
+  // 오늘의 문제를 이미 도전했으면 이 판은 연습 (claimDaily)
+  const practiceNote = () => { s.totals = g.computeTotals(s); persist(); toast('오늘 이미 도전한 문제예요. 이 판은 연습이라 오늘의 문제 순위에 올라가지 않아요.'); };
+
   let gameWatches = false;
   const render = () => {
     showResult();
     g.renderPlay(document.getElementById('board'), s, {
       note,
       me: store.user,
-      save: () => { s.totals = g.computeTotals(s); persist(); },
+      save: () => { s.totals = g.computeTotals(s); persist(); claimDaily(s, g, practiceNote); },
       online: store.mode === 'firebase' && !store.guest && !!store.user,
       toast,
       reload: () => viewPlay(s.id),
@@ -449,6 +452,7 @@ async function viewPlay(id) {
   };
   render();
   fitPlay();
+  claimDaily(s, g, practiceNote);
   cpuLevel = levelOf(s);
   watchHints(document.getElementById('board'));
   gestureTip(g);
@@ -898,26 +902,75 @@ const dailyCol = (g) => g?.dailyCol || (g?.id === 'carpark' ? ['이동', (d) => 
 const dayStr = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const fmtClock = (ms) => { const t = Math.floor((ms || 0) / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 
-// 내가 만든 오늘의 문제 기록 → 친구에게 보일 결과 (같은 사람·문제는 가장 좋은 것)
+// 첫 도전만 인정: 오늘의 문제 판을 처음 열어 문제가 보이는 순간 '도전'으로 남김 (같은 게임·날짜·단계·참가자마다 하나)
+//  - 이 기기: localStorage 에 남겨서 판을 지워도 그대로 (2주 지나면 정리)
+//  - 로그인: dailyScores 에 '진행 중' 칸을 먼저 만들어 두고, 끝나면 같은 판일 때만 결과로 덮어씀 → 다른 기기에서 다시 풀어도 첫 도전만 남음
+//  - 첫 도전이 아닌 판은 data.practice = true (연습: 순위에 안 올라감)
+//  게임이 dailyStarted(data) 를 주면 그게 true 가 될 때 도전으로 침 (체스 퀴즈: 단계를 고르고 시작했을 때)
+const CLAIMS_KEY = 'bgscore-daily-claims';
+const dailyKey = (gameId, d, p) => `${gameId}_${d.daily}_${d.level ?? 0}_${p?.id || 'p'}`;
+const loadClaims = () => { try { return JSON.parse(localStorage.getItem(CLAIMS_KEY)) || {}; } catch { return {}; } };
+const saveClaims = (c) => {
+  const old = dayStr(new Date(Date.now() - 14 * 864e5));
+  for (const k of Object.keys(c)) if (c[k].daily < old) delete c[k];
+  try { localStorage.setItem(CLAIMS_KEY, JSON.stringify(c)); } catch { /* 저장 공간 없음 */ }
+};
+const claimChecked = new Set();
+async function claimDaily(s, g, onPractice) {
+  const d = s.data;
+  if (!d?.daily || d.practice || s.shared || s.status === 'finished' || !DAILY_GAMES.includes(s.gameId) || claimChecked.has(s.id)) return;
+  if (g.dailyStarted && !g.dailyStarted(d)) return;
+  claimChecked.add(s.id);
+  const p = s.players?.[0] || {};
+  const key = dailyKey(s.gameId, d, p);
+  const claims = loadClaims();
+  let owner = claims[key]?.sessionId;
+  if (!owner) {
+    owner = s.id;
+    claims[key] = { sessionId: s.id, gameId: s.gameId, daily: d.daily, level: d.level ?? 0, name: p.name || '', at: Date.now() };
+    saveClaims(claims);
+  }
+  if (owner === s.id && canFriends()) {
+    try { owner = await store.claimDaily({ key, gameId: s.gameId, daily: d.daily, level: d.level ?? 0, name: p.name || '', sessionId: s.id }); }
+    catch (e) { console.error('claimDaily', e); owner = s.id; }
+  }
+  if (owner !== s.id) { d.practice = true; onPractice?.(); }
+}
+
+// 내가 만든 오늘의 문제 기록 → 표에 보일 결과. 같은 사람·문제는 첫 도전 하나만
+//  첫 도전이 끝났으면 결과, 아직이면 '진행 중', 판을 지웠으면 '중단'
 function dailyItems(sessions, date = null) {
-  const out = new Map();
+  const claims = loadClaims();
+  const pick = new Map(); // key → 첫 도전 판
   for (const s of sessions) {
-    if (s.shared || !DAILY_GAMES.includes(s.gameId) || s.status !== 'finished' || !s.data?.daily || (date && s.data.daily !== date)) continue;
+    if (s.shared || !DAILY_GAMES.includes(s.gameId) || !s.data?.daily || s.data.practice || (date && s.data.daily !== date)) continue;
+    const key = dailyKey(s.gameId, s.data, s.players?.[0]);
+    const c = claims[key];
+    if (c ? c.sessionId !== s.id : (pick.get(key) && pick.get(key).createdAt <= s.createdAt)) continue;
+    pick.set(key, s);
+  }
+  const out = [];
+  for (const [key, s] of pick) {
     const p = s.players?.[0] || {};
     const d = s.data;
     const g = getGame(s.gameId);
     let stat = null; try { stat = dailyCol(g)[1](d) ?? null; } catch { /* 옛 기록 */ }
-    const x = { key: `${s.gameId}_${d.daily}_${d.level}_${p.id || 'p'}`, gameId: s.gameId, daily: d.daily, level: d.level ?? 0, name: p.name || '', score: s.totals?.[0] ?? 0,
-      elapsed: d.elapsed || 0, solved: !!(g?.dailySolved ? g.dailySolved(d) : d.solved), moves: d.moves ?? null, mistakes: d.mistakes ?? null, hints: d.hints || 0, stat, sessionId: s.id, finishedAt: s.finishedAt || s.createdAt };
-    const o = out.get(x.key);
-    if (!o || x.score > o.score || (x.score === o.score && x.elapsed < o.elapsed)) out.set(x.key, x);
+    const done = s.status === 'finished';
+    out.push({ key, gameId: s.gameId, daily: d.daily, level: d.level ?? 0, name: p.name || '', score: done ? s.totals?.[0] ?? 0 : 0,
+      elapsed: d.elapsed || 0, solved: done && !!(g?.dailySolved ? g.dailySolved(d) : d.solved), moves: d.moves ?? null, mistakes: d.mistakes ?? null, hints: d.hints || 0, stat,
+      sessionId: s.id, finishedAt: s.finishedAt || s.createdAt, ...(done ? {} : { status: 'playing' }) });
   }
-  return [...out.values()];
+  // 첫 도전 판을 지운 경우
+  for (const [key, c] of Object.entries(claims)) {
+    if (pick.has(key) || (date && c.daily !== date) || sessions.some((s) => s.id === c.sessionId)) continue;
+    out.push({ key, gameId: c.gameId, daily: c.daily, level: c.level, name: c.name, score: 0, elapsed: 0, solved: false, stat: null, sessionId: c.sessionId, finishedAt: c.at, status: 'quit' });
+  }
+  return out;
 }
 async function publishDaily(sessions, date) {
   if (!canFriends()) return;
   await loadGames(DAILY_GAMES).catch(() => {});
-  const items = dailyItems(sessions, date);
+  const items = dailyItems(sessions, date).filter((x) => !x.status); // 끝난 첫 도전만 (진행 중 칸은 claimDaily 가 이미 만듦)
   if (items.length) await store.publishDaily(items).catch((e) => console.error('publishDaily', e));
 }
 
@@ -947,13 +1000,14 @@ async function viewDailyBoard(sessions) {
           if (k !== prev) rank = i + 1; prev = k;
           const acct = r.who === 'me' ? '' : friendName.get(r.uid) || r.owner || '';
           return `<tr class="${r.who === 'me' ? 'me' : ''}"><td>${r.solved ? rank : '-'}</td><td><b>${esc(r.name)}</b>${acct && acct !== r.name ? ` <small class="muted">${esc(acct)}</small>` : ''}</td>
-            <td>${r.solved ? r.score : '<span class="muted">포기</span>'}</td><td>${fmtClock(r.elapsed)}</td><td>${esc(r.stat ?? (gid === 'carpark' ? r.moves : r.mistakes) ?? '-')}</td></tr>`;
+            ${r.status ? `<td><span class="muted">${r.status === 'quit' ? '중단' : r.who === 'me' ? '진행 중' : '미완료'}</span></td><td>-</td><td>-</td>`
+    : `<td>${r.solved ? r.score : '<span class="muted">포기</span>'}</td><td>${fmtClock(r.elapsed)}</td><td>${esc(r.stat ?? (gid === 'carpark' ? r.moves : r.mistakes) ?? '-')}</td>`}</tr>`;
         }).join('')}</tbody></table></div>`;
     });
   });
   $app.innerHTML = `<section class="card">
     <h2>전적 ${tipBtn()}</h2>
-    ${tipBody('<p>체스 퀴즈·스도쿠·러시아 워·슬리더링크·누리카베·다리 잇기·수식 신호등·저울 추리·대칭 퍼즐·큐브 세기·단어 온도에서 <b>오늘의 문제</b>(혼자 하기)로 푼 결과를 나와 친구끼리 비교해요. 같은 날 같은 단계를 고르면 모두 같은 문제가 나와요.</p><p>점수가 높은 순, 같으면 빨리 푼 순이에요. 같은 문제를 여러 번 풀면 가장 좋은 결과만 올라가요. 친구는 계정 메뉴 → 친구에서 맺을 수 있어요.</p>')}
+    ${tipBody('<p>체스 퀴즈·스도쿠·러시아 워·슬리더링크·누리카베·다리 잇기·수식 신호등·저울 추리·대칭 퍼즐·큐브 세기·단어 온도에서 <b>오늘의 문제</b>(혼자 하기)로 푼 결과를 나와 친구끼리 비교해요. 같은 날 같은 단계를 고르면 모두 같은 문제가 나와요.</p><p>점수가 높은 순, 같으면 빨리 푼 순이에요. 같은 문제는 <b>첫 도전만</b> 기록돼요. 판을 지우거나 다른 기기에서 다시 풀어도 두 번째부터는 연습으로 쳐요. 지운 첫 도전은 “중단”으로 남아요. 친구는 계정 메뉴 → 친구에서 맺을 수 있어요.</p>')}
     <div class="seg">${statTabs().map(([k, l]) => `<a class="${k === 'daily' ? 'on' : ''}" href="#/stats?tab=${k}">${l}</a>`).join('')}</div>
     <div class="toolbar daynav">
       <a class="btn small ghost" href="#/stats?tab=daily&date=${shift(-1)}" aria-label="전날">‹</a>

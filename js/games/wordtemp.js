@@ -4,7 +4,7 @@
 //  온도: 코사인 값을 정답마다 다시 맞춤 — 정답 = 100°, 사전 전체의 중간 = 0° (1위 온도는 문제마다 다름). 순위는 사전 전체에서 정답과 가까운 순서
 //  시작할 때 1위·10위·1000위 단어의 온도만 숫자로 알려 줌 (단어는 숨김)
 // session.data = { daily, level:0, target, guesses:[단어], hints, hintWords:[단어], elapsed, solved, gaveUp }
-import { rng, dailyField, dailyOf, dailyTag } from './daily.js?v=202612210753';
+import { rng, dailyField, dailyOf, dailyTag } from './daily.js?v=202612220449';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtTime = (ms) => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
@@ -112,7 +112,7 @@ export default {
       const sorted = all.slice().sort((a, b) => tab.rank[dict.index.get(a)] - tab.rank[dict.index.get(b)]);
       const near = done() ? Array.from({ length: 10 }, (_, k) => dict.words[tab.at(k + 1)]) : [];
       root.innerHTML = `<section class="card wt-card">
-        <div class="quiz-head"><b>🌡️ 단어 온도${dailyTag(d.daily)}</b><span class="muted">${d.guesses.length}번 · 힌트 ${d.hints} · <span id="wt-time">${fmtTime(d.elapsed)}</span></span></div>
+        <div class="quiz-head"><b>🌡️ 단어 온도${dailyTag(d.daily, d.practice)}</b><span class="muted">${d.guesses.length}번 · 힌트 ${d.hints} · <span id="wt-time">${fmtTime(d.elapsed)}</span></span></div>
         ${d.solved ? `<div class="chess-status done ok">정답! <b>${esc(d.target)}</b> · ${d.guesses.length}번 만에 (${scoreOf(d)}점)</div>` : d.gaveUp ? `<div class="chess-status">포기했어요. 정답은 <b>${esc(d.target)}</b></div>` : ''}
         ${!done() ? `<form class="wt-form" autocomplete="off"><input id="wt-in" maxlength="12" placeholder="단어를 넣어 보세요" value="${esc(typed)}" enterkeyhint="go" autocapitalize="off" spellcheck="false"><button class="btn primary">넣기</button></form>` : ''}
         <p class="wt-ref muted">🌡️ 정답과 가장 가까운 단어 <b>${tab.temp(tab.at(1)).toFixed(2)}°</b> · 10위 <b>${tab.temp(tab.at(10)).toFixed(2)}°</b> · 1000위 <b>${tab.temp(tab.at(TOP)).toFixed(2)}°</b></p>

@@ -1,7 +1,7 @@
 // 저울 추리: 무게를 모르는 색깔 큐브들을 양팔 저울로 비교해서, 가벼운 순서대로 맞히는 퍼즐
 //  저울을 적게 쓸수록 점수가 높음. 한쪽 접시에 여러 개를 올려 합을 비교해도 됨
 // session.data = { n, w:[무게], logs:[{ L:[큐브], R:[큐브], res:-1|0|1 }], tries, solved, gaveUp, elapsed }
-import { withSeed, dailyField, dailyOf, dailyTag } from './daily.js?v=202612210753';
+import { withSeed, dailyField, dailyOf, dailyTag } from './daily.js?v=202612220449';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const CUBES = [
@@ -82,7 +82,7 @@ export default {
       const tilt = lastLog ? lastLog.res : 0;
       const sorted = [...Array(d.n).keys()].sort((a, b) => d.w[a] - d.w[b]);
       root.innerHTML = `<section class="card sc-card">
-        <div class="quiz-head"><b>큐브 ${d.n}개${dailyTag(d.daily)}</b><span class="muted">저울 ${d.logs.length}번 (최소 ${PAR[d.n]}번) · 제출 ${d.tries}번 · <span id="sc-time">${fmtTime(d.elapsed)}</span></span></div>
+        <div class="quiz-head"><b>큐브 ${d.n}개${dailyTag(d.daily, d.practice)}</b><span class="muted">저울 ${d.logs.length}번 (최소 ${PAR[d.n]}번) · 제출 ${d.tries}번 · <span id="sc-time">${fmtTime(d.elapsed)}</span></span></div>
         ${d.solved ? `<div class="chess-status done ok">정답! ${scoreOf(d)}점</div>` : d.gaveUp ? '<div class="chess-status">포기했어요. 정답을 보여 드려요.</div>' : ''}
         <div class="sc-scale tilt${tilt}"><div class="sc-beam"></div>
           <div class="sc-pan l">${lastLog ? side(lastLog.L) : ''}</div><div class="sc-pan r">${lastLog ? side(lastLog.R) : ''}</div></div>
